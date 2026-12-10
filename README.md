@@ -70,6 +70,15 @@ Audio is processed in steps of 0.5 s. At each step:
 2. The encoder runs on it again, and the decoder continues greedily after the text already committed.
 3. For each new token, the decoder's cross-attention shows which part of the audio it is reading. If that point is within the **threshold** of the real end of the audio, the sound is not fully heard yet: decoding stops there and the token is retried at the next step. This is the [AlignAtt](https://arxiv.org/abs/2305.11408) policy.
 
+How this compares with the usual ways to stream an offline model:
+
+| Method | Encoder input per step | Commit rule | Retraining | Example |
+|---|---|---|---|---|
+| Fixed cuts | the new piece only | all of it, once the piece ends | no | Transcribe 2 long-file chunking |
+| LocalAgreement | everything from the start | prefix shared by two consecutive runs | no | [whisper_streaming](https://github.com/ufal/whisper_streaming) |
+| Cache-aware | the new chunk + cached state | every chunk, right away | yes | [Nemotron 3.5 ASR Streaming](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) |
+| **AlignAtt + silence padding** | everything from the start + 0.32 s of silence | tokens whose attention is farther than the threshold from the end | no | **this package**; [SimulStreaming](https://github.com/ufal/SimulStreaming) is AlignAtt without the silence |
+
 On Transcribe 2 2B the stop rule reads six cross-attention heads selected for alignment (the default heads of layer L−2 point at the spoken word only 62% of the time). The [write-up](https://june-oh.github.io/transcribe2-streaming/) explains this with diagrams and compares it with LocalAgreement, cache-aware and fixed-chunk streaming.
 
 ## Accuracy

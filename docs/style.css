@@ -304,6 +304,10 @@ tr.ours td, tr.ours th { font-weight: 700; }
 #trade-chart svg text { stroke: none; }
 .dg text { stroke: none; }
 
+.scroll.wrap th, .scroll.wrap td { white-space: normal; min-width: 7em; }
+.scroll.wrap th:first-child { min-width: 9em; }
+.scroll.wrap tr.ours > * { font-weight: 600; }
+
 /* diagrams (generated) */
 .dg text { font-family: var(--font-body); fill: var(--ink); }
   .dg .name { font-size: 15px; font-weight: 600; }

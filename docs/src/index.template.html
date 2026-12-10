@@ -132,6 +132,28 @@
     <h3>AlignAtt with silence padding (this package)</h3>
     <p>Like LocalAgreement, it re-encodes from the start at every step. The commit rule differs: when the decoder produces a token, its cross-attention shows which part of the audio it is reading, and if that is too close to the end of the audio received, decoding stops there. This is <a href="https://arxiv.org/abs/2305.11408">AlignAtt</a><sup class="cite"><a href="#ref-3">[3]</a></sup>; <a href="https://github.com/ufal/SimulStreaming">SimulStreaming</a><sup class="cite"><a href="#ref-7">[7]</a></sup> is the official implementation for Whisper. It needs no second run to compare against, so it commits sooner than LocalAgreement. This package adds silence after the audio.</p>
   </div>
+  <div class="scroll wrap" lang="ko" id="t-methods">
+    <table>
+      <thead><tr><th class="left" scope="col">방식</th><th class="left" scope="col">매 단계 인코더 입력</th><th class="left" scope="col">확정 규칙</th><th class="left" scope="col">모델 재학습</th><th class="left" scope="col">아래 비교의 예</th></tr></thead>
+      <tbody>
+        <tr><th class="left" scope="row">고정 분할</th><td class="left">새 조각만</td><td class="left">조각이 끝나면 전부</td><td class="left">불필요</td><td class="left">Transcribe 2, 3초 조각</td></tr>
+        <tr><th class="left" scope="row">LocalAgreement</th><td class="left">처음부터 전부</td><td class="left">연속한 두 결과의 공통 앞부분</td><td class="left">불필요</td><td class="left">whisper_streaming</td></tr>
+        <tr><th class="left" scope="row">캐시 기반</th><td class="left">새 조각 + 캐시한 상태</td><td class="left">조각마다 바로</td><td class="left">필요</td><td class="left">Nemotron 3.5 Streaming</td></tr>
+        <tr class="ours"><th class="left" scope="row">AlignAtt + 무음 패딩</th><td class="left">처음부터 전부 + 무음 0.32초</td><td class="left">어텐션이 오디오 끝에서 임계값보다 먼 토큰까지</td><td class="left">불필요</td><td class="left">이 패키지 (SimulStreaming은 무음 없이 AlignAtt)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="scroll wrap" lang="en">
+    <table>
+      <thead><tr><th class="left" scope="col">Method</th><th class="left" scope="col">Encoder input per step</th><th class="left" scope="col">Commit rule</th><th class="left" scope="col">Retraining</th><th class="left" scope="col">Example below</th></tr></thead>
+      <tbody>
+        <tr><th class="left" scope="row">Fixed cuts</th><td class="left">the new piece only</td><td class="left">all of it, once the piece ends</td><td class="left">no</td><td class="left">Transcribe 2, 3 s pieces</td></tr>
+        <tr><th class="left" scope="row">LocalAgreement</th><td class="left">everything from the start</td><td class="left">prefix shared by two consecutive runs</td><td class="left">no</td><td class="left">whisper_streaming</td></tr>
+        <tr><th class="left" scope="row">Cache-aware</th><td class="left">the new chunk + cached state</td><td class="left">every chunk, right away</td><td class="left">yes</td><td class="left">Nemotron 3.5 Streaming</td></tr>
+        <tr class="ours"><th class="left" scope="row">AlignAtt + silence padding</th><td class="left">everything from the start + 0.32 s of silence</td><td class="left">tokens whose attention is farther than the threshold from the end of the audio</td><td class="left">no</td><td class="left">this package (SimulStreaming: AlignAtt without silence)</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!-- ═══════════════ 2. one step ═══════════════ -->
@@ -189,22 +211,22 @@
   <div class="scroll" id="t-compare">
     <table>
       <thead>
-        <tr lang="ko"><th class="left" scope="col">시스템</th><th class="left" scope="col">설정</th><th scope="col">CER</th><th scope="col">지연</th></tr>
-        <tr lang="en"><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th scope="col">CER</th><th scope="col">Delay</th></tr>
+        <tr lang="ko"><th class="left" scope="col">시스템</th><th class="left" scope="col">방식</th><th class="left" scope="col">설정</th><th scope="col">CER</th><th scope="col">지연</th></tr>
+        <tr lang="en"><th class="left" scope="col">System</th><th class="left" scope="col">Method</th><th class="left" scope="col">Setting</th><th scope="col">CER</th><th scope="col">Delay</th></tr>
       </thead>
       <tbody>
-        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code></td><td>2.14%</td><td>0.26 s</td></tr>
-        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="balanced"</code></td><td>1.73%</td><td>0.58 s</td></tr>
-        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code></td><td>3.57%</td><td>0.34 s</td></tr>
-        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="balanced"</code></td><td>3.12%</td><td>0.66 s</td></tr>
-        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">AlignAtt, thr 0.32 s</td><td>3.17%</td><td>0.27 s</td></tr>
-        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">AlignAtt, thr 0.64 s</td><td>2.77%</td><td>0.59 s</td></tr>
-        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">80 ms</td><td>5.13%</td><td>0.09 s</td></tr>
-        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">560 ms</td><td>4.53%</td><td>0.25 s</td></tr>
-        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">1120 ms</td><td>4.47%</td><td>0.50 s</td></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">1.0 s</td><td>4.78%</td><td>0.64 s</td></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">1.0 s</td><td>7.91%</td><td>0.71 s</td></tr>
-        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">1.0 s</td><td>23.17%</td><td>1.69 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><span lang="ko">AlignAtt + 무음 (이 패키지)</span><span lang="en">AlignAtt + silence (this package)</span></td><td class="left"><code>latency="low"</code> <span lang="ko">(0.32초)</span><span lang="en">(0.32 s)</span></td><td>2.14%</td><td>0.26 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><span lang="ko">AlignAtt + 무음 (이 패키지)</span><span lang="en">AlignAtt + silence (this package)</span></td><td class="left"><code>latency="balanced"</code> <span lang="ko">(0.64초)</span><span lang="en">(0.64 s)</span></td><td>1.73%</td><td>0.58 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><span lang="ko">AlignAtt + 무음 (이 패키지)</span><span lang="en">AlignAtt + silence (this package)</span></td><td class="left"><code>latency="low"</code> <span lang="ko">(0.32초)</span><span lang="en">(0.32 s)</span></td><td>3.57%</td><td>0.34 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><span lang="ko">AlignAtt + 무음 (이 패키지)</span><span lang="en">AlignAtt + silence (this package)</span></td><td class="left"><code>latency="balanced"</code> <span lang="ko">(0.64초)</span><span lang="en">(0.64 s)</span></td><td>3.12%</td><td>0.66 s</td></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left"><span lang="ko">AlignAtt (같은 시뮬레이터)</span><span lang="en">AlignAtt (same simulator)</span></td><td class="left"><span lang="ko">임계값 0.32초</span><span lang="en">threshold 0.32 s</span></td><td>3.17%</td><td>0.27 s</td></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left"><span lang="ko">AlignAtt (같은 시뮬레이터)</span><span lang="en">AlignAtt (same simulator)</span></td><td class="left"><span lang="ko">임계값 0.64초</span><span lang="en">threshold 0.64 s</span></td><td>2.77%</td><td>0.59 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left"><span lang="ko">캐시 기반</span><span lang="en">cache-aware</span></td><td class="left"><span lang="ko">청크 80 ms</span><span lang="en">chunk 80 ms</span></td><td>5.13%</td><td>0.09 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left"><span lang="ko">캐시 기반</span><span lang="en">cache-aware</span></td><td class="left"><span lang="ko">청크 560 ms</span><span lang="en">chunk 560 ms</span></td><td>4.53%</td><td>0.25 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left"><span lang="ko">캐시 기반</span><span lang="en">cache-aware</span></td><td class="left"><span lang="ko">청크 1120 ms</span><span lang="en">chunk 1120 ms</span></td><td>4.47%</td><td>0.50 s</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left"><span lang="ko">AlignAtt (공식 구현)</span><span lang="en">AlignAtt (official)</span></td><td class="left"><span lang="ko">최소 청크 1.0초</span><span lang="en">min chunk 1.0 s</span></td><td>4.78%</td><td>0.64 s</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left"><span lang="ko">AlignAtt (공식 구현)</span><span lang="en">AlignAtt (official)</span></td><td class="left"><span lang="ko">최소 청크 1.0초</span><span lang="en">min chunk 1.0 s</span></td><td>7.91%</td><td>0.71 s</td></tr>
+        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left"><span lang="ko">LocalAgreement-2 (공식 구현)</span><span lang="en">LocalAgreement-2 (official)</span></td><td class="left"><span lang="ko">최소 청크 1.0초</span><span lang="en">min chunk 1.0 s</span></td><td>23.17%</td><td>1.69 s</td></tr>
       </tbody>
     </table>
   </div>
