@@ -1,0 +1,60 @@
+### nano t0.32: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. nano_alignatt_s0.5_t0.32_k2_pad0.32   3.57%   rank range [1, 1]   P(1st) 1.00
+  2. nano_alignatt_s0.5_t0.32_k2           4.63%   rank range [2, 2]   P(1st) 0.00
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  nano_alignatt_s0.5_t0.32_k2_pad0.32 − nano_alignatt_s0.5_t0.32_k2          -1.06  [-1.85, -0.48] *
+### cohere2b t0.32: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32   2.14%   rank range [1, 1]   P(1st) 1.00
+  2. cohere2b_alignatt_s0.5_t0.32_k2                  2.70%   rank range [2, 2]   P(1st) 0.00
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 − cohere2b_alignatt_s0.5_t0.32_k2                 -0.56  [-0.95, -0.24] *
+### nano t0.64: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. nano_alignatt_s0.5_t0.64_k2_pad0.32   3.12%   rank range [1, 1]   P(1st) 1.00
+  2. nano_alignatt_s0.5_t0.64_k2           3.75%   rank range [2, 2]   P(1st) 0.00
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  nano_alignatt_s0.5_t0.64_k2_pad0.32 − nano_alignatt_s0.5_t0.64_k2          -0.63  [-1.38, -0.14] *
+### cohere2b t0.64: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32   1.73%   rank range [1, 2]   P(1st) 0.93
+  2. cohere2b_alignatt_s0.5_t0.64_k2                  1.84%   rank range [1, 2]   P(1st) 0.07
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 − cohere2b_alignatt_s0.5_t0.64_k2                 -0.10  [-0.25, +0.03]
+### nano t1.28: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. nano_alignatt_s0.5_t1.28_k2_pad0.32   2.51%   rank range [1, 2]   P(1st) 0.78
+  2. nano_alignatt_s0.5_t1.28_k2           2.79%   rank range [1, 2]   P(1st) 0.22
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  nano_alignatt_s0.5_t1.28_k2_pad0.32 − nano_alignatt_s0.5_t1.28_k2          -0.28  [-0.93, +0.09]
+### cohere2b t1.28: before vs after
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32   1.52%   rank range [1, 1]   P(1st) 0.99
+  2. cohere2b_alignatt_s0.5_t1.28_k2                  1.62%   rank range [2, 2]   P(1st) 0.01
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 − cohere2b_alignatt_s0.5_t1.28_k2                 -0.09  [-0.19, -0.01] *
+### nano after t0.32 vs nemotron L6
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. nano_alignatt_s0.5_t0.32_k2_pad0.32   3.57%   rank range [1, 1]   P(1st) 0.99
+  2. nemotron_cache_L6_560ms               4.53%   rank range [2, 2]   P(1st) 0.01
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  nano_alignatt_s0.5_t0.32_k2_pad0.32 − nemotron_cache_L6_560ms              -0.96  [-1.64, -0.13] *
+### cohere2b after t0.32 vs whisper_turbo alignatt t0.32
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32   2.14%   rank range [1, 1]   P(1st) 1.00
+  2. whisper_turbo_alignatt_s0.5_t0.32_k2             3.17%   rank range [2, 2]   P(1st) 0.00
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 − whisper_turbo_alignatt_s0.5_t0.32_k2            -1.03  [-1.37, -0.71] *
+### cohere2b after t0.64 vs SimulStreaming v3 s1
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32   1.73%   rank range [1, 1]   P(1st) 1.00
+  2. simulv3_alignatt_s1_vac                          4.78%   rank range [2, 2]   P(1st) 0.00
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 − simulv3_alignatt_s1_vac                         -3.05  [-4.04, -2.19] *
+### nano after t0.64 vs whisper_turbo alignatt t0.64
+CER (382 pairs, 10,000 bootstrap resamples, 95% intervals, kocer 0.5.3)
+  1. whisper_turbo_alignatt_s0.5_t0.64_k2   2.77%   rank range [1, 2]   P(1st) 0.84
+  2. nano_alignatt_s0.5_t0.64_k2_pad0.32    3.12%   rank range [1, 2]   P(1st) 0.16
+Pairwise difference (row − col, %p), 95% interval, * = differs from 0
+  whisper_turbo_alignatt_s0.5_t0.64_k2 − nano_alignatt_s0.5_t0.64_k2_pad0.32   -0.35  [-1.14, +0.25]

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오프라인 모델 Transcribe 2를 학습 없이 스트리밍으로</title>
+<meta name="description" content="Cohere Transcribe 2를 파인튜닝 없이 한국어 스트리밍 인식기로 돌리고 Nemotron, SimulStreaming, whisper_streaming과 같은 조건에서 비교했습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang");
+    var saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    var lang = q === "en" || q === "ko" ? q : saved === "en" ? "en" : "ko";
+    document.documentElement.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  })();
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="https://github.com/june-oh/transcribe2-streaming">transcribe2-streaming</a>
+  <div class="switch" role="group" aria-label="Language">
+    <button type="button" data-set="ko" lang="ko">한국어</button>
+    <button type="button" data-set="en" lang="en">English</button>
+  </div>
+</header>
+
+<main>
+<article>
+
+<!-- ───────────── KO ───────────── -->
+<div class="ko" lang="ko">
+<h1>오프라인 모델 Transcribe 2를 학습 없이 스트리밍으로</h1>
+<p class="lede">Cohere Transcribe 2는 스트리밍 모드가 없는 모델입니다. 파인튜닝 없이 추론 방식만 바꿔 한국어 스트리밍 인식기로 돌려 보고, 공개된 스트리밍 시스템 셋과 같은 조건에서 비교했습니다.</p>
+
+<section class="summary">
+  <h2 class="sr">요약</h2>
+  <ul>
+    <li>2B 모델은 평균 지연 0.26초에서 CER 2.14%가 나왔습니다. 같은 시뮬레이터로 돌린 Whisper large-v3-turbo(3.17%)보다 1.03%p 낮습니다.</li>
+    <li>Nano는 0.34초에서 3.57%로, Nemotron 3.5 ASR Streaming 560 ms 설정(4.53%)보다 0.96%p 낮습니다.</li>
+    <li>효과가 있었던 건 두 가지입니다. 부분 오디오 뒤에 0.32초 무음을 붙이는 것과, 2B에서 정렬이 잘 맞는 어텐션 헤드 6개를 골라 쓰는 것입니다.</li>
+  </ul>
+</section>
+
+<h2>왜 이걸 했나</h2>
+<p>이전 글(<a href="https://june-oh.github.io/transcribe2-korean-benchmark/">FLEURS 한국어 벤치마크</a>)에서 Transcribe 2는 오프라인 정확도가 좋았습니다. 2B가 CER 1.44%, Nano가 1.98%였습니다. 하지만 인코더가 양방향 어텐션이라, 말이 끝나야 결과가 나오는 구조입니다. 실시간 자막처럼 말하는 동안 글자가 떠야 하는 곳에는 그대로 쓸 수 없습니다.</p>
+<p>스트리밍 전용 모델을 새로 학습하는 대신, 이미 있는 모델을 학습 없이 스트리밍으로 돌리는 방법이 있습니다. Whisper에서는 whisper_streaming과 SimulStreaming이 이 방식입니다. 같은 방법이 Transcribe 2에서도 통하는지, 한국어에서 얼마나 정확하고 얼마나 늦는지 재 봤습니다.</p>
+
+<h2>어떻게 돌렸나</h2>
+<p>오디오가 0.5초씩 도착한다고 가정합니다. 매 단계마다 지금까지 들어온 오디오 전체를 다시 인코딩하고, 디코더는 이미 확정한 글자 뒤에서부터 이어서 생성합니다. 언제 멈출지는 <b>AlignAtt</b> 규칙으로 정합니다. 새 토큰을 만들 때 디코더의 크로스 어텐션이 가장 강하게 보는 오디오 위치가 입력 끝에서 임계값(thr) 안쪽이면, 아직 덜 들린 소리라고 보고 거기서 멈춥니다. 확정한 글자는 다시 고치지 않습니다.</p>
+<p>임계값을 낮추면 빨리 내보내는 대신 틀릴 위험이 커집니다. 그래서 thr을 0.32, 0.64, 1.28초 세 가지로 바꿔 가며 정확도와 지연을 함께 봤습니다.</p>
+<p>평가는 FLEURS 한국어 test 382문장으로 했습니다. CER은 <a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3으로 채점했습니다(숫자와 한글 수사를 같게 보고, 괄호 안 로마자 병기는 뺍니다). 지연은 각 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 실제로 끝난 시각을 뺀 값의 평균입니다.</p>
+
+<h2>틀리는 곳은 끝자락이었다</h2>
+<p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면, 달라진 글자의 66%가 <b>입력 끝 근처에서 확정된 글자</b>였습니다. 말이 끝난 지 0.64초가 안 된 단어들입니다. 어절 중간에서 확정이 끊긴 경우도 많았습니다. 모델이 입력의 맨 끝, 오디오가 뚝 잘린 경계를 이상하게 처리한다는 뜻입니다.</p>
+<p>Whisper는 이 문제를 덜 겪습니다. Whisper는 입력을 항상 30초로 맞추려고 뒤에 0을 채우기 때문에, 짧은 부분 오디오도 "말이 끝나고 조용해진" 모양으로 보입니다. Transcribe 2는 들어온 길이 그대로 인코딩하니 마지막 음절이 경계에 걸립니다.</p>
+
+<h2>효과가 있었던 두 가지</h2>
+<h3>1. 뒤에 무음 0.32초 붙이기</h3>
+<p>인코딩하기 전에 부분 오디오 뒤에 0을 0.32초 붙입니다. 모델 입장에서는 말이 잠깐 멈춘 것처럼 보입니다. 길이는 dev에서 골랐습니다. 0.16초, 0.32초, 0.64초, 1.28초 가운데 0.32초가 가장 좋았습니다(Nano, thr 0.64 기준 3.42% → 2.86%). 이보다 길게 붙이면 오히려 조금씩 나빠졌습니다(0.64초 3.04%, 1.28초 3.16%).</p>
+
+<h3>2. 정렬이 맞는 헤드만 골라 쓰기 (2B)</h3>
+<p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 모든 헤드를 평균합니다. 그런데 정답 텍스트를 강제로 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니, 2B에서는 이 기본값이 62%밖에 맞지 않았습니다. 층과 상관없이 잘 맞는 헤드 6개를 골라 평균하면 97%까지 올라갑니다. Nano는 기본값이 이미 95%라 바꿀 이유가 없었습니다. 헤드 선택도 dev에서만 했습니다.</p>
+
+<h3>결과 (test)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>모델</th><th>thr</th><th>전: CER / 지연</th><th>후: CER / 지연</th><th>차이, 95% CI</th></tr></thead>
+  <tbody>
+    <tr><td>Nano</td><td>0.32초</td><td>4.63% / 0.22초</td><td>3.57% / 0.34초</td><td>−1.06 [−1.85, −0.48]</td></tr>
+    <tr><td>Nano</td><td>0.64초</td><td>3.75% / 0.56초</td><td>3.12% / 0.66초</td><td>−0.63 [−1.38, −0.14]</td></tr>
+    <tr><td>Nano</td><td>1.28초</td><td>2.79% / 1.25초</td><td>2.51% / 1.30초</td><td class="ns">−0.28 [−0.93, +0.09]</td></tr>
+    <tr><td>2B</td><td>0.32초</td><td>2.70% / 0.19초</td><td>2.14% / 0.26초</td><td>−0.56 [−0.95, −0.24]</td></tr>
+    <tr><td>2B</td><td>0.64초</td><td>1.84% / 0.56초</td><td>1.73% / 0.58초</td><td class="ns">−0.10 [−0.25, +0.03]</td></tr>
+    <tr><td>2B</td><td>1.28초</td><td>1.62% / 1.24초</td><td>1.52% / 1.22초</td><td>−0.09 [−0.19, −0.01]</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">382문장 짝지은 부트스트랩, 1만 회. 회색은 0을 포함해 차이가 있다고 말할 수 없는 경우입니다.</p>
+<p>무음 패딩 때문에 지연이 0.1초쯤 늘어납니다. 그래도 남는 장사입니다. 패딩을 넣은 Nano thr 0.32(3.57%, 0.34초)가 패딩 없는 thr 0.64(3.75%, 0.56초)보다 정확하면서 더 빠릅니다. 개선 폭은 임계값이 낮을수록 큽니다. 끝자락에서 확정하는 일이 많을수록 패딩이 할 일이 많기 때문입니다.</p>
+
+<h2>다른 스트리밍 시스템과 비교</h2>
+<p>비교 대상은 세 가지입니다. 학습부터 스트리밍용인 <b>Nemotron 3.5 ASR Streaming 0.6B</b>(캐시 기반, 청크 80~1120 ms), Whisper에 AlignAtt를 적용한 공식 구현 <b>SimulStreaming</b>, LocalAgreement 방식의 공식 구현 <b>whisper_streaming</b>입니다. 공식 구현은 코드를 고치지 않고 불러 썼고, 오디오를 같은 시계에 맞춰 넣고 같은 채점기로 채점했습니다. 같은 시뮬레이터에 Whisper large-v3-turbo도 넣어 돌렸습니다.</p>
+
+<figure class="chart">
+  <div id="chart-ko" class="chart-box" aria-hidden="true"></div>
+  <figcaption>CER(낮을수록 좋음)과 평균 지연(왼쪽일수록 빠름). 왼쪽 아래가 좋습니다. whisper_streaming(23.2%, 1.69초)은 범위를 벗어나 뺐습니다.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>시스템</th><th>설정</th><th>CER</th><th>지연</th></tr></thead>
+  <tbody>
+    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.32, 패딩, 헤드 6</td><td>2.14%</td><td>0.26초</td></tr>
+    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.64, 패딩, 헤드 6</td><td>1.73%</td><td>0.58초</td></tr>
+    <tr class="ours"><td>Transcribe 2 Nano</td><td>thr 0.32, 패딩</td><td>3.57%</td><td>0.34초</td></tr>
+    <tr><td>Whisper large-v3-turbo</td><td>같은 시뮬레이터, thr 0.32</td><td>3.17%</td><td>0.27초</td></tr>
+    <tr><td>Whisper large-v3-turbo</td><td>같은 시뮬레이터, thr 0.64</td><td>2.77%</td><td>0.59초</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>80 ms 청크</td><td>5.13%</td><td>0.09초</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>560 ms 청크</td><td>4.53%</td><td>0.25초</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>1120 ms 청크</td><td>4.47%</td><td>0.50초</td></tr>
+    <tr><td>SimulStreaming large-v3</td><td>공식, 1.0초</td><td>4.78%</td><td>0.64초</td></tr>
+    <tr><td>SimulStreaming large-v3-turbo</td><td>공식, 1.0초</td><td>7.91%</td><td>0.71초</td></tr>
+    <tr><td>whisper_streaming large-v3-turbo</td><td>공식, 1.0초</td><td>23.17%</td><td>1.69초</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Nemotron은 지연이 가장 짧습니다. 0.1초 안에 글자를 내보내는 건 재인코딩 방식으로는 따라가기 어렵습니다. 하지만 한국어 정확도는 오프라인으로 돌려도 4.72%라, 지연을 0.25초 이상 허용하는 자리라면 Transcribe 2 쪽이 정확합니다. Nano 3.57%(0.34초)와 Nemotron 560 ms 4.53%(0.25초)의 차이는 −0.96%p [−1.64, −0.13]입니다.</p>
+<p>공식 Whisper 구현 두 개는 한국어에서 약했습니다. SimulStreaming large-v3는 4.78%였습니다. 2B(thr 0.64)와의 차이는 −3.05%p [−4.04, −2.19]입니다. 문장 끝에서 같은 문장을 통째로 반복하는 일이 있었습니다. whisper_streaming은 faster-whisper의 빔 5와 온도 폴백 때문에 결과가 자주 무너졌습니다. 폴백을 끄면 86.9%로 더 나빠져서, 레포 기본값 결과를 실었습니다.</p>
+
+<h2>효과가 없었던 것</h2>
+<p>dev에서 해 봤지만 효과가 없어 버린 방법들입니다.</p>
+<ul>
+  <li><b>마지막 어절 보류.</b> 어절 중간에서 끊기는 오류를 줄이려고 마지막 어절을 한 단계 늦게 확정해 봤습니다. CER은 3.42%에서 2.71%로 내려갔지만 지연이 0.56초에서 1.11초로 두 배가 됐습니다. 임계값을 낮춰 지연을 맞추면(0.63초) 3.48%로, 패딩보다 나빴습니다.</li>
+  <li><b>EOS 여유 기준.</b> 최선 토큰과 문장 끝 토큰의 확률 차이가 작으면 멈추는 규칙입니다. 3.30%였지만 지연이 0.88초로 늘어 같은 지연의 기본 설정보다 나을 게 없었습니다.</li>
+  <li><b>Nano 헤드 선택.</b> 기본값이 이미 95% 맞아서 고를 게 없었습니다(3.53%).</li>
+</ul>
+
+<h2>주의할 점</h2>
+<ul>
+  <li><b>표의 지연에는 계산 시간이 들어가 있지 않습니다.</b> 시뮬레이터는 계산 시간을 포함한 시계도 기록합니다. 그런데 같은 코드인데도 실행 시기에 따라 RTF가 0.11과 0.23으로 달라졌습니다. 그래서 표에는 계산 시간을 뺀 지연을 실었습니다. 계산 시간을 포함한 값은 <code>summary.csv</code>에 있지만, 같은 시기에 돌린 실행끼리만 비교해야 합니다.</li>
+  <li>매 단계 처음부터 다시 인코딩하므로 문장이 길어질수록 계산량이 제곱으로 늘어납니다. FLEURS 문장은 26초 미만이라 Transcribe 2의 35초 창 안에 들어갑니다. 긴 오디오는 슬라이딩 창이 필요하고, 이번 실험 범위 밖입니다.</li>
+  <li>모든 설정은 FLEURS dev(226문장, test와 겹치는 문장 없음)에서 골랐고, test는 최종 설정으로 한 번만 돌렸습니다.</li>
+</ul>
+
+<h2>코드</h2>
+<p>시뮬레이터, 세 비교 시스템 어댑터, 채점·부트스트랩 스크립트, 그리고 모든 실행의 단계별 출력이 <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a>에 있습니다. 실행 방법은 README에 있습니다.</p>
+</div>
+
+<!-- ───────────── EN ───────────── -->
+<div class="en" lang="en">
+<h1>Streaming with an offline model, no training: Transcribe 2</h1>
+<p class="lede">Cohere Transcribe 2 has no streaming mode. Without fine-tuning, only by changing how it is run, we turned it into a Korean streaming recognizer and compared it with three public streaming systems under the same conditions.</p>
+
+<section class="summary">
+  <h2 class="sr">Summary</h2>
+  <ul>
+    <li>The 2B model reaches 2.14% CER at 0.26 s mean delay, 1.03 points below Whisper large-v3-turbo in the same simulator (3.17%).</li>
+    <li>Nano reaches 3.57% at 0.34 s, 0.96 points below Nemotron 3.5 ASR Streaming at 560 ms (4.53%).</li>
+    <li>Two changes did the work: 0.32 s of silence after the partial audio, and, on 2B, averaging six cross-attention heads that actually track the audio.</li>
+  </ul>
+</section>
+
+<h2>Why</h2>
+<p>In the earlier <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">FLEURS Korean benchmark</a>, Transcribe 2 was accurate offline: 1.44% CER for 2B, 1.98% for Nano. But its encoder attends in both directions, so it only answers after the speaker stops. Live captions, where text must appear while someone talks, cannot use it as is.</p>
+<p>Instead of training a streaming model, an existing one can be run as a streaming recognizer without training. For Whisper, whisper_streaming and SimulStreaming do this. We measured whether the same approach works for Transcribe 2, and how accurate and how late it is on Korean.</p>
+
+<h2>Method</h2>
+<p>Audio arrives in 0.5 s steps. At each step the whole audio so far is encoded again, and the decoder continues after the text already committed. The <b>AlignAtt</b> rule decides when to stop. If the audio position the decoder's cross-attention points at hardest, for the next token, is within a threshold (thr) of the end of the input, that sound is treated as not fully heard yet and decoding stops. Committed text is never revised.</p>
+<p>A lower threshold emits sooner but risks more errors, so we ran thr 0.32, 0.64 and 1.28 s and looked at accuracy and delay together.</p>
+<p>The test set is FLEURS Korean test, 382 sentences. CER is scored with <a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3 (digits and Hangul numerals read alike; Latin glosses in parentheses dropped). Delay is the mean, over characters, of the time a character appears minus the end of the reference word it belongs to.</p>
+
+<h2>Errors live at the edge</h2>
+<p>Aligning streaming output with offline output character by character, 66% of the characters that differ were <b>committed near the end of the input</b>: words that had ended less than 0.64 s before. Many commits also stopped in the middle of an eojeol (a Korean spacing unit). The model handles the last part of its input, where the audio is cut off, badly.</p>
+<p>Whisper suffers less from this. It always pads its input to 30 s with zeros, so a short partial clip looks like speech followed by silence. Transcribe 2 encodes exactly what arrived, so the last syllable sits right on the boundary.</p>
+
+<h2>Two changes that worked</h2>
+<h3>1. 0.32 s of silence at the end</h3>
+<p>Before encoding, 0.32 s of zeros is appended to the partial audio. To the model it looks like a short pause. The length was picked on dev: of 0.16, 0.32, 0.64 and 1.28 s, 0.32 s was best (Nano, thr 0.64: 3.42% → 2.86%). Longer padding was slightly worse again (0.64 s: 3.04%, 1.28 s: 3.16%).</p>
+
+<h3>2. Heads that align (2B)</h3>
+<p>AlignAtt usually averages all heads of the second-to-last decoder layer. We teacher-forced the reference text and checked whether each head points at the word being spoken. On 2B that default was right only 62% of the time. Averaging six well-aligned heads, from any layer, gets 97%. On Nano the default already gets 95%, so nothing changed there. Heads were chosen on dev only.</p>
+
+<h3>Results (test)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Model</th><th>thr</th><th>Before: CER / delay</th><th>After: CER / delay</th><th>Δ, 95% CI</th></tr></thead>
+  <tbody>
+    <tr><td>Nano</td><td>0.32 s</td><td>4.63% / 0.22 s</td><td>3.57% / 0.34 s</td><td>−1.06 [−1.85, −0.48]</td></tr>
+    <tr><td>Nano</td><td>0.64 s</td><td>3.75% / 0.56 s</td><td>3.12% / 0.66 s</td><td>−0.63 [−1.38, −0.14]</td></tr>
+    <tr><td>Nano</td><td>1.28 s</td><td>2.79% / 1.25 s</td><td>2.51% / 1.30 s</td><td class="ns">−0.28 [−0.93, +0.09]</td></tr>
+    <tr><td>2B</td><td>0.32 s</td><td>2.70% / 0.19 s</td><td>2.14% / 0.26 s</td><td>−0.56 [−0.95, −0.24]</td></tr>
+    <tr><td>2B</td><td>0.64 s</td><td>1.84% / 0.56 s</td><td>1.73% / 0.58 s</td><td class="ns">−0.10 [−0.25, +0.03]</td></tr>
+    <tr><td>2B</td><td>1.28 s</td><td>1.62% / 1.24 s</td><td>1.52% / 1.22 s</td><td>−0.09 [−0.19, −0.01]</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Paired bootstrap over 382 sentences, 10,000 resamples. Grey: the interval includes 0.</p>
+<p>Padding adds about 0.1 s of delay, and it pays for itself: Nano with padding at thr 0.32 (3.57%, 0.34 s) is both more accurate and faster than Nano without it at thr 0.64 (3.75%, 0.56 s). The gain is largest at the lowest threshold, where most text is committed near the edge.</p>
+
+<h2>Against other streaming systems</h2>
+<p>Three systems: <b>Nemotron 3.5 ASR Streaming 0.6B</b>, trained for streaming (cache-aware, 80–1120 ms chunks); <b>SimulStreaming</b>, the official AlignAtt implementation for Whisper; and <b>whisper_streaming</b>, the official LocalAgreement implementation. The official repos were imported unchanged, fed audio on the same clock and scored by the same scorer. Whisper large-v3-turbo also ran in our simulator.</p>
+
+<figure class="chart">
+  <div id="chart-en" class="chart-box" aria-hidden="true"></div>
+  <figcaption>CER (lower is better) against mean delay (left is faster). Bottom left is best. whisper_streaming (23.2%, 1.69 s) is off the chart.</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>System</th><th>Setting</th><th>CER</th><th>Delay</th></tr></thead>
+  <tbody>
+    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.32, pad, 6 heads</td><td>2.14%</td><td>0.26 s</td></tr>
+    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.64, pad, 6 heads</td><td>1.73%</td><td>0.58 s</td></tr>
+    <tr class="ours"><td>Transcribe 2 Nano</td><td>thr 0.32, pad</td><td>3.57%</td><td>0.34 s</td></tr>
+    <tr><td>Whisper large-v3-turbo</td><td>same simulator, thr 0.32</td><td>3.17%</td><td>0.27 s</td></tr>
+    <tr><td>Whisper large-v3-turbo</td><td>same simulator, thr 0.64</td><td>2.77%</td><td>0.59 s</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>80 ms chunk</td><td>5.13%</td><td>0.09 s</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>560 ms chunk</td><td>4.53%</td><td>0.25 s</td></tr>
+    <tr><td>Nemotron 3.5 Streaming</td><td>1120 ms chunk</td><td>4.47%</td><td>0.50 s</td></tr>
+    <tr><td>SimulStreaming large-v3</td><td>official, 1.0 s</td><td>4.78%</td><td>0.64 s</td></tr>
+    <tr><td>SimulStreaming large-v3-turbo</td><td>official, 1.0 s</td><td>7.91%</td><td>0.71 s</td></tr>
+    <tr><td>whisper_streaming large-v3-turbo</td><td>official, 1.0 s</td><td>23.17%</td><td>1.69 s</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Nemotron has the shortest delay. Showing text within 0.1 s is out of reach for a re-encoding approach. But its Korean accuracy is 4.72% even offline, so wherever 0.25 s or more is acceptable, Transcribe 2 is more accurate. Nano at 3.57% (0.34 s) vs Nemotron 560 ms at 4.53% (0.25 s): −0.96 points [−1.64, −0.13].</p>
+<p>Both official Whisper implementations were weak on Korean. SimulStreaming large-v3 got 4.78%, 3.05 points [2.19, 4.04] worse than 2B at thr 0.64, and sometimes repeated a whole sentence at the end. whisper_streaming often broke down because of faster-whisper's beam 5 with temperature fallback. Turning fallback off made it worse (86.9%), so the repo defaults are reported.</p>
+
+<h2>What did not help</h2>
+<p>Tried on dev and dropped:</p>
+<ul>
+  <li><b>Holding back the last eojeol.</b> Committing the last eojeol one step later, to avoid cuts inside it, lowered CER from 3.42% to 2.71%, but doubled the delay from 0.56 s to 1.11 s. With a lower threshold to match the delay (0.63 s) it got 3.48%, worse than padding.</li>
+  <li><b>EOS margin.</b> Stop when the best token barely beats end-of-sentence. 3.30%, but the delay went up to 0.88 s, no better than the plain setting at that delay.</li>
+  <li><b>Head selection on Nano.</b> The default already aligns 95% of the time (3.53%).</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+  <li><b>The delays above leave out compute time.</b> The simulator also keeps a clock that includes compute. But the same code measured RTF 0.11 in one session and 0.23 in another, so the tables use the delay without compute. The compute-aware values are in <code>summary.csv</code>; compare them only between runs from the same session.</li>
+  <li>Encoding from the start at every step grows quadratically with length. FLEURS sentences are under 26 s and fit Transcribe 2's 35 s window. Long audio needs a sliding window, which this work does not cover.</li>
+  <li>Every setting was chosen on FLEURS dev (226 sentences, none shared with test); test ran once with the final settings.</li>
+</ul>
+
+<h2>Code</h2>
+<p>The simulator, adapters for the three other systems, scoring and bootstrap scripts, and the per-step output of every run are at <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a>. The README has the commands.</p>
+</div>
+
+</article>
+</main>
+<footer>
+  <p class="ko" lang="ko">FLEURS 음성과 문장: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p class="en" lang="en">FLEURS audio and text: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</footer>
+<script src="chart.js"></script>
+</body>
+</html>

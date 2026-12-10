@@ -1,0 +1,8 @@
+.venv/
+cache/
+data/
+_workspace/
+__pycache__/
+*.log
+*.tmp
+results/*/runs/*.jsonl
