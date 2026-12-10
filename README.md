@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-    <img src="docs/assets/logo-light.svg" alt="" width="96" height="96">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/logo-light.svg" alt="" width="96" height="96">
   </picture>
 </p>
 
@@ -16,8 +16,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chart-dark.svg">
-  <img src="docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s; Nano 3.57% at 0.34 s; Whisper turbo in the same simulator 3.17% at 0.27 s; Nemotron 3.5 Streaming 4.53% at 0.25 s; SimulStreaming large-v3 4.78% at 0.64 s.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-dark.svg">
+  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s; Nano 3.57% at 0.34 s; Whisper turbo in the same simulator 3.17% at 0.27 s; Nemotron 3.5 Streaming 4.53% at 0.25 s; SimulStreaming large-v3 4.78% at 0.64 s.">
 </picture>
 
 [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) is an offline encoder-decoder ASR model. Its encoder looks at the whole recording, so it normally answers only after the speaker stops. `transcribe2-streaming` turns it into a streaming recognizer that shows text while someone is still talking. Committed text is never rewritten.
@@ -85,7 +85,7 @@ FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/koce
 | Nano | `balanced` | 3.12% | 0.66 s |
 | Nano | `accurate` | 2.51% | 1.30 s |
 
-The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](EXPERIMENTS.md) has the full comparison with confidence intervals, the settings that were tried and dropped, and the commands to rerun everything.
+The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md) has the full comparison with confidence intervals, the settings that were tried and dropped, and the commands to rerun everything.
 
 ## Python API
 
@@ -121,7 +121,7 @@ The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For ref
 ## Limits
 
 - **Measured on Korean only.** The model covers 14 languages and the package passes `language` through, but the padding length and the 2B heads were tuned on Korean (FLEURS dev) and nothing else was evaluated.
-- **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the audio before the start of the last committed word is dropped and that text becomes final. This sliding window was not part of the benchmark (FLEURS utterances are under 26 s).
+- **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the audio before the start of the last committed word is dropped and that text becomes final. On 51 test utterances joined into five recordings of about 2 minutes, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`), at a real-time factor of about 0.3 on an RTX 4090. The accuracy table above is per utterance.
 - **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
 
 ## Citing the methods
@@ -132,4 +132,4 @@ The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For ref
 
 ## License
 
-Code: [Apache-2.0](LICENSE). The Transcribe 2 weights are Apache-2.0 as well, and are not included in the package. FLEURS sentences in `results/` are © Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code: [Apache-2.0](https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE). The Transcribe 2 weights are Apache-2.0 as well, and are not included in the package. FLEURS sentences in `results/` are © Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -82,7 +82,27 @@ gunzip -k results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl.gz
 .venv/Scripts/python scripts/check_library.py nano 0.64 results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl
 ```
 
-CHECK_RESULT
+Result for Nano at `balanced` (0.64 s): the final text is identical for 382 of 382 utterances, so the package reproduces the benchmark numbers for that setting.
+
+### Long audio
+
+`scripts/check_long.py` joins test utterances into recordings of about 2 minutes (0.5 s of silence between them) and streams them through the default 30 s sliding window; `scripts/score_long.py` scores them against the same utterances streamed one by one.
+
+```bash
+.venv/Scripts/python scripts/check_long.py nano 0.64 5
+cache/kocer-venv/Scripts/python.exe -X utf8 -I scripts/score_long.py nano results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl
+```
+
+| Recording | Length | Long window | One by one | RTF | Slowest step |
+|---|---|---|---|---|---|
+| 1 | 134.3 s | 2.39% | 1.99% | 0.32 | 0.57 s |
+| 2 | 129.4 s | 0.92% | 1.15% | 0.29 | 0.26 s |
+| 3 | 131.3 s | 3.50% | 3.50% | 0.29 | 0.23 s |
+| 4 | 127.1 s | 2.38% | 2.62% | 0.28 | 0.21 s |
+| 5 | 128.7 s | 4.25% | 4.25% | 0.30 | 0.21 s |
+| All (51 utterances, 10.8 min) | | 2.70% | 2.70% | | |
+
+Nano, 0.64 s threshold, RTX 4090. The first recording's slowest step includes warm-up. Five recordings is a small sample; it shows the window does not break accuracy, not that it matches to the decimal on every input.
 
 ## Layout
 

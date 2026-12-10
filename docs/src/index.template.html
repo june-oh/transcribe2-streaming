@@ -276,7 +276,7 @@ final = asr.finish()</code></pre>
     <ul>
       <li>표의 지연에는 계산 시간이 빠져 있습니다. 같은 코드도 측정 시기에 따라 RTF가 0.11과 0.23으로 달라져, 시스템끼리 공정하게 비교하려고 계산 시간을 뺀 값을 실었습니다.</li>
       <li>한국어만 쟀습니다. 모델은 14개 언어를 지원하지만 패딩 길이와 2B 헤드는 한국어 dev에서 골랐습니다.</li>
-      <li>매 단계 창 전체를 다시 인코딩하므로 문장이 길수록 계산이 늘어납니다. 30초가 넘으면 마지막 확정 단어 앞의 오디오를 버리는 슬라이딩 창으로 넘어가는데, 이 부분은 벤치마크에 포함되지 않았습니다(FLEURS 문장은 26초 미만).</li>
+      <li>매 단계 창 전체를 다시 인코딩하므로 문장이 길수록 계산이 늘어납니다. 30초가 넘으면 마지막 확정 단어 앞의 오디오를 버리는 슬라이딩 창으로 넘어가는데, test 문장 51개를 약 2분짜리 녹음 5개로 이어 붙여 돌려 보니 CER이 문장별로 따로 돌린 결과와 같은 2.70%였습니다(Nano, 0.64초). 표의 수치는 문장 단위 결과입니다.</li>
     </ul>
     <p>실험 코드, 모든 실행의 단계별 출력, 재현 명령은 <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>에 있습니다.</p>
   </div>
@@ -293,7 +293,7 @@ final = asr.finish()</code></pre>
     <ul>
       <li>The delays leave out compute time. The same code measured RTF 0.11 in one session and 0.23 in another, so compute was left out to compare systems fairly.</li>
       <li>Korean only. The model supports 14 languages, but the padding length and the 2B heads were chosen on Korean dev.</li>
-      <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word; that part is not in the benchmark (FLEURS sentences are under 26 s).</li>
+      <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word; on 51 test sentences joined into five recordings of about 2 minutes, CER matched the sentence-by-sentence run at 2.70% (Nano, 0.64 s). The table reports sentence-level results.</li>
     </ul>
     <p>Experiment code, the per-step output of every run and the commands to rerun them are in <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>.</p>
   </div>
