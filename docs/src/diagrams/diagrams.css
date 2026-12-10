@@ -1,0 +1,23 @@
+
+  .dg text { font-family: var(--font-body); fill: var(--ink); }
+  .dg .name { font-size: 15px; font-weight: 600; }
+  .dg .sub { font-size: 12px; fill: var(--ink-2); }
+  .dg .tick { font-size: 12px; fill: var(--ink-2); font-family: var(--font-code); }
+  .dg .lab { font-size: 12px; fill: var(--ink-2); }
+  .dg .lab.acc { fill: var(--accent); font-weight: 600; }
+  .dg .tok { font-size: 14px; font-weight: 600; }
+  .dg .rule { stroke: var(--rule); stroke-width: 1; fill: none; }
+  .dg .base { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+  .dg .enc { fill: var(--panel); stroke: var(--rule-strong); stroke-width: 1; }
+  .dg .new { fill: var(--ink-2); fill-opacity: 0.28; }
+  .dg .pad { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1; }
+  .dg .thr { fill: none; stroke: var(--accent); stroke-width: 1.25; stroke-dasharray: 4 3; }
+  .dg .cached { fill: none; stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+  .dg .mark { fill: var(--ink); }
+  .dg .mark.acc { fill: var(--accent); }
+  .dg .link { stroke: var(--ink-2); stroke-width: 1.25; fill: none; }
+  .dg .link.acc { stroke: var(--accent); stroke-dasharray: 4 3; }
+  .dg .box { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1; }
+  .dg .box.acc { stroke: var(--accent); stroke-width: 1.5; }
+  .dg .frame { stroke: var(--ink-2); stroke-opacity: 0.45; stroke-width: 1; }
+  .dg .mask { fill: var(--bg); }

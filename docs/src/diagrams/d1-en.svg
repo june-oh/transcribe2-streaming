@@ -1,0 +1,83 @@
+<svg class="dg" viewBox="0 0 960 608" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d1-en-title d1-en-desc">
+  <title id="d1-en-title">Four ways to stream: what the encoder sees at each step</title>
+  <desc id="d1-en-desc">Fixed cuts, LocalAgreement, cache-aware streaming and AlignAtt with silence padding, compared by the audio each one encodes every second and how far it commits text.</desc>
+  <line x1="268" y1="32" x2="268" y2="512" class="rule"/>
+  <text x="268" y="532" class="tick" text-anchor="middle">0</text>
+  <line x1="452" y1="32" x2="452" y2="512" class="rule"/>
+  <text x="452" y="532" class="tick" text-anchor="middle">1</text>
+  <line x1="636" y1="32" x2="636" y2="512" class="rule"/>
+  <text x="636" y="532" class="tick" text-anchor="middle">2</text>
+  <line x1="820" y1="32" x2="820" y2="512" class="rule"/>
+  <text x="820" y="532" class="tick" text-anchor="middle">3</text>
+  <text x="544" y="556" class="lab" text-anchor="middle">audio received (s)</text>
+  <text x="24" y="58" class="name" text-anchor="start">Fixed cuts</text>
+  <text x="24" y="80" class="sub" text-anchor="start">each piece on its own,</text>
+  <text x="24" y="98" class="sub" text-anchor="start">no context from before</text>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 58 L446 67 L458 67 Z" class="mark"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 86 L630 95 L642 95 Z" class="mark"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 114 L814 123 L826 123 Z" class="mark"/>
+  <line x1="24" y1="144" x2="936" y2="144" class="rule"/>
+  <text x="24" y="174" class="name" text-anchor="start">LocalAgreement</text>
+  <text x="24" y="196" class="sub" text-anchor="start">re-run from the start,</text>
+  <text x="24" y="214" class="sub" text-anchor="start">commit what two runs agree on</text>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="new"/>
+  <rect x="268" y="188" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="188" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 202 L446 211 L458 211 Z" class="mark"/>
+  <rect x="268" y="216" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="216" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 230 L630 239 L642 239 Z" class="mark"/>
+  <line x1="24" y1="260" x2="936" y2="260" class="rule"/>
+  <text x="24" y="290" class="name" text-anchor="start">Cache-aware</text>
+  <text x="24" y="312" class="sub" text-anchor="start">encode only the new chunk,</text>
+  <text x="24" y="330" class="sub" text-anchor="start">carry state in a cache</text>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 290 L446 299 L458 299 Z" class="mark"/>
+  <rect x="268" y="304" width="184" height="16" rx="3" class="cached"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 318 L630 327 L642 327 Z" class="mark"/>
+  <rect x="268" y="332" width="368" height="16" rx="3" class="cached"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 346 L814 355 L826 355 Z" class="mark"/>
+  <line x1="24" y1="376" x2="936" y2="376" class="rule"/>
+  <text x="24" y="406" class="name" text-anchor="start">AlignAtt + padding</text>
+  <text x="24" y="428" class="sub" text-anchor="start">re-run from the start + 0.32 s,</text>
+  <text x="24" y="446" class="sub" text-anchor="start">hold back the last thr</text>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="new"/>
+  <rect x="452" y="392" width="59" height="16" rx="3" class="pad"/>
+  <rect x="334" y="389" width="118" height="22" rx="3" class="thr"/>
+  <path d="M334 406 L328 415 L340 415 Z" class="mark acc"/>
+  <rect x="268" y="420" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="420" width="184" height="16" rx="3" class="new"/>
+  <rect x="636" y="420" width="59" height="16" rx="3" class="pad"/>
+  <rect x="518" y="417" width="118" height="22" rx="3" class="thr"/>
+  <path d="M518 434 L512 443 L524 443 Z" class="mark acc"/>
+  <rect x="268" y="448" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="448" width="184" height="16" rx="3" class="new"/>
+  <rect x="820" y="448" width="59" height="16" rx="3" class="pad"/>
+  <rect x="702" y="445" width="118" height="22" rx="3" class="thr"/>
+  <path d="M702 462 L696 471 L708 471 Z" class="mark acc"/>
+  <rect x="24" y="575" width="24" height="12" rx="2" class="enc"/>
+  <text x="56" y="586" class="lab" text-anchor="start">encoder input</text>
+  <rect x="174" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="174" y="575" width="24" height="12" rx="2" class="new"/>
+  <text x="206" y="586" class="lab" text-anchor="start">audio new at this step</text>
+  <rect x="383" y="575" width="24" height="12" rx="2" class="cached"/>
+  <text x="415" y="586" class="lab" text-anchor="start">earlier audio, from cache</text>
+  <rect x="612" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="612" y="575" width="24" height="12" rx="2" class="pad"/>
+  <text x="644" y="586" class="lab" text-anchor="start">appended silence</text>
+  <path d="M792 578 L786 587 L798 587 Z" class="mark"/>
+  <text x="814" y="586" class="lab" text-anchor="start">committed up to here</text>
+</svg>

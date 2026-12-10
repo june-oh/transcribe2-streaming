@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "transcribe2-streaming"
+version = "0.1.0"
+description = "Training-free streaming speech recognition with Cohere Transcribe 2 (AlignAtt with silence padding)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "june-oh" }]
+keywords = ["asr", "speech-recognition", "streaming", "korean", "transcribe", "alignatt"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "transformers>=5.27",
+  "torch>=2.4",
+  "numpy",
+  "silero-vad>=5.1",
+  "librosa>=0.10",
+  "soundfile",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+transcribe2-stream = "transcribe2_streaming.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/june-oh/transcribe2-streaming"
+Documentation = "https://june-oh.github.io/transcribe2-streaming/"
+Experiments = "https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/transcribe2_streaming"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]

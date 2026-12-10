@@ -1,0 +1,62 @@
+<svg class="dg" viewBox="0 0 960 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d2-en-title d2-en-desc">
+  <title id="d2-en-title">One step up close: 2.0 s received</title>
+  <desc id="d2-en-desc">The 2.0 s received is encoded with 0.32 s of silence after it; decoding stops at the first token whose attended frame lies within 0.64 s of the real end.</desc>
+  <rect x="531" y="68" width="205" height="204" rx="4" class="thr"/>
+  <rect x="96" y="232" width="640" height="28" rx="4" class="enc"/>
+  <rect x="736" y="232" width="102" height="28" rx="4" class="pad"/>
+  <line x1="96" y1="266" x2="96" y2="274" class="frame"/>
+  <line x1="122" y1="266" x2="122" y2="274" class="frame"/>
+  <line x1="147" y1="266" x2="147" y2="274" class="frame"/>
+  <line x1="173" y1="266" x2="173" y2="274" class="frame"/>
+  <line x1="198" y1="266" x2="198" y2="274" class="frame"/>
+  <line x1="224" y1="266" x2="224" y2="274" class="frame"/>
+  <line x1="250" y1="266" x2="250" y2="274" class="frame"/>
+  <line x1="275" y1="266" x2="275" y2="274" class="frame"/>
+  <line x1="301" y1="266" x2="301" y2="274" class="frame"/>
+  <line x1="326" y1="266" x2="326" y2="274" class="frame"/>
+  <line x1="352" y1="266" x2="352" y2="274" class="frame"/>
+  <line x1="378" y1="266" x2="378" y2="274" class="frame"/>
+  <line x1="403" y1="266" x2="403" y2="274" class="frame"/>
+  <line x1="429" y1="266" x2="429" y2="274" class="frame"/>
+  <line x1="454" y1="266" x2="454" y2="274" class="frame"/>
+  <line x1="480" y1="266" x2="480" y2="274" class="frame"/>
+  <line x1="506" y1="266" x2="506" y2="274" class="frame"/>
+  <line x1="531" y1="266" x2="531" y2="274" class="frame"/>
+  <line x1="557" y1="266" x2="557" y2="274" class="frame"/>
+  <line x1="582" y1="266" x2="582" y2="274" class="frame"/>
+  <line x1="608" y1="266" x2="608" y2="274" class="frame"/>
+  <line x1="634" y1="266" x2="634" y2="274" class="frame"/>
+  <line x1="659" y1="266" x2="659" y2="274" class="frame"/>
+  <line x1="685" y1="266" x2="685" y2="274" class="frame"/>
+  <line x1="710" y1="266" x2="710" y2="274" class="frame"/>
+  <line x1="736" y1="266" x2="736" y2="274" class="frame"/>
+  <line x1="762" y1="266" x2="762" y2="274" class="frame"/>
+  <line x1="787" y1="266" x2="787" y2="274" class="frame"/>
+  <line x1="813" y1="266" x2="813" y2="274" class="frame"/>
+  <text x="96" y="294" class="lab" text-anchor="start">encoder frames (80 ms)</text>
+  <text x="416" y="251" class="sub" text-anchor="middle">audio received</text>
+  <text x="787" y="294" class="lab acc" text-anchor="middle">0.32 s silence</text>
+  <line x1="736" y1="56" x2="736" y2="278" class="base"/>
+  <text x="744" y="52" class="lab" text-anchor="start">real end</text>
+  <text x="633" y="60" class="lab acc" text-anchor="middle">thr 0.64 s</text>
+  <line x1="224" y1="128" x2="224" y2="230" class="link"/>
+  <rect x="196" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="224" y="117" class="tok" text-anchor="middle">다리</text>
+  <circle cx="224" cy="230" r="3.5" class="mark"/>
+  <line x1="326" y1="128" x2="326" y2="230" class="link"/>
+  <rect x="298" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="326" y="117" class="tok" text-anchor="middle">밑</text>
+  <circle cx="326" cy="230" r="3.5" class="mark"/>
+  <line x1="429" y1="128" x2="429" y2="230" class="link"/>
+  <rect x="401" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="429" y="117" class="tok" text-anchor="middle">수직</text>
+  <circle cx="429" cy="230" r="3.5" class="mark"/>
+  <line x1="608" y1="128" x2="608" y2="230" class="link acc"/>
+  <rect x="580" y="96" width="56" height="32" rx="6" class="box acc"/>
+  <text x="608" y="117" class="tok" text-anchor="middle">간격</text>
+  <circle cx="608" cy="230" r="3.5" class="mark acc"/>
+  <path d="M196 86 V80 H457 V86" class="base"/>
+  <text x="326" y="72" class="lab" text-anchor="middle">committed</text>
+  <text x="608" y="86" class="lab acc" text-anchor="middle">stop, retry next step</text>
+  <text x="214" y="184" class="lab" text-anchor="end">frame attended most</text>
+</svg>

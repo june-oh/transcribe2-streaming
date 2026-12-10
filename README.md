@@ -1,148 +1,135 @@
-# Transcribe 2 Streaming
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo-light.svg" alt="" width="96" height="96">
+  </picture>
+</p>
 
-Training-free streaming for Cohere Transcribe 2 (2B and Nano) on Korean, compared with Nemotron 3.5 ASR Streaming, SimulStreaming and whisper_streaming under one simulator and one scorer.
+<h1 align="center">transcribe2-streaming</h1>
 
-**Write-up (Korean, with an English switch): https://june-oh.github.io/transcribe2-streaming/**
+<p align="center">Live, word-by-word speech recognition from Cohere Transcribe 2.<br>No fine-tuning: an offline model, run as a streaming one.</p>
 
-Transcribe 2 is an offline encoder-decoder model. Its encoder attends in both directions and it has no streaming mode. This repo runs it as a streaming recognizer without any fine-tuning. Every utterance is re-encoded as more audio arrives. The decoder continues from the text already committed and stops by the AlignAtt rule. Two inference-time changes, chosen on the dev split, make it more accurate:
+<p align="center">
+  <a href="https://june-oh.github.io/transcribe2-streaming/">Write-up (한국어 / English)</a> ·
+  <a href="EXPERIMENTS.md">Experiments</a> ·
+  <a href="#python-api">API</a>
+</p>
 
-- **Silence padding (`--pad 0.32`).** The partial audio is followed by 0.32 s of zeros before encoding. Without it, the last syllables sit on the edge of the input and get committed wrong. Whisper always pads its input to 30 s, which is why it is less sensitive to this.
-- **Head selection (`--heads top6`, 2B only).** AlignAtt usually averages all heads of decoder layer L−2. On 2B those heads point at the spoken word only 62% of the time. Six heads picked on dev with a teacher-forced reference hit about 96%.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chart-dark.svg">
+  <img src="docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s; Nano 3.57% at 0.34 s; Whisper turbo in the same simulator 3.17% at 0.27 s; Nemotron 3.5 Streaming 4.53% at 0.25 s; SimulStreaming large-v3 4.78% at 0.64 s.">
+</picture>
 
-## Results
+[Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) is an offline encoder-decoder ASR model. Its encoder looks at the whole recording, so it normally answers only after the speaker stops. `transcribe2-streaming` turns it into a streaming recognizer that shows text while someone is still talking. Committed text is never rewritten.
 
-FLEURS Korean test, 382 utterances. CER is scored with [kocer](https://pypi.org/project/kocer/) 0.5.3 (Latin glosses in parentheses dropped; digits and Hangul numerals read alike). Delay is the mean over characters of (time shown − end of the reference word), computation-unaware. All AlignAtt runs use a 0.5 s step.
+## Install
 
-### Before and after, same threshold
+```bash
+pip install transcribe2-streaming
+```
 
-| Model | AlignAtt thr | Before: CER / delay | After: CER / delay | Δ CER, 95% CI |
-|---|---|---|---|---|
-| Nano | 0.32 s | 4.63% / 0.22 s | 3.57% / 0.34 s | −1.06 [−1.85, −0.48] |
-| Nano | 0.64 s | 3.75% / 0.56 s | 3.12% / 0.66 s | −0.63 [−1.38, −0.14] |
-| Nano | 1.28 s | 2.79% / 1.25 s | 2.51% / 1.30 s | −0.28 [−0.93, +0.09] |
-| 2B | 0.32 s | 2.70% / 0.19 s | 2.14% / 0.26 s | −0.56 [−0.95, −0.24] |
-| 2B | 0.64 s | 1.84% / 0.56 s | 1.73% / 0.58 s | −0.10 [−0.25, +0.03] |
-| 2B | 1.28 s | 1.62% / 1.24 s | 1.52% / 1.22 s | −0.09 [−0.19, −0.01] |
+Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). A CUDA GPU is strongly recommended: every step re-encodes the audio so far. The model weights (Apache-2.0) download from Hugging Face on first use: about 0.9 GB for Nano and 4.1 GB for 2B.
 
-Paired bootstrap with `kocer.compare`, 10,000 resamples, seed 42 ([results/test/compare.txt](results/test/compare.txt)). Padding adds about 0.1 s of delay at the lowest threshold, but it is worth more than that: Nano with padding at thr 0.32 (3.57%, 0.34 s) beats Nano without it at thr 0.64 (3.75%, 0.56 s).
+## Quick start
 
-### Against other streaming systems
+```python
+import librosa
+from transcribe2_streaming import StreamingTranscriber
 
-| System | Setting | CER | Delay |
+asr = StreamingTranscriber("nano")            # or "2b"
+audio, _ = librosa.load("speech.wav", sr=16000)
+
+for update in asr.stream(audio):              # simulates a live stream from a file
+    if update.new_text:
+        print(f"{update.time:5.1f}s  {update.text}")
+```
+
+Live input works the same way: push 16 kHz mono float32 chunks of any size as they arrive, and call `finish()` when the speaker is done.
+
+```python
+asr = StreamingTranscriber("2b", latency="low")
+for chunk in microphone_chunks():             # your audio source
+    for update in asr.push(chunk):
+        show(update.text)
+final = asr.finish()                          # decodes the rest; resets the stream
+```
+
+From the command line:
+
+```bash
+transcribe2-stream speech.wav --model nano --latency balanced
+transcribe2-stream speech.wav --realtime      # feed at speaking speed
+transcribe2-stream speech.wav --json          # one JSON object per update
+```
+
+## How it works
+
+Audio is processed in steps of 0.5 s. At each step:
+
+1. The audio received so far gets **0.32 s of silence appended**, so the last syllable does not sit on the cut edge of the input.
+2. The encoder runs on it again, and the decoder continues greedily after the text already committed.
+3. For each new token, the decoder's cross-attention shows which part of the audio it is reading. If that point is within the **threshold** of the real end of the audio, the sound is not fully heard yet: decoding stops there and the token is retried at the next step. This is the [AlignAtt](https://arxiv.org/abs/2305.11408) policy.
+
+On Transcribe 2 2B the stop rule reads six cross-attention heads selected for alignment (the default heads of layer L−2 point at the spoken word only 62% of the time). The [write-up](https://june-oh.github.io/transcribe2-streaming/) explains this with diagrams and compares it with LocalAgreement, cache-aware and fixed-chunk streaming.
+
+## Accuracy
+
+FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/kocer/). Delay is the mean time from the end of a spoken word to the moment its characters appear, compute time excluded.
+
+| Model | `latency` | CER | Delay |
 |---|---|---|---|
-| Transcribe 2 2B, this repo | thr 0.32, pad, top6 | 2.14% | 0.26 s |
-| Transcribe 2 2B, this repo | thr 0.64, pad, top6 | 1.73% | 0.58 s |
-| Transcribe 2 Nano, this repo | thr 0.32, pad | 3.57% | 0.34 s |
-| Whisper large-v3-turbo, same simulator | AlignAtt thr 0.32 | 3.17% | 0.27 s |
-| Whisper large-v3-turbo, same simulator | AlignAtt thr 0.64 | 2.77% | 0.59 s |
-| Nemotron 3.5 ASR Streaming 0.6B | cache-aware, 80 ms chunk | 5.13% | 0.09 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 320 ms | 4.71% | 0.15 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 560 ms | 4.53% | 0.25 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 1120 ms | 4.47% | 0.50 s |
-| SimulStreaming (official), large-v3 | min chunk 1.0 s, VAC | 4.78% | 0.64 s |
-| SimulStreaming (official), large-v3-turbo | min chunk 1.0 s, VAC | 7.91% | 0.71 s |
-| whisper_streaming (official), large-v3-turbo | min chunk 1.0 s, VAC | 23.17% | 1.69 s |
+| 2B | `low` (0.32 s) | 2.14% | 0.26 s |
+| 2B | `balanced` (0.64 s) | 1.73% | 0.58 s |
+| 2B | `accurate` (1.28 s) | 1.52% | 1.22 s |
+| Nano | `low` | 3.57% | 0.34 s |
+| Nano | `balanced` | 3.12% | 0.66 s |
+| Nano | `accurate` | 2.51% | 1.30 s |
 
-Offline references on the same set: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.
+The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](EXPERIMENTS.md) has the full comparison with confidence intervals, the settings that were tried and dropped, and the commands to rerun everything.
 
-Paired differences, 95% CI:
+## Python API
 
-- Nano (thr 0.32) vs Nemotron 560 ms: −0.96 [−1.64, −0.13].
-- 2B (thr 0.32) vs Whisper turbo (thr 0.32): −1.03 [−1.37, −0.71].
-- 2B (thr 0.64) vs SimulStreaming large-v3: −3.05 [−4.04, −2.19].
-- Nano after (thr 0.64) vs Whisper turbo (thr 0.64): no significant difference.
+### `StreamingTranscriber(model="nano", **options)`
 
-The full table, with first-token latency, final lag, LAAL, RTF and erasure, is in [results/test/summary.csv](results/test/summary.csv) and [results/test/kocer.csv](results/test/kocer.csv).
+| Option | Default | Meaning |
+|---|---|---|
+| `model` | `"nano"` | `"nano"`, `"2b"`, or any Transcribe 2 repo id or local path |
+| `language` | `"ko"` | language code passed to the model |
+| `latency` | `"balanced"` | `"low"`, `"balanced"` or `"accurate"`: the AlignAtt threshold 0.32 / 0.64 / 1.28 s |
+| `threshold` | `None` | threshold in seconds; overrides `latency` |
+| `step` | `0.5` | seconds of audio between two decoding steps |
+| `pad` | `0.32` | seconds of silence appended before encoding |
+| `heads` | `"auto"` | cross-attention heads for the stop rule: `"auto"` (tuned for 2B), `"default"` (layer L−2), or a list of `(layer, head)` |
+| `vad` | `True` | wait until [Silero VAD](https://github.com/snakers4/silero-vad) hears speech before decoding |
+| `wait_steps` | `2` | steps with speech to wait before the first output |
+| `max_window` | `30.0` | seconds of audio kept in the encoder window (see Limits) |
+| `device`, `dtype`, `revision` | auto | `cuda` with bfloat16 when available, else `cpu` with float32; pinned model revision |
 
-### What did not help (dev split)
+### Methods
 
-| Change | Nano, thr 0.64 (dev CER / delay) |
+| Method | Returns |
 |---|---|
-| Baseline | 3.42% / 0.56 s |
-| Pad 0.16 / **0.32** / 0.64 / 1.28 s | 3.00 / **2.86** / 3.04 / 3.16% |
-| Hold back the last eojeol | 2.71% / 1.11 s. At matched delay (thr 0.16 + hold): 3.48% / 0.63 s, worse than padding. |
-| Stop if p(best) − p(EOS) < 0.5 | 3.30% / 0.88 s |
-| Top-2 heads (Nano) | 3.53% / 0.53 s |
+| `push(audio)` | list of `Update` for the steps this audio completed (usually zero or one) |
+| `finish()` | final `Update`: decodes the remaining audio without the stop rule, then resets |
+| `stream(audio, chunk=0.1)` | iterator of every `Update` for a whole array, as if it arrived live |
+| `transcribe(audio)` | the final text of `stream(audio)` |
+| `reset()` | forget the current stream |
+| `text` | all committed text so far |
 
-Dev is FLEURS-ko dev, 226 utterances, with no sentence shared with test. Every setting was chosen on dev, and the final configurations ran on test once. The full list is in [results/dev/](results/dev/).
+`Update` has `time` (seconds of audio received), `text` (all committed text), `new_text` (what this step added), `is_final` and `compute` (seconds spent on the step).
 
-### Caveats
+## Limits
 
-- **Delay is computation-unaware.** The simulator also records a computation-aware clock (one worker; a step starts when its audio has arrived and the previous step is done). That clock drifted between sessions on the same machine: identical code measured RTF 0.11 in one session and 0.23 in another. So the tables use the unaware delay. The aware columns (`delay_mean`, `laal`) are in `summary.csv`, but compare them only between runs from the same session.
-- Re-encoding the full prefix every step costs O(n²) over an utterance. FLEURS utterances are under 26 s, which fits Transcribe 2's 35 s window. Long-form audio needs a sliding window, and that is not covered here.
-- whisper_streaming with faster-whisper uses beam 5 with temperature fallback, and on Korean it often produced garbage. With fallback off (`--no-fallback`) it got worse: 86.9%. We report the repo defaults.
-- SimulStreaming ran without a CIF end-of-word model, in its `always_fire` mode.
+- **Measured on Korean only.** The model covers 14 languages and the package passes `language` through, but the padding length and the 2B heads were tuned on Korean (FLEURS dev) and nothing else was evaluated.
+- **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the audio before the start of the last committed word is dropped and that text becomes final. This sliding window was not part of the benchmark (FLEURS utterances are under 26 s).
+- **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
 
-## Layout
+## Citing the methods
 
-| Path | Content |
-|---|---|
-| `scripts/streaming.py` | Simulator and policies for Transcribe 2 and Whisper: offline, AlignAtt, Wait-k, LocalAgreement-2, fixed cuts. Flags `--pad`, `--heads`, `--hold`, `--eos-margin`. |
-| `scripts/stream_nemotron.py` | Nemotron 3.5 ASR Streaming through the 🤗 Transformers port, on the same clock |
-| `scripts/stream_official.py` | Official whisper_streaming and SimulStreaming, imported unchanged from their clones |
-| `scripts/stream_metrics.py` | CER, delay, FTL, final lag, LAAL, RTF, erasure → `summary.csv` |
-| `scripts/stream_kocer.py` | Rescoring with kocer 0.5.3 → `kocer.csv` |
-| `scripts/stream_compare.py` | Paired bootstrap between runs |
-| `scripts/ref_align.py` | Reference word times from the Transcribe 2 aligner (`ref_words.json`) |
-| `scripts/stream_heads.py` | Per-head alignment hit rate on dev → `heads_<model>.json` |
-| `scripts/stream_diag.py` | Bins streaming errors by when they were committed |
-| `scripts/run_test.sh`, `run_dev.sh`, `run_official.sh` | Every run, in order |
-| `results/{test,dev}/runs/*.jsonl.gz` | Every update of every utterance: arrival, shown time, compute, committed and displayed text |
-
-## Reproduce
-
-Run on Windows 11, RTX 4090, i7-14700K, in Git Bash from the repo root.
-
-```bash
-uv venv .venv --python 3.12
-uv pip install --python .venv torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python .venv -r requirements.txt
-.venv/Scripts/python scripts/download_models.py
-
-# FLEURS Korean test and dev
-mkdir -p data/download data/fleurs_ko
-B=https://huggingface.co/datasets/google/fleurs/resolve/main/data/ko_kr
-for s in test dev; do
-  curl -L -o data/download/$s.tsv $B/$s.tsv
-  curl -L -o data/download/$s.tar.gz $B/audio/$s.tar.gz
-  tar -xzf data/download/$s.tar.gz -C data/fleurs_ko
-done
-
-.venv/Scripts/python scripts/ref_align.py                    # test word times
-ASR_SPLIT=dev .venv/Scripts/python scripts/ref_align.py      # dev word times
-ASR_SPLIT=dev .venv/Scripts/python scripts/stream_heads.py nano
-ASR_SPLIT=dev .venv/Scripts/python scripts/stream_heads.py cohere2b
-bash scripts/run_dev.sh
-bash scripts/run_test.sh
-.venv/Scripts/python scripts/stream_metrics.py
-
-# Scorer, in its own environment
-uv venv cache/kocer-venv && uv pip install --python cache/kocer-venv kocer==0.5.3 rapidfuzz numpy
-cache/kocer-venv/Scripts/python -X utf8 -I scripts/stream_kocer.py
-```
-
-The official baselines need their own environment and the two repos at the commits used here:
-
-```bash
-git clone https://github.com/ufal/whisper_streaming _workspace/whisper_streaming && git -C _workspace/whisper_streaming checkout 6da90b4
-git clone https://github.com/ufal/SimulStreaming _workspace/SimulStreaming && git -C _workspace/SimulStreaming checkout 077ea37
-uv venv cache/wstream-venv --python 3.12
-uv pip install --python cache/wstream-venv torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python cache/wstream-venv -r requirements-official.txt
-# SimulStreaming loads OpenAI .pt checkpoints: put large-v3.pt and large-v3-turbo.pt in cache/whisper_pt/
-bash scripts/run_official.sh
-```
-
-The scripts read uncompressed runs. To rescore the published ones without rerunning, unpack them first: `gunzip -k results/*/runs/*.gz`.
-
-Model revisions are pinned in `scripts/common.py` and `scripts/download_models.py`.
-
-## Related
-
-- Offline benchmark of the same models on the same set: [transcribe2-korean-benchmark](https://github.com/june-oh/transcribe2-korean-benchmark)
-- AlignAtt: Papi et al., *AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation*, Interspeech 2023. The policy defaults follow NeMo's Canary streaming implementation.
+- AlignAtt: Papi, Turchi, Negri. [*AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation*](https://arxiv.org/abs/2305.11408). Interspeech 2023. Step and threshold defaults follow [NVIDIA NeMo](https://github.com/NVIDIA/NeMo)'s Canary streaming implementation.
+- Model: [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) and [Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano).
+- Evaluation data: Conneau et al. [*FLEURS*](https://arxiv.org/abs/2205.12446), 2022.
 
 ## License
 
-- FLEURS audio and text: Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The run files under `results/` contain FLEURS reference sentences.
-- No model weights are included. Each model follows its own model card license.
+Code: [Apache-2.0](LICENSE). The Transcribe 2 weights are Apache-2.0 as well, and are not included in the package. FLEURS sentences in `results/` are © Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

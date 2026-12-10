@@ -6,3 +6,8 @@ __pycache__/
 *.log
 *.tmp
 results/*/runs/*.jsonl
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+docs/src/diagrams/*_preview.html

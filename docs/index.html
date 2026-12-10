@@ -1,239 +1,715 @@
 <!doctype html>
 <html lang="ko" data-lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오프라인 모델 Transcribe 2를 학습 없이 스트리밍으로</title>
-<meta name="description" content="Cohere Transcribe 2를 파인튜닝 없이 한국어 스트리밍 인식기로 돌리고 Nemotron, SimulStreaming, whisper_streaming과 같은 조건에서 비교했습니다.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css">
-<script>
-  (function () {
-    var q = new URLSearchParams(location.search).get("lang");
-    var saved = null;
-    try { saved = localStorage.getItem("lang"); } catch (e) {}
-    var lang = q === "en" || q === "ko" ? q : saved === "en" ? "en" : "ko";
-    document.documentElement.dataset.lang = lang;
-    document.documentElement.lang = lang;
-  })();
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcribe 2를 스트리밍으로: 말하는 동안 글자가 뜨는 한국어 음성인식</title>
+  <meta name="description" content="오프라인 음성인식 모델 Cohere Transcribe 2를 학습 없이 스트리밍으로 돌리는 transcribe2-streaming의 원리와 FLEURS 한국어 측정 결과">
+  <link rel="icon" href="assets/logo-light.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search).get("lang"), s = {};
+      try { s.lang = localStorage.getItem("lang"); s.theme = localStorage.getItem("theme"); } catch (e) {}
+      var lang = q === "en" || q === "ko" ? q : s.lang === "en" ? "en" : "ko";
+      d.dataset.lang = lang; d.lang = lang;
+      if (s.theme) d.dataset.theme = s.theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=8269b388">
 </head>
 <body>
-<header class="top">
-  <a class="home" href="https://github.com/june-oh/transcribe2-streaming">transcribe2-streaming</a>
-  <div class="switch" role="group" aria-label="Language">
-    <button type="button" data-set="ko" lang="ko">한국어</button>
-    <button type="button" data-set="en" lang="en">English</button>
+<header id="top" class="wrap">
+  <div class="topbar">
+    <a class="brand" href="https://github.com/june-oh/transcribe2-streaming" aria-label="transcribe2-streaming GitHub">
+      <svg viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(0 10)"><rect class="ink" x="44" y="184" width="168" height="24" rx="12"/><circle class="ink" cx="68" cy="58" r="20"/><circle class="ink" cx="128" cy="58" r="20"/><rect class="ink" x="62" y="70" width="12" height="110"/><rect class="ink" x="122" y="70" width="12" height="110"/><path class="acc" fill-rule="evenodd" d="M168 58a20 20 0 1 0 40 0a20 20 0 1 0-40 0zM178 58a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"/></g></svg>
+      transcribe2-streaming
+    </a>
+    <div class="controls-top">
+      <div class="switch lang" role="group" aria-label="Language">
+        <button type="button" data-set="ko" lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" data-set="en" lang="en" aria-pressed="false">English</button>
+      </div>
+      <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span class="thumb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <div lang="ko">
+    <h1>Transcribe 2를 스트리밍으로: 말하는 동안 글자가 뜨는 한국어 음성인식</h1>
+    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a><sup class="cite"><a href="#ref-1">[1]</a></sup>는 말이 끝나야 결과를 내는 오프라인 모델입니다. 파인튜닝 없이 추론 방식만 바꿔 실시간으로 돌리는 파이썬 패키지 <code>transcribe2-streaming</code>을 만들었습니다. FLEURS 한국어 382문장, RTX 4090에서 측정했습니다.</p>
+    <p class="lede">2B 모델은 단어가 끝나고 평균 0.26초 뒤에 글자를 띄우고 글자 오류율(CER)은 2.14%입니다. 스트리밍 전용으로 학습한 Nemotron 3.5 Streaming보다 정확합니다.</p>
+  </div>
+  <div lang="en">
+    <h1>Transcribe 2, streaming: Korean speech recognition that writes while you talk</h1>
+    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a><sup class="cite"><a href="#ref-1">[1]</a></sup> is an offline model: it answers after the speaker stops. <code>transcribe2-streaming</code> is a Python package that runs it live, with no fine-tuning, only a different way of running it. Measured on 382 FLEURS Korean sentences on an RTX 4090.</p>
+    <p class="lede">The 2B model shows a word's characters on average 0.26 s after the word ends, at 2.14% character error rate (CER). That is more accurate than Nemotron 3.5 Streaming, a model trained for streaming.</p>
+  </div>
+
+  <div class="board">
+    <p class="board-cap" lang="ko">CER(%)과 평균 지연(초). 왼쪽 아래일수록 빠르고 정확합니다. 점에 마우스를 올리면 설정이 보입니다.</p>
+    <p class="board-cap" lang="en">CER (%) against mean delay (s). Bottom left is faster and more accurate. Hover a point for its setting.</p>
+    <ul class="legend" aria-hidden="true">
+      <li><i class="swatch ours"></i><span lang="ko">Transcribe 2 2B (이 패키지)</span><span lang="en">Transcribe 2 2B (this package)</span></li>
+      <li><i class="swatch dash"></i><span lang="ko">Transcribe 2 Nano (이 패키지)</span><span lang="en">Transcribe 2 Nano (this package)</span></li>
+      <li><i class="swatch whisper"></i>Whisper turbo + AlignAtt</li>
+      <li><i class="swatch nemotron"></i>Nemotron 3.5 Streaming</li>
+      <li><i class="swatch simul"></i>SimulStreaming large-v3</li>
+    </ul>
+    <div id="trade-chart"></div>
+    <p class="note" lang="ko">whisper_streaming(23.2%, 1.69초)은 범위 밖이라 뺐습니다. 수치는 <a href="#t-compare">아래 표</a>에도 있습니다.</p>
+    <p class="note" lang="en">whisper_streaming (23.2%, 1.69 s) is off the chart. The numbers are also in <a href="#t-compare">the table below</a>.</p>
+  </div>
+  <noscript><p class="note">그래프는 자바스크립트로 그립니다. 같은 수치가 아래 표에 있습니다. The chart needs JavaScript; the same numbers are in the table below.</p></noscript>
+  <div lang="ko">
+    <nav class="toc" aria-labelledby="toc-ko">
+      <h2 id="toc-ko">목차</h2>
+      <ul class="main">
+        <li><a href="#how">스트리밍 방식 비교</a></li>
+        <li><a href="#step">한 단계에서 일어나는 일</a></li>
+        <li><a href="#results">정확도와 지연</a></li>
+        <li><a href="#usage">설치와 사용법</a></li>
+        <li><a href="#method">측정 방법과 한계</a></li>
+        <li><a href="#refs">출처</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div lang="en">
+    <nav class="toc" aria-labelledby="toc-en">
+      <h2 id="toc-en">Contents</h2>
+      <ul class="main">
+        <li><a href="#how">Ways to stream</a></li>
+        <li><a href="#step">What happens in one step</a></li>
+        <li><a href="#results">Accuracy and delay</a></li>
+        <li><a href="#usage">Install and use</a></li>
+        <li><a href="#method">Method and limits</a></li>
+        <li><a href="#refs">Sources</a></li>
+      </ul>
+    </nav>
   </div>
 </header>
 
-<main>
-<article>
+<main class="wrap">
 
-<!-- ───────────── KO ───────────── -->
-<div class="ko" lang="ko">
-<h1>오프라인 모델 Transcribe 2를 학습 없이 스트리밍으로</h1>
-<p class="lede">Cohere Transcribe 2는 스트리밍 모드가 없는 모델입니다. 파인튜닝 없이 추론 방식만 바꿔 한국어 스트리밍 인식기로 돌려 보고, 공개된 스트리밍 시스템 셋과 같은 조건에서 비교했습니다.</p>
-
-<section class="summary">
-  <h2 class="sr">요약</h2>
-  <ul>
-    <li>2B 모델은 평균 지연 0.26초에서 CER 2.14%가 나왔습니다. 같은 시뮬레이터로 돌린 Whisper large-v3-turbo(3.17%)보다 1.03%p 낮습니다.</li>
-    <li>Nano는 0.34초에서 3.57%로, Nemotron 3.5 ASR Streaming 560 ms 설정(4.53%)보다 0.96%p 낮습니다.</li>
-    <li>효과가 있었던 건 두 가지입니다. 부분 오디오 뒤에 0.32초 무음을 붙이는 것과, 2B에서 정렬이 잘 맞는 어텐션 헤드 6개를 골라 쓰는 것입니다.</li>
-  </ul>
+<!-- ═══════════════ 1. ways to stream ═══════════════ -->
+<section id="how">
+  <div lang="ko">
+    <h2>스트리밍 방식 비교</h2>
+    <p>오프라인 모델로 실시간 자막을 만들려면 두 가지를 정해야 합니다. 매 순간 모델에 어떤 오디오를 넣을지, 나온 글자 중 어디까지를 확정할지입니다. 많이 쓰는 방식 네 가지를 같은 그림으로 비교했습니다. 1초마다 새 오디오가 들어온다고 가정했습니다.</p>
+  </div>
+  <div lang="en">
+    <h2>Ways to stream</h2>
+    <p>To get live captions from a model, two things must be decided: what audio to feed it at each moment, and how much of its output to commit. Four common answers, drawn the same way, with new audio arriving every second:</p>
+  </div>
+  <figure class="dgm">
+    <div class="scroll" lang="ko"><svg class="dg" viewBox="0 0 960 608" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d1-ko-title d1-ko-desc">
+  <title id="d1-ko-title">스트리밍 방식 네 가지: 매 단계 인코더가 보는 오디오</title>
+  <desc id="d1-ko-desc">고정 분할, LocalAgreement, 캐시 기반, AlignAtt와 무음 패딩이 1초마다 어떤 오디오를 인코딩하고 어디까지 글자를 확정하는지 비교한다.</desc>
+  <line x1="268" y1="32" x2="268" y2="512" class="rule"/>
+  <text x="268" y="532" class="tick" text-anchor="middle">0</text>
+  <line x1="452" y1="32" x2="452" y2="512" class="rule"/>
+  <text x="452" y="532" class="tick" text-anchor="middle">1</text>
+  <line x1="636" y1="32" x2="636" y2="512" class="rule"/>
+  <text x="636" y="532" class="tick" text-anchor="middle">2</text>
+  <line x1="820" y1="32" x2="820" y2="512" class="rule"/>
+  <text x="820" y="532" class="tick" text-anchor="middle">3</text>
+  <text x="544" y="556" class="lab" text-anchor="middle">받은 오디오 (초)</text>
+  <text x="24" y="58" class="name" text-anchor="start">고정 분할</text>
+  <text x="24" y="80" class="sub" text-anchor="start">조각마다 따로 인식,</text>
+  <text x="24" y="98" class="sub" text-anchor="start">앞 조각 문맥 없음</text>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 58 L446 67 L458 67 Z" class="mark"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 86 L630 95 L642 95 Z" class="mark"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 114 L814 123 L826 123 Z" class="mark"/>
+  <line x1="24" y1="144" x2="936" y2="144" class="rule"/>
+  <text x="24" y="174" class="name" text-anchor="start">LocalAgreement</text>
+  <text x="24" y="196" class="sub" text-anchor="start">매번 처음부터 다시 인식,</text>
+  <text x="24" y="214" class="sub" text-anchor="start">두 번 연속 같은 부분만 확정</text>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="new"/>
+  <rect x="268" y="188" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="188" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 202 L446 211 L458 211 Z" class="mark"/>
+  <rect x="268" y="216" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="216" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 230 L630 239 L642 239 Z" class="mark"/>
+  <line x1="24" y1="260" x2="936" y2="260" class="rule"/>
+  <text x="24" y="290" class="name" text-anchor="start">캐시 기반</text>
+  <text x="24" y="312" class="sub" text-anchor="start">새 조각만 인코딩,</text>
+  <text x="24" y="330" class="sub" text-anchor="start">이전 상태는 캐시로 이어받음</text>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 290 L446 299 L458 299 Z" class="mark"/>
+  <rect x="268" y="304" width="184" height="16" rx="3" class="cached"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 318 L630 327 L642 327 Z" class="mark"/>
+  <rect x="268" y="332" width="368" height="16" rx="3" class="cached"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 346 L814 355 L826 355 Z" class="mark"/>
+  <line x1="24" y1="376" x2="936" y2="376" class="rule"/>
+  <text x="24" y="406" class="name" text-anchor="start">AlignAtt + 무음 패딩</text>
+  <text x="24" y="428" class="sub" text-anchor="start">매번 처음부터 + 무음 0.32초,</text>
+  <text x="24" y="446" class="sub" text-anchor="start">끝에서 thr 안쪽은 미룸</text>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="new"/>
+  <rect x="452" y="392" width="59" height="16" rx="3" class="pad"/>
+  <rect x="334" y="389" width="118" height="22" rx="3" class="thr"/>
+  <path d="M334 406 L328 415 L340 415 Z" class="mark acc"/>
+  <rect x="268" y="420" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="420" width="184" height="16" rx="3" class="new"/>
+  <rect x="636" y="420" width="59" height="16" rx="3" class="pad"/>
+  <rect x="518" y="417" width="118" height="22" rx="3" class="thr"/>
+  <path d="M518 434 L512 443 L524 443 Z" class="mark acc"/>
+  <rect x="268" y="448" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="448" width="184" height="16" rx="3" class="new"/>
+  <rect x="820" y="448" width="59" height="16" rx="3" class="pad"/>
+  <rect x="702" y="445" width="118" height="22" rx="3" class="thr"/>
+  <path d="M702 462 L696 471 L708 471 Z" class="mark acc"/>
+  <rect x="24" y="575" width="24" height="12" rx="2" class="enc"/>
+  <text x="56" y="586" class="lab" text-anchor="start">인코더 입력</text>
+  <rect x="155" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="155" y="575" width="24" height="12" rx="2" class="new"/>
+  <text x="187" y="586" class="lab" text-anchor="start">이번에 새로 온 오디오</text>
+  <rect x="347" y="575" width="24" height="12" rx="2" class="cached"/>
+  <text x="379" y="586" class="lab" text-anchor="start">캐시로 이어받은 앞부분</text>
+  <rect x="544" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="544" y="575" width="24" height="12" rx="2" class="pad"/>
+  <text x="576" y="586" class="lab" text-anchor="start">덧붙인 무음</text>
+  <path d="M685 578 L679 587 L691 587 Z" class="mark"/>
+  <text x="707" y="586" class="lab" text-anchor="start">여기까지 확정</text>
+</svg></div>
+    <div class="scroll" lang="en"><svg class="dg" viewBox="0 0 960 608" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d1-en-title d1-en-desc">
+  <title id="d1-en-title">Four ways to stream: what the encoder sees at each step</title>
+  <desc id="d1-en-desc">Fixed cuts, LocalAgreement, cache-aware streaming and AlignAtt with silence padding, compared by the audio each one encodes every second and how far it commits text.</desc>
+  <line x1="268" y1="32" x2="268" y2="512" class="rule"/>
+  <text x="268" y="532" class="tick" text-anchor="middle">0</text>
+  <line x1="452" y1="32" x2="452" y2="512" class="rule"/>
+  <text x="452" y="532" class="tick" text-anchor="middle">1</text>
+  <line x1="636" y1="32" x2="636" y2="512" class="rule"/>
+  <text x="636" y="532" class="tick" text-anchor="middle">2</text>
+  <line x1="820" y1="32" x2="820" y2="512" class="rule"/>
+  <text x="820" y="532" class="tick" text-anchor="middle">3</text>
+  <text x="544" y="556" class="lab" text-anchor="middle">audio received (s)</text>
+  <text x="24" y="58" class="name" text-anchor="start">Fixed cuts</text>
+  <text x="24" y="80" class="sub" text-anchor="start">each piece on its own,</text>
+  <text x="24" y="98" class="sub" text-anchor="start">no context from before</text>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="44" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 58 L446 67 L458 67 Z" class="mark"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="72" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 86 L630 95 L642 95 Z" class="mark"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="100" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 114 L814 123 L826 123 Z" class="mark"/>
+  <line x1="24" y1="144" x2="936" y2="144" class="rule"/>
+  <text x="24" y="174" class="name" text-anchor="start">LocalAgreement</text>
+  <text x="24" y="196" class="sub" text-anchor="start">re-run from the start,</text>
+  <text x="24" y="214" class="sub" text-anchor="start">commit what two runs agree on</text>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="160" width="184" height="16" rx="3" class="new"/>
+  <rect x="268" y="188" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="188" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 202 L446 211 L458 211 Z" class="mark"/>
+  <rect x="268" y="216" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="216" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 230 L630 239 L642 239 Z" class="mark"/>
+  <line x1="24" y1="260" x2="936" y2="260" class="rule"/>
+  <text x="24" y="290" class="name" text-anchor="start">Cache-aware</text>
+  <text x="24" y="312" class="sub" text-anchor="start">encode only the new chunk,</text>
+  <text x="24" y="330" class="sub" text-anchor="start">carry state in a cache</text>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="276" width="184" height="16" rx="3" class="new"/>
+  <path d="M452 290 L446 299 L458 299 Z" class="mark"/>
+  <rect x="268" y="304" width="184" height="16" rx="3" class="cached"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="enc"/>
+  <rect x="452" y="304" width="184" height="16" rx="3" class="new"/>
+  <path d="M636 318 L630 327 L642 327 Z" class="mark"/>
+  <rect x="268" y="332" width="368" height="16" rx="3" class="cached"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="enc"/>
+  <rect x="636" y="332" width="184" height="16" rx="3" class="new"/>
+  <path d="M820 346 L814 355 L826 355 Z" class="mark"/>
+  <line x1="24" y1="376" x2="936" y2="376" class="rule"/>
+  <text x="24" y="406" class="name" text-anchor="start">AlignAtt + padding</text>
+  <text x="24" y="428" class="sub" text-anchor="start">re-run from the start + 0.32 s,</text>
+  <text x="24" y="446" class="sub" text-anchor="start">hold back the last thr</text>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="enc"/>
+  <rect x="268" y="392" width="184" height="16" rx="3" class="new"/>
+  <rect x="452" y="392" width="59" height="16" rx="3" class="pad"/>
+  <rect x="334" y="389" width="118" height="22" rx="3" class="thr"/>
+  <path d="M334 406 L328 415 L340 415 Z" class="mark acc"/>
+  <rect x="268" y="420" width="368" height="16" rx="3" class="enc"/>
+  <rect x="452" y="420" width="184" height="16" rx="3" class="new"/>
+  <rect x="636" y="420" width="59" height="16" rx="3" class="pad"/>
+  <rect x="518" y="417" width="118" height="22" rx="3" class="thr"/>
+  <path d="M518 434 L512 443 L524 443 Z" class="mark acc"/>
+  <rect x="268" y="448" width="552" height="16" rx="3" class="enc"/>
+  <rect x="636" y="448" width="184" height="16" rx="3" class="new"/>
+  <rect x="820" y="448" width="59" height="16" rx="3" class="pad"/>
+  <rect x="702" y="445" width="118" height="22" rx="3" class="thr"/>
+  <path d="M702 462 L696 471 L708 471 Z" class="mark acc"/>
+  <rect x="24" y="575" width="24" height="12" rx="2" class="enc"/>
+  <text x="56" y="586" class="lab" text-anchor="start">encoder input</text>
+  <rect x="174" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="174" y="575" width="24" height="12" rx="2" class="new"/>
+  <text x="206" y="586" class="lab" text-anchor="start">audio new at this step</text>
+  <rect x="383" y="575" width="24" height="12" rx="2" class="cached"/>
+  <text x="415" y="586" class="lab" text-anchor="start">earlier audio, from cache</text>
+  <rect x="612" y="575" width="24" height="12" rx="2" class="enc"/>
+  <rect x="612" y="575" width="24" height="12" rx="2" class="pad"/>
+  <text x="644" y="586" class="lab" text-anchor="start">appended silence</text>
+  <path d="M792 578 L786 587 L798 587 Z" class="mark"/>
+  <text x="814" y="586" class="lab" text-anchor="start">committed up to here</text>
+</svg></div>
+    <figcaption lang="ko">막대는 각 단계에서 인코더가 받는 오디오이고, 진한 부분이 그 단계에 새로 들어온 오디오입니다. 삼각형은 그 단계에서 글자가 확정되는 위치입니다.</figcaption>
+    <figcaption lang="en">Each bar is the audio the encoder gets at that step; the darker part is new at that step. The triangle marks how far text is committed after the step.</figcaption>
+  </figure>
+  <div lang="ko">
+    <h3>고정 분할</h3>
+    <p>오디오를 일정 길이로 잘라 조각마다 따로 인식합니다. 가장 단순하지만 조각 경계에서 단어가 잘리고 앞 조각의 문맥을 쓰지 못합니다. Transcribe 2도 긴 파일은 이렇게 잘라 처리하는데, 3초 조각으로 줄여 스트리밍에 쓰면 Nano 기준 CER이 6.54%까지 올라갔습니다.</p>
+    <h3>LocalAgreement</h3>
+    <p>매 단계 처음부터 다시 인식하고 연속한 두 번의 결과가 똑같이 낸 앞부분만 확정합니다. <a href="https://arxiv.org/abs/2005.11185">Liu 등(2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup>이 제안했고 <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup>이 Whisper에 적용했습니다. 두 결과가 맞아야 하므로 확정이 한 단계씩 늦습니다.</p>
+    <h3>캐시 기반</h3>
+    <p>처음부터 스트리밍용으로 학습한 모델이 쓰는 방식입니다. 새 조각만 인코딩하고 앞부분은 캐시해 둔 상태로 이어받습니다(<a href="https://arxiv.org/abs/2312.17279">Noroozi 등, 2024</a><sup class="cite"><a href="#ref-9">[9]</a></sup>). 계산이 적고 지연이 가장 짧지만 모델을 이 방식에 맞춰 학습해야 합니다. 비교 대상인 <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR Streaming</a><sup class="cite"><a href="#ref-8">[8]</a></sup>이 여기에 속합니다.</p>
+    <h3>AlignAtt와 무음 패딩 (이 패키지)</h3>
+    <p>매 단계 처음부터 다시 인코딩한다는 점은 LocalAgreement와 같지만 확정 규칙이 다릅니다. 디코더가 새 토큰을 만들 때 크로스 어텐션이 오디오의 어디를 보는지 확인해, 들어온 오디오의 끝에 너무 가까우면 거기서 멈춥니다. <a href="https://arxiv.org/abs/2305.11408">AlignAtt</a><sup class="cite"><a href="#ref-3">[3]</a></sup>라는 방식이고, Whisper용 공식 구현이 <a href="https://github.com/ufal/SimulStreaming">SimulStreaming</a><sup class="cite"><a href="#ref-7">[7]</a></sup>입니다. 두 번 돌려 비교할 필요가 없어 LocalAgreement보다 확정이 빠릅니다. 여기에 오디오 뒤에 무음을 덧붙이는 처리를 더했습니다.</p>
+  </div>
+  <div lang="en">
+    <h3>Fixed cuts</h3>
+    <p>Cut the audio into pieces of fixed length and recognize each on its own. Simplest, but words get cut at the boundaries and no piece sees the one before. Transcribe 2 itself splits long files this way; with 3 s pieces, used for streaming, Nano's CER rose to 6.54%.</p>
+    <h3>LocalAgreement</h3>
+    <p>Re-run recognition from the start at every step, and commit only the prefix that two consecutive runs agree on. Proposed by <a href="https://arxiv.org/abs/2005.11185">Liu et al. (2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup> and applied to Whisper by <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup>. Because two runs must agree, commits trail by one step.</p>
+    <h3>Cache-aware</h3>
+    <p>What models trained for streaming do: encode only the new chunk and carry the earlier part as cached state (<a href="https://arxiv.org/abs/2312.17279">Noroozi et al., 2024</a><sup class="cite"><a href="#ref-9">[9]</a></sup>). Least compute and the shortest delay, but the model must be trained for it. <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR Streaming</a><sup class="cite"><a href="#ref-8">[8]</a></sup>, compared below, works this way.</p>
+    <h3>AlignAtt with silence padding (this package)</h3>
+    <p>Like LocalAgreement, it re-encodes from the start at every step. The commit rule differs: when the decoder produces a token, its cross-attention shows which part of the audio it is reading, and if that is too close to the end of the audio received, decoding stops there. This is <a href="https://arxiv.org/abs/2305.11408">AlignAtt</a><sup class="cite"><a href="#ref-3">[3]</a></sup>; <a href="https://github.com/ufal/SimulStreaming">SimulStreaming</a><sup class="cite"><a href="#ref-7">[7]</a></sup> is the official implementation for Whisper. It needs no second run to compare against, so it commits sooner than LocalAgreement. This package adds silence after the audio.</p>
+  </div>
 </section>
 
-<h2>왜 이걸 했나</h2>
-<p>이전 글(<a href="https://june-oh.github.io/transcribe2-korean-benchmark/">FLEURS 한국어 벤치마크</a>)에서 Transcribe 2는 오프라인 정확도가 좋았습니다. 2B가 CER 1.44%, Nano가 1.98%였습니다. 하지만 인코더가 양방향 어텐션이라, 말이 끝나야 결과가 나오는 구조입니다. 실시간 자막처럼 말하는 동안 글자가 떠야 하는 곳에는 그대로 쓸 수 없습니다.</p>
-<p>스트리밍 전용 모델을 새로 학습하는 대신, 이미 있는 모델을 학습 없이 스트리밍으로 돌리는 방법이 있습니다. Whisper에서는 whisper_streaming과 SimulStreaming이 이 방식입니다. 같은 방법이 Transcribe 2에서도 통하는지, 한국어에서 얼마나 정확하고 얼마나 늦는지 재 봤습니다.</p>
-
-<h2>어떻게 돌렸나</h2>
-<p>오디오가 0.5초씩 도착한다고 가정합니다. 매 단계마다 지금까지 들어온 오디오 전체를 다시 인코딩하고, 디코더는 이미 확정한 글자 뒤에서부터 이어서 생성합니다. 언제 멈출지는 <b>AlignAtt</b> 규칙으로 정합니다. 새 토큰을 만들 때 디코더의 크로스 어텐션이 가장 강하게 보는 오디오 위치가 입력 끝에서 임계값(thr) 안쪽이면, 아직 덜 들린 소리라고 보고 거기서 멈춥니다. 확정한 글자는 다시 고치지 않습니다.</p>
-<p>임계값을 낮추면 빨리 내보내는 대신 틀릴 위험이 커집니다. 그래서 thr을 0.32, 0.64, 1.28초 세 가지로 바꿔 가며 정확도와 지연을 함께 봤습니다.</p>
-<p>평가는 FLEURS 한국어 test 382문장으로 했습니다. CER은 <a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3으로 채점했습니다(숫자와 한글 수사를 같게 보고, 괄호 안 로마자 병기는 뺍니다). 지연은 각 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 실제로 끝난 시각을 뺀 값의 평균입니다.</p>
-
-<h2>틀리는 곳은 끝자락이었다</h2>
-<p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면, 달라진 글자의 66%가 <b>입력 끝 근처에서 확정된 글자</b>였습니다. 말이 끝난 지 0.64초가 안 된 단어들입니다. 어절 중간에서 확정이 끊긴 경우도 많았습니다. 모델이 입력의 맨 끝, 오디오가 뚝 잘린 경계를 이상하게 처리한다는 뜻입니다.</p>
-<p>Whisper는 이 문제를 덜 겪습니다. Whisper는 입력을 항상 30초로 맞추려고 뒤에 0을 채우기 때문에, 짧은 부분 오디오도 "말이 끝나고 조용해진" 모양으로 보입니다. Transcribe 2는 들어온 길이 그대로 인코딩하니 마지막 음절이 경계에 걸립니다.</p>
-
-<h2>효과가 있었던 두 가지</h2>
-<h3>1. 뒤에 무음 0.32초 붙이기</h3>
-<p>인코딩하기 전에 부분 오디오 뒤에 0을 0.32초 붙입니다. 모델 입장에서는 말이 잠깐 멈춘 것처럼 보입니다. 길이는 dev에서 골랐습니다. 0.16초, 0.32초, 0.64초, 1.28초 가운데 0.32초가 가장 좋았습니다(Nano, thr 0.64 기준 3.42% → 2.86%). 이보다 길게 붙이면 오히려 조금씩 나빠졌습니다(0.64초 3.04%, 1.28초 3.16%).</p>
-
-<h3>2. 정렬이 맞는 헤드만 골라 쓰기 (2B)</h3>
-<p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 모든 헤드를 평균합니다. 그런데 정답 텍스트를 강제로 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니, 2B에서는 이 기본값이 62%밖에 맞지 않았습니다. 층과 상관없이 잘 맞는 헤드 6개를 골라 평균하면 97%까지 올라갑니다. Nano는 기본값이 이미 95%라 바꿀 이유가 없었습니다. 헤드 선택도 dev에서만 했습니다.</p>
-
-<h3>결과 (test)</h3>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>모델</th><th>thr</th><th>전: CER / 지연</th><th>후: CER / 지연</th><th>차이, 95% CI</th></tr></thead>
-  <tbody>
-    <tr><td>Nano</td><td>0.32초</td><td>4.63% / 0.22초</td><td>3.57% / 0.34초</td><td>−1.06 [−1.85, −0.48]</td></tr>
-    <tr><td>Nano</td><td>0.64초</td><td>3.75% / 0.56초</td><td>3.12% / 0.66초</td><td>−0.63 [−1.38, −0.14]</td></tr>
-    <tr><td>Nano</td><td>1.28초</td><td>2.79% / 1.25초</td><td>2.51% / 1.30초</td><td class="ns">−0.28 [−0.93, +0.09]</td></tr>
-    <tr><td>2B</td><td>0.32초</td><td>2.70% / 0.19초</td><td>2.14% / 0.26초</td><td>−0.56 [−0.95, −0.24]</td></tr>
-    <tr><td>2B</td><td>0.64초</td><td>1.84% / 0.56초</td><td>1.73% / 0.58초</td><td class="ns">−0.10 [−0.25, +0.03]</td></tr>
-    <tr><td>2B</td><td>1.28초</td><td>1.62% / 1.24초</td><td>1.52% / 1.22초</td><td>−0.09 [−0.19, −0.01]</td></tr>
-  </tbody>
-</table>
-</div>
-<p class="note">382문장 짝지은 부트스트랩, 1만 회. 회색은 0을 포함해 차이가 있다고 말할 수 없는 경우입니다.</p>
-<p>무음 패딩 때문에 지연이 0.1초쯤 늘어납니다. 그래도 남는 장사입니다. 패딩을 넣은 Nano thr 0.32(3.57%, 0.34초)가 패딩 없는 thr 0.64(3.75%, 0.56초)보다 정확하면서 더 빠릅니다. 개선 폭은 임계값이 낮을수록 큽니다. 끝자락에서 확정하는 일이 많을수록 패딩이 할 일이 많기 때문입니다.</p>
-
-<h2>다른 스트리밍 시스템과 비교</h2>
-<p>비교 대상은 세 가지입니다. 학습부터 스트리밍용인 <b>Nemotron 3.5 ASR Streaming 0.6B</b>(캐시 기반, 청크 80~1120 ms), Whisper에 AlignAtt를 적용한 공식 구현 <b>SimulStreaming</b>, LocalAgreement 방식의 공식 구현 <b>whisper_streaming</b>입니다. 공식 구현은 코드를 고치지 않고 불러 썼고, 오디오를 같은 시계에 맞춰 넣고 같은 채점기로 채점했습니다. 같은 시뮬레이터에 Whisper large-v3-turbo도 넣어 돌렸습니다.</p>
-
-<figure class="chart">
-  <div id="chart-ko" class="chart-box" aria-hidden="true"></div>
-  <figcaption>CER(낮을수록 좋음)과 평균 지연(왼쪽일수록 빠름). 왼쪽 아래가 좋습니다. whisper_streaming(23.2%, 1.69초)은 범위를 벗어나 뺐습니다.</figcaption>
-</figure>
-
-<div class="table-wrap">
-<table>
-  <thead><tr><th>시스템</th><th>설정</th><th>CER</th><th>지연</th></tr></thead>
-  <tbody>
-    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.32, 패딩, 헤드 6</td><td>2.14%</td><td>0.26초</td></tr>
-    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.64, 패딩, 헤드 6</td><td>1.73%</td><td>0.58초</td></tr>
-    <tr class="ours"><td>Transcribe 2 Nano</td><td>thr 0.32, 패딩</td><td>3.57%</td><td>0.34초</td></tr>
-    <tr><td>Whisper large-v3-turbo</td><td>같은 시뮬레이터, thr 0.32</td><td>3.17%</td><td>0.27초</td></tr>
-    <tr><td>Whisper large-v3-turbo</td><td>같은 시뮬레이터, thr 0.64</td><td>2.77%</td><td>0.59초</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>80 ms 청크</td><td>5.13%</td><td>0.09초</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>560 ms 청크</td><td>4.53%</td><td>0.25초</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>1120 ms 청크</td><td>4.47%</td><td>0.50초</td></tr>
-    <tr><td>SimulStreaming large-v3</td><td>공식, 1.0초</td><td>4.78%</td><td>0.64초</td></tr>
-    <tr><td>SimulStreaming large-v3-turbo</td><td>공식, 1.0초</td><td>7.91%</td><td>0.71초</td></tr>
-    <tr><td>whisper_streaming large-v3-turbo</td><td>공식, 1.0초</td><td>23.17%</td><td>1.69초</td></tr>
-  </tbody>
-</table>
-</div>
-<p>Nemotron은 지연이 가장 짧습니다. 0.1초 안에 글자를 내보내는 건 재인코딩 방식으로는 따라가기 어렵습니다. 하지만 한국어 정확도는 오프라인으로 돌려도 4.72%라, 지연을 0.25초 이상 허용하는 자리라면 Transcribe 2 쪽이 정확합니다. Nano 3.57%(0.34초)와 Nemotron 560 ms 4.53%(0.25초)의 차이는 −0.96%p [−1.64, −0.13]입니다.</p>
-<p>공식 Whisper 구현 두 개는 한국어에서 약했습니다. SimulStreaming large-v3는 4.78%였습니다. 2B(thr 0.64)와의 차이는 −3.05%p [−4.04, −2.19]입니다. 문장 끝에서 같은 문장을 통째로 반복하는 일이 있었습니다. whisper_streaming은 faster-whisper의 빔 5와 온도 폴백 때문에 결과가 자주 무너졌습니다. 폴백을 끄면 86.9%로 더 나빠져서, 레포 기본값 결과를 실었습니다.</p>
-
-<h2>효과가 없었던 것</h2>
-<p>dev에서 해 봤지만 효과가 없어 버린 방법들입니다.</p>
-<ul>
-  <li><b>마지막 어절 보류.</b> 어절 중간에서 끊기는 오류를 줄이려고 마지막 어절을 한 단계 늦게 확정해 봤습니다. CER은 3.42%에서 2.71%로 내려갔지만 지연이 0.56초에서 1.11초로 두 배가 됐습니다. 임계값을 낮춰 지연을 맞추면(0.63초) 3.48%로, 패딩보다 나빴습니다.</li>
-  <li><b>EOS 여유 기준.</b> 최선 토큰과 문장 끝 토큰의 확률 차이가 작으면 멈추는 규칙입니다. 3.30%였지만 지연이 0.88초로 늘어 같은 지연의 기본 설정보다 나을 게 없었습니다.</li>
-  <li><b>Nano 헤드 선택.</b> 기본값이 이미 95% 맞아서 고를 게 없었습니다(3.53%).</li>
-</ul>
-
-<h2>주의할 점</h2>
-<ul>
-  <li><b>표의 지연에는 계산 시간이 들어가 있지 않습니다.</b> 시뮬레이터는 계산 시간을 포함한 시계도 기록합니다. 그런데 같은 코드인데도 실행 시기에 따라 RTF가 0.11과 0.23으로 달라졌습니다. 그래서 표에는 계산 시간을 뺀 지연을 실었습니다. 계산 시간을 포함한 값은 <code>summary.csv</code>에 있지만, 같은 시기에 돌린 실행끼리만 비교해야 합니다.</li>
-  <li>매 단계 처음부터 다시 인코딩하므로 문장이 길어질수록 계산량이 제곱으로 늘어납니다. FLEURS 문장은 26초 미만이라 Transcribe 2의 35초 창 안에 들어갑니다. 긴 오디오는 슬라이딩 창이 필요하고, 이번 실험 범위 밖입니다.</li>
-  <li>모든 설정은 FLEURS dev(226문장, test와 겹치는 문장 없음)에서 골랐고, test는 최종 설정으로 한 번만 돌렸습니다.</li>
-</ul>
-
-<h2>코드</h2>
-<p>시뮬레이터, 세 비교 시스템 어댑터, 채점·부트스트랩 스크립트, 그리고 모든 실행의 단계별 출력이 <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a>에 있습니다. 실행 방법은 README에 있습니다.</p>
-</div>
-
-<!-- ───────────── EN ───────────── -->
-<div class="en" lang="en">
-<h1>Streaming with an offline model, no training: Transcribe 2</h1>
-<p class="lede">Cohere Transcribe 2 has no streaming mode. Without fine-tuning, only by changing how it is run, we turned it into a Korean streaming recognizer and compared it with three public streaming systems under the same conditions.</p>
-
-<section class="summary">
-  <h2 class="sr">Summary</h2>
-  <ul>
-    <li>The 2B model reaches 2.14% CER at 0.26 s mean delay, 1.03 points below Whisper large-v3-turbo in the same simulator (3.17%).</li>
-    <li>Nano reaches 3.57% at 0.34 s, 0.96 points below Nemotron 3.5 ASR Streaming at 560 ms (4.53%).</li>
-    <li>Two changes did the work: 0.32 s of silence after the partial audio, and, on 2B, averaging six cross-attention heads that actually track the audio.</li>
-  </ul>
+<!-- ═══════════════ 2. one step ═══════════════ -->
+<section id="step">
+  <div lang="ko">
+    <h2>한 단계에서 일어나는 일</h2>
+    <p>"다리 밑 수직 간격은…"을 말하는 중에 2.0초까지 받았다고 해 봅시다.</p>
+  </div>
+  <div lang="en">
+    <h2>What happens in one step</h2>
+    <p>Say the speaker is in the middle of "다리 밑 수직 간격은…" ("the vertical clearance under the bridge…") and 2.0 s has arrived.</p>
+  </div>
+  <figure class="dgm">
+    <div class="scroll" lang="ko"><svg class="dg" viewBox="0 0 960 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d2-ko-title d2-ko-desc">
+  <title id="d2-ko-title">한 단계 확대: 2.0초까지 받았을 때</title>
+  <desc id="d2-ko-desc">받은 2.0초 뒤에 무음 0.32초를 붙여 인코딩하고, 디코더가 만든 토큰이 가리키는 위치가 실제 끝에서 0.64초 안쪽이면 그 토큰에서 멈춘다.</desc>
+  <rect x="531" y="68" width="205" height="204" rx="4" class="thr"/>
+  <rect x="96" y="232" width="640" height="28" rx="4" class="enc"/>
+  <rect x="736" y="232" width="102" height="28" rx="4" class="pad"/>
+  <line x1="96" y1="266" x2="96" y2="274" class="frame"/>
+  <line x1="122" y1="266" x2="122" y2="274" class="frame"/>
+  <line x1="147" y1="266" x2="147" y2="274" class="frame"/>
+  <line x1="173" y1="266" x2="173" y2="274" class="frame"/>
+  <line x1="198" y1="266" x2="198" y2="274" class="frame"/>
+  <line x1="224" y1="266" x2="224" y2="274" class="frame"/>
+  <line x1="250" y1="266" x2="250" y2="274" class="frame"/>
+  <line x1="275" y1="266" x2="275" y2="274" class="frame"/>
+  <line x1="301" y1="266" x2="301" y2="274" class="frame"/>
+  <line x1="326" y1="266" x2="326" y2="274" class="frame"/>
+  <line x1="352" y1="266" x2="352" y2="274" class="frame"/>
+  <line x1="378" y1="266" x2="378" y2="274" class="frame"/>
+  <line x1="403" y1="266" x2="403" y2="274" class="frame"/>
+  <line x1="429" y1="266" x2="429" y2="274" class="frame"/>
+  <line x1="454" y1="266" x2="454" y2="274" class="frame"/>
+  <line x1="480" y1="266" x2="480" y2="274" class="frame"/>
+  <line x1="506" y1="266" x2="506" y2="274" class="frame"/>
+  <line x1="531" y1="266" x2="531" y2="274" class="frame"/>
+  <line x1="557" y1="266" x2="557" y2="274" class="frame"/>
+  <line x1="582" y1="266" x2="582" y2="274" class="frame"/>
+  <line x1="608" y1="266" x2="608" y2="274" class="frame"/>
+  <line x1="634" y1="266" x2="634" y2="274" class="frame"/>
+  <line x1="659" y1="266" x2="659" y2="274" class="frame"/>
+  <line x1="685" y1="266" x2="685" y2="274" class="frame"/>
+  <line x1="710" y1="266" x2="710" y2="274" class="frame"/>
+  <line x1="736" y1="266" x2="736" y2="274" class="frame"/>
+  <line x1="762" y1="266" x2="762" y2="274" class="frame"/>
+  <line x1="787" y1="266" x2="787" y2="274" class="frame"/>
+  <line x1="813" y1="266" x2="813" y2="274" class="frame"/>
+  <text x="96" y="294" class="lab" text-anchor="start">인코더 프레임 (80 ms)</text>
+  <text x="416" y="251" class="sub" text-anchor="middle">받은 오디오</text>
+  <text x="787" y="294" class="lab acc" text-anchor="middle">무음 0.32초</text>
+  <line x1="736" y1="56" x2="736" y2="278" class="base"/>
+  <text x="744" y="52" class="lab" text-anchor="start">실제 끝</text>
+  <text x="633" y="60" class="lab acc" text-anchor="middle">thr 0.64초</text>
+  <line x1="224" y1="128" x2="224" y2="230" class="link"/>
+  <rect x="196" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="224" y="117" class="tok" text-anchor="middle">다리</text>
+  <circle cx="224" cy="230" r="3.5" class="mark"/>
+  <line x1="326" y1="128" x2="326" y2="230" class="link"/>
+  <rect x="298" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="326" y="117" class="tok" text-anchor="middle">밑</text>
+  <circle cx="326" cy="230" r="3.5" class="mark"/>
+  <line x1="429" y1="128" x2="429" y2="230" class="link"/>
+  <rect x="401" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="429" y="117" class="tok" text-anchor="middle">수직</text>
+  <circle cx="429" cy="230" r="3.5" class="mark"/>
+  <line x1="608" y1="128" x2="608" y2="230" class="link acc"/>
+  <rect x="580" y="96" width="56" height="32" rx="6" class="box acc"/>
+  <text x="608" y="117" class="tok" text-anchor="middle">간격</text>
+  <circle cx="608" cy="230" r="3.5" class="mark acc"/>
+  <path d="M196 86 V80 H457 V86" class="base"/>
+  <text x="326" y="72" class="lab" text-anchor="middle">확정</text>
+  <text x="608" y="86" class="lab acc" text-anchor="middle">멈춤, 다음 단계에 다시</text>
+  <text x="214" y="184" class="lab" text-anchor="end">가장 강하게 보는 프레임</text>
+</svg></div>
+    <div class="scroll" lang="en"><svg class="dg" viewBox="0 0 960 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="d2-en-title d2-en-desc">
+  <title id="d2-en-title">One step up close: 2.0 s received</title>
+  <desc id="d2-en-desc">The 2.0 s received is encoded with 0.32 s of silence after it; decoding stops at the first token whose attended frame lies within 0.64 s of the real end.</desc>
+  <rect x="531" y="68" width="205" height="204" rx="4" class="thr"/>
+  <rect x="96" y="232" width="640" height="28" rx="4" class="enc"/>
+  <rect x="736" y="232" width="102" height="28" rx="4" class="pad"/>
+  <line x1="96" y1="266" x2="96" y2="274" class="frame"/>
+  <line x1="122" y1="266" x2="122" y2="274" class="frame"/>
+  <line x1="147" y1="266" x2="147" y2="274" class="frame"/>
+  <line x1="173" y1="266" x2="173" y2="274" class="frame"/>
+  <line x1="198" y1="266" x2="198" y2="274" class="frame"/>
+  <line x1="224" y1="266" x2="224" y2="274" class="frame"/>
+  <line x1="250" y1="266" x2="250" y2="274" class="frame"/>
+  <line x1="275" y1="266" x2="275" y2="274" class="frame"/>
+  <line x1="301" y1="266" x2="301" y2="274" class="frame"/>
+  <line x1="326" y1="266" x2="326" y2="274" class="frame"/>
+  <line x1="352" y1="266" x2="352" y2="274" class="frame"/>
+  <line x1="378" y1="266" x2="378" y2="274" class="frame"/>
+  <line x1="403" y1="266" x2="403" y2="274" class="frame"/>
+  <line x1="429" y1="266" x2="429" y2="274" class="frame"/>
+  <line x1="454" y1="266" x2="454" y2="274" class="frame"/>
+  <line x1="480" y1="266" x2="480" y2="274" class="frame"/>
+  <line x1="506" y1="266" x2="506" y2="274" class="frame"/>
+  <line x1="531" y1="266" x2="531" y2="274" class="frame"/>
+  <line x1="557" y1="266" x2="557" y2="274" class="frame"/>
+  <line x1="582" y1="266" x2="582" y2="274" class="frame"/>
+  <line x1="608" y1="266" x2="608" y2="274" class="frame"/>
+  <line x1="634" y1="266" x2="634" y2="274" class="frame"/>
+  <line x1="659" y1="266" x2="659" y2="274" class="frame"/>
+  <line x1="685" y1="266" x2="685" y2="274" class="frame"/>
+  <line x1="710" y1="266" x2="710" y2="274" class="frame"/>
+  <line x1="736" y1="266" x2="736" y2="274" class="frame"/>
+  <line x1="762" y1="266" x2="762" y2="274" class="frame"/>
+  <line x1="787" y1="266" x2="787" y2="274" class="frame"/>
+  <line x1="813" y1="266" x2="813" y2="274" class="frame"/>
+  <text x="96" y="294" class="lab" text-anchor="start">encoder frames (80 ms)</text>
+  <text x="416" y="251" class="sub" text-anchor="middle">audio received</text>
+  <text x="787" y="294" class="lab acc" text-anchor="middle">0.32 s silence</text>
+  <line x1="736" y1="56" x2="736" y2="278" class="base"/>
+  <text x="744" y="52" class="lab" text-anchor="start">real end</text>
+  <text x="633" y="60" class="lab acc" text-anchor="middle">thr 0.64 s</text>
+  <line x1="224" y1="128" x2="224" y2="230" class="link"/>
+  <rect x="196" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="224" y="117" class="tok" text-anchor="middle">다리</text>
+  <circle cx="224" cy="230" r="3.5" class="mark"/>
+  <line x1="326" y1="128" x2="326" y2="230" class="link"/>
+  <rect x="298" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="326" y="117" class="tok" text-anchor="middle">밑</text>
+  <circle cx="326" cy="230" r="3.5" class="mark"/>
+  <line x1="429" y1="128" x2="429" y2="230" class="link"/>
+  <rect x="401" y="96" width="56" height="32" rx="6" class="box"/>
+  <text x="429" y="117" class="tok" text-anchor="middle">수직</text>
+  <circle cx="429" cy="230" r="3.5" class="mark"/>
+  <line x1="608" y1="128" x2="608" y2="230" class="link acc"/>
+  <rect x="580" y="96" width="56" height="32" rx="6" class="box acc"/>
+  <text x="608" y="117" class="tok" text-anchor="middle">간격</text>
+  <circle cx="608" cy="230" r="3.5" class="mark acc"/>
+  <path d="M196 86 V80 H457 V86" class="base"/>
+  <text x="326" y="72" class="lab" text-anchor="middle">committed</text>
+  <text x="608" y="86" class="lab acc" text-anchor="middle">stop, retry next step</text>
+  <text x="214" y="184" class="lab" text-anchor="end">frame attended most</text>
+</svg></div>
+    <figcaption lang="ko">토큰 위치는 그 토큰을 만들 때 어텐션이 가장 강했던 오디오 프레임입니다. 그림은 설명용으로 위치를 단순화했습니다.</figcaption>
+    <figcaption lang="en">Each token sits over the audio frame its attention pointed at most. Positions are simplified for illustration.</figcaption>
+  </figure>
+  <div lang="ko">
+    <ol>
+      <li><b>무음 붙이기.</b> 받은 2.0초 뒤에 0을 0.32초 붙입니다. 모델에는 말이 잠깐 멈춘 것처럼 보입니다.</li>
+      <li><b>다시 인코딩.</b> 붙인 오디오 전체를 인코더에 넣습니다. 매 단계 처음부터 다시 합니다.</li>
+      <li><b>이어서 디코딩.</b> 디코더는 이미 확정한 글자를 앞에 두고 다음 토큰을 하나씩 만듭니다.</li>
+      <li><b>멈춤 판정.</b> 토큰마다 어텐션이 가장 강한 프레임을 봅니다. 그 프레임이 실제 오디오 끝(무음 이전)에서 0.64초 안쪽이면 멈춥니다. 그 토큰은 버리고 다음 단계에 다시 만듭니다.</li>
+    </ol>
+    <h3>왜 무음을 붙이나</h3>
+    <p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면, 달라진 글자의 66%가 입력 끝 근처에서 확정된 글자였습니다. 오디오가 뚝 잘린 경계를 모델이 잘 다루지 못한다는 뜻입니다. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup>는 입력을 항상 30초로 맞추려 0을 채우기 때문에 이 문제가 덜한데, Transcribe 2는 받은 길이 그대로 인코딩하므로 같은 조건을 직접 만들어 준 것입니다. 길이는 dev 세트에서 0.16, 0.32, 0.64, 1.28초를 비교해 골랐습니다.</p>
+    <h3>어떤 어텐션 헤드를 보나</h3>
+    <p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 헤드를 모두 평균합니다(<a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> 기본값). 정답 문장을 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니, 2B에서는 이 기본값이 62%만 맞았습니다. 그래서 2B는 dev에서 잘 맞은 헤드 6개(97%)를 씁니다. Nano는 기본값이 이미 95%라 그대로 둡니다.</p>
+  </div>
+  <div lang="en">
+    <ol>
+      <li><b>Append silence.</b> 0.32 s of zeros goes after the 2.0 s received. To the model it looks like a short pause.</li>
+      <li><b>Encode again.</b> The whole padded audio goes through the encoder, from the start, every step.</li>
+      <li><b>Continue decoding.</b> With the committed text as its prefix, the decoder produces the next tokens one by one.</li>
+      <li><b>Stop check.</b> For each token, take the frame its attention points at most. If that frame is within 0.64 s of the real end of the audio (before the silence), stop. That token is dropped and produced again at the next step.</li>
+    </ol>
+    <h3>Why silence</h3>
+    <p>Aligning streaming output with offline output character by character, 66% of the characters that differed were committed near the end of the input. The model handles the abrupt edge of cut audio badly. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup> suffers less because it always pads its input to 30 s with zeros. Transcribe 2 encodes exactly what arrived, so the package creates the same condition. The length was chosen on the dev set among 0.16, 0.32, 0.64 and 1.28 s.</p>
+    <h3>Which attention heads</h3>
+    <p>AlignAtt usually averages all heads of the second-to-last decoder layer (the <a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> default). Teacher-forcing the reference and checking whether each head points at the word being spoken, that default was right only 62% of the time on 2B. So 2B uses six heads that did well on dev (97%). Nano's default already gets 95% and is kept.</p>
+  </div>
 </section>
 
-<h2>Why</h2>
-<p>In the earlier <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">FLEURS Korean benchmark</a>, Transcribe 2 was accurate offline: 1.44% CER for 2B, 1.98% for Nano. But its encoder attends in both directions, so it only answers after the speaker stops. Live captions, where text must appear while someone talks, cannot use it as is.</p>
-<p>Instead of training a streaming model, an existing one can be run as a streaming recognizer without training. For Whisper, whisper_streaming and SimulStreaming do this. We measured whether the same approach works for Transcribe 2, and how accurate and how late it is on Korean.</p>
+<!-- ═══════════════ 3. results ═══════════════ -->
+<section id="results">
+  <div lang="ko">
+    <h2>정확도와 지연</h2>
+    <p>같은 382문장, 같은 채점기, 같은 시계로 다섯 시스템을 비교했습니다. 공식 구현(SimulStreaming, whisper_streaming)은 코드를 고치지 않고 불러 썼습니다.</p>
+  </div>
+  <div lang="en">
+    <h2>Accuracy and delay</h2>
+    <p>Five systems on the same 382 sentences, with the same scorer and the same clock. The official implementations (SimulStreaming, whisper_streaming) were imported unchanged.</p>
+  </div>
+  <div class="scroll" id="t-compare">
+    <table>
+      <thead>
+        <tr lang="ko"><th class="left" scope="col">시스템</th><th class="left" scope="col">설정</th><th scope="col">CER</th><th scope="col">지연</th></tr>
+        <tr lang="en"><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th scope="col">CER</th><th scope="col">Delay</th></tr>
+      </thead>
+      <tbody>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code></td><td>2.14%</td><td>0.26 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="balanced"</code></td><td>1.73%</td><td>0.58 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code></td><td>3.57%</td><td>0.34 s</td></tr>
+        <tr class="ours primary"><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="balanced"</code></td><td>3.12%</td><td>0.66 s</td></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">AlignAtt, thr 0.32 s</td><td>3.17%</td><td>0.27 s</td></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">AlignAtt, thr 0.64 s</td><td>2.77%</td><td>0.59 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">80 ms</td><td>5.13%</td><td>0.09 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">560 ms</td><td>4.53%</td><td>0.25 s</td></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">1120 ms</td><td>4.47%</td><td>0.50 s</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">1.0 s</td><td>4.78%</td><td>0.64 s</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">1.0 s</td><td>7.91%</td><td>0.71 s</td></tr>
+        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">1.0 s</td><td>23.17%</td><td>1.69 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" lang="ko">Whisper turbo + AlignAtt는 이 패키지와 같은 시뮬레이터로 돌린 결과입니다(Whisper는 원래 30초 패딩이 있어 무음 패딩은 넣지 않았습니다). 오프라인 기준: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
+  <p class="note" lang="en">Whisper turbo + AlignAtt ran in the same simulator as this package (Whisper already pads to 30 s, so no extra silence). Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
 
-<h2>Method</h2>
-<p>Audio arrives in 0.5 s steps. At each step the whole audio so far is encoded again, and the decoder continues after the text already committed. The <b>AlignAtt</b> rule decides when to stop. If the audio position the decoder's cross-attention points at hardest, for the next token, is within a threshold (thr) of the end of the input, that sound is treated as not fully heard yet and decoding stops. Committed text is never revised.</p>
-<p>A lower threshold emits sooner but risks more errors, so we ran thr 0.32, 0.64 and 1.28 s and looked at accuracy and delay together.</p>
-<p>The test set is FLEURS Korean test, 382 sentences. CER is scored with <a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3 (digits and Hangul numerals read alike; Latin glosses in parentheses dropped). Delay is the mean, over characters, of the time a character appears minus the end of the reference word it belongs to.</p>
+  <div lang="ko">
+    <h3>짝지어 본 차이</h3>
+    <p>같은 문장끼리 짝을 지어 CER 차이의 95% 신뢰구간을 구했습니다(<a href="https://pypi.org/project/kocer/">kocer</a><sup class="cite"><a href="#ref-12">[12]</a></sup>의 paired bootstrap, 1만 회).</p>
+    <ul>
+      <li>2B(<code>low</code>)가 같은 지연대의 Whisper turbo보다 1.03%p 낮습니다 [0.71, 1.37].</li>
+      <li>Nano(<code>low</code>, 0.34초)가 Nemotron 560 ms(0.25초)보다 0.96%p 낮습니다 [0.13, 1.64]. 지연은 Nemotron이 0.09초 짧습니다.</li>
+      <li>2B(<code>balanced</code>)가 SimulStreaming large-v3보다 3.05%p 낮습니다 [2.19, 4.04].</li>
+      <li>Nano(<code>balanced</code>)와 Whisper turbo(thr 0.64)는 차이가 있다고 말할 수 없습니다.</li>
+    </ul>
+    <p>Nemotron은 0.1초 안에 글자를 띄울 수 있어 지연에서는 앞섭니다. 매 단계 다시 인코딩하는 방식으로는 이만큼 짧게 만들기 어렵습니다. 대신 지연을 0.25초 넘게 허용할 수 있다면 Transcribe 2 쪽이 정확합니다. SimulStreaming은 마지막에 같은 문장을 통째로 반복하는 경우가 있었고 whisper_streaming은 faster-whisper의 온도 폴백 때문에 결과가 자주 무너졌습니다.</p>
+  </div>
+  <div lang="en">
+    <h3>Paired differences</h3>
+    <p>95% intervals of the CER difference, pairing the same sentences (<a href="https://pypi.org/project/kocer/">kocer</a><sup class="cite"><a href="#ref-12">[12]</a></sup> paired bootstrap, 10,000 resamples):</p>
+    <ul>
+      <li>2B (<code>low</code>) is 1.03 points below Whisper turbo at the same delay [0.71, 1.37].</li>
+      <li>Nano (<code>low</code>, 0.34 s) is 0.96 points below Nemotron 560 ms (0.25 s) [0.13, 1.64]; Nemotron is 0.09 s faster.</li>
+      <li>2B (<code>balanced</code>) is 3.05 points below SimulStreaming large-v3 [2.19, 4.04].</li>
+      <li>Nano (<code>balanced</code>) and Whisper turbo (thr 0.64) show no significant difference.</li>
+    </ul>
+    <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe 2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end, and whisper_streaming often broke down because of faster-whisper's temperature fallback.</p>
+  </div>
+</section>
 
-<h2>Errors live at the edge</h2>
-<p>Aligning streaming output with offline output character by character, 66% of the characters that differ were <b>committed near the end of the input</b>: words that had ended less than 0.64 s before. Many commits also stopped in the middle of an eojeol (a Korean spacing unit). The model handles the last part of its input, where the audio is cut off, badly.</p>
-<p>Whisper suffers less from this. It always pads its input to 30 s with zeros, so a short partial clip looks like speech followed by silence. Transcribe 2 encodes exactly what arrived, so the last syllable sits right on the boundary.</p>
+<!-- ═══════════════ 4. usage ═══════════════ -->
+<section id="usage">
+  <h2 lang="ko">설치와 사용법</h2>
+  <h2 lang="en">Install and use</h2>
+<pre class="code"><code>pip install transcribe2-streaming</code></pre>
+  <p lang="ko">파일을 실시간으로 들어오는 것처럼 흘려 보내기:</p>
+  <p lang="en">Stream a file as if it arrived live:</p>
+<pre class="code"><code>import librosa
+from transcribe2_streaming import StreamingTranscriber
 
-<h2>Two changes that worked</h2>
-<h3>1. 0.32 s of silence at the end</h3>
-<p>Before encoding, 0.32 s of zeros is appended to the partial audio. To the model it looks like a short pause. The length was picked on dev: of 0.16, 0.32, 0.64 and 1.28 s, 0.32 s was best (Nano, thr 0.64: 3.42% → 2.86%). Longer padding was slightly worse again (0.64 s: 3.04%, 1.28 s: 3.16%).</p>
+asr = StreamingTranscriber("nano", latency="balanced")   # "2b", latency="low" ...
+audio, _ = librosa.load("speech.wav", sr=16000)
 
-<h3>2. Heads that align (2B)</h3>
-<p>AlignAtt usually averages all heads of the second-to-last decoder layer. We teacher-forced the reference text and checked whether each head points at the word being spoken. On 2B that default was right only 62% of the time. Averaging six well-aligned heads, from any layer, gets 97%. On Nano the default already gets 95%, so nothing changed there. Heads were chosen on dev only.</p>
+for update in asr.stream(audio):
+    if update.new_text:
+        print(f"{update.time:5.1f}s  {update.text}")</code></pre>
+  <p lang="ko">마이크처럼 조각이 계속 들어오면 <code>push()</code>로 넣고, 말이 끝나면 <code>finish()</code>를 부릅니다.</p>
+  <p lang="en">For a live source, <code>push()</code> chunks as they come and call <code>finish()</code> when the speaker is done.</p>
+<pre class="code"><code>for chunk in audio_source():        # 16 kHz mono float32, any chunk size
+    for update in asr.push(chunk):
+        show(update.text)            # committed text, never rewritten
+final = asr.finish()</code></pre>
+  <p lang="ko">명령줄: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. 옵션 전체는 <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>에 있습니다. GPU가 있어야 실시간으로 따라갑니다.</p>
+  <p lang="en">Command line: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. All options are in the <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>. A GPU is needed to keep up in real time.</p>
+</section>
 
-<h3>Results (test)</h3>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Model</th><th>thr</th><th>Before: CER / delay</th><th>After: CER / delay</th><th>Δ, 95% CI</th></tr></thead>
-  <tbody>
-    <tr><td>Nano</td><td>0.32 s</td><td>4.63% / 0.22 s</td><td>3.57% / 0.34 s</td><td>−1.06 [−1.85, −0.48]</td></tr>
-    <tr><td>Nano</td><td>0.64 s</td><td>3.75% / 0.56 s</td><td>3.12% / 0.66 s</td><td>−0.63 [−1.38, −0.14]</td></tr>
-    <tr><td>Nano</td><td>1.28 s</td><td>2.79% / 1.25 s</td><td>2.51% / 1.30 s</td><td class="ns">−0.28 [−0.93, +0.09]</td></tr>
-    <tr><td>2B</td><td>0.32 s</td><td>2.70% / 0.19 s</td><td>2.14% / 0.26 s</td><td>−0.56 [−0.95, −0.24]</td></tr>
-    <tr><td>2B</td><td>0.64 s</td><td>1.84% / 0.56 s</td><td>1.73% / 0.58 s</td><td class="ns">−0.10 [−0.25, +0.03]</td></tr>
-    <tr><td>2B</td><td>1.28 s</td><td>1.62% / 1.24 s</td><td>1.52% / 1.22 s</td><td>−0.09 [−0.19, −0.01]</td></tr>
-  </tbody>
-</table>
-</div>
-<p class="note">Paired bootstrap over 382 sentences, 10,000 resamples. Grey: the interval includes 0.</p>
-<p>Padding adds about 0.1 s of delay, and it pays for itself: Nano with padding at thr 0.32 (3.57%, 0.34 s) is both more accurate and faster than Nano without it at thr 0.64 (3.75%, 0.56 s). The gain is largest at the lowest threshold, where most text is committed near the edge.</p>
+<!-- ═══════════════ 5. method ═══════════════ -->
+<section id="method">
+  <div lang="ko">
+    <h2>측정 방법과 한계</h2>
+    <h3 id="settings">설정</h3>
+    <ul>
+      <li>데이터: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> 한국어 test 382문장(80분). 설정은 모두 dev 226문장(test와 겹치는 문장 없음)에서 골랐고 test는 최종 설정으로 한 번만 돌렸습니다.</li>
+      <li>CER: kocer 0.5.3. 숫자와 한글 수사를 같게 보고, 괄호 속 로마자 병기는 뺍니다. <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">오프라인 벤치마크</a><sup class="cite"><a href="#ref-14">[14]</a></sup>와 같은 방식입니다.</li>
+      <li>지연: 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 끝난 시각을 뺀 값의 글자 평균. 단어 시각은 Transcribe 2의 정렬 기능으로 구했습니다.</li>
+      <li>공통: 0.5초 단위, 말소리가 잡힌 첫 단계는 건너뛰고 두 번째 단계부터 출력, <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup>가 말소리를 잡기 전에는 디코딩하지 않음. RTX 4090, bfloat16, 탐욕 디코딩.</li>
+    </ul>
+    <h3 id="limits">한계</h3>
+    <ul>
+      <li>표의 지연에는 계산 시간이 빠져 있습니다. 같은 코드도 측정 시기에 따라 RTF가 0.11과 0.23으로 달라져, 시스템끼리 공정하게 비교하려고 계산 시간을 뺀 값을 실었습니다.</li>
+      <li>한국어만 쟀습니다. 모델은 14개 언어를 지원하지만 패딩 길이와 2B 헤드는 한국어 dev에서 골랐습니다.</li>
+      <li>매 단계 창 전체를 다시 인코딩하므로 문장이 길수록 계산이 늘어납니다. 30초가 넘으면 마지막 확정 단어 앞의 오디오를 버리는 슬라이딩 창으로 넘어가는데, 이 부분은 벤치마크에 포함되지 않았습니다(FLEURS 문장은 26초 미만).</li>
+    </ul>
+    <p>실험 코드, 모든 실행의 단계별 출력, 재현 명령은 <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>에 있습니다.</p>
+  </div>
+  <div lang="en">
+    <h2>Method and limits</h2>
+    <h3>Settings</h3>
+    <ul>
+      <li>Data: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> Korean test, 382 sentences (80 min). Every setting was chosen on the 226-sentence dev split (no sentence shared with test); test ran once with the final settings.</li>
+      <li>CER: kocer 0.5.3, digits and Hangul numerals read alike, Latin glosses in parentheses dropped, as in the <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">offline benchmark</a><sup class="cite"><a href="#ref-14">[14]</a></sup>.</li>
+      <li>Delay: time a character appears minus the end of the reference word it belongs to, averaged over characters. Word times come from Transcribe 2's aligner.</li>
+      <li>Shared: 0.5 s steps, output from the second step with speech, no decoding before <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup> hears speech. RTX 4090, bfloat16, greedy decoding.</li>
+    </ul>
+    <h3>Limits</h3>
+    <ul>
+      <li>The delays leave out compute time. The same code measured RTF 0.11 in one session and 0.23 in another, so compute was left out to compare systems fairly.</li>
+      <li>Korean only. The model supports 14 languages, but the padding length and the 2B heads were chosen on Korean dev.</li>
+      <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word; that part is not in the benchmark (FLEURS sentences are under 26 s).</li>
+    </ul>
+    <p>Experiment code, the per-step output of every run and the commands to rerun them are in <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>.</p>
+  </div>
+</section>
 
-<h2>Against other streaming systems</h2>
-<p>Three systems: <b>Nemotron 3.5 ASR Streaming 0.6B</b>, trained for streaming (cache-aware, 80–1120 ms chunks); <b>SimulStreaming</b>, the official AlignAtt implementation for Whisper; and <b>whisper_streaming</b>, the official LocalAgreement implementation. The official repos were imported unchanged, fed audio on the same clock and scored by the same scorer. Whisper large-v3-turbo also ran in our simulator.</p>
-
-<figure class="chart">
-  <div id="chart-en" class="chart-box" aria-hidden="true"></div>
-  <figcaption>CER (lower is better) against mean delay (left is faster). Bottom left is best. whisper_streaming (23.2%, 1.69 s) is off the chart.</figcaption>
-</figure>
-
-<div class="table-wrap">
-<table>
-  <thead><tr><th>System</th><th>Setting</th><th>CER</th><th>Delay</th></tr></thead>
-  <tbody>
-    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.32, pad, 6 heads</td><td>2.14%</td><td>0.26 s</td></tr>
-    <tr class="ours"><td>Transcribe 2 2B</td><td>thr 0.64, pad, 6 heads</td><td>1.73%</td><td>0.58 s</td></tr>
-    <tr class="ours"><td>Transcribe 2 Nano</td><td>thr 0.32, pad</td><td>3.57%</td><td>0.34 s</td></tr>
-    <tr><td>Whisper large-v3-turbo</td><td>same simulator, thr 0.32</td><td>3.17%</td><td>0.27 s</td></tr>
-    <tr><td>Whisper large-v3-turbo</td><td>same simulator, thr 0.64</td><td>2.77%</td><td>0.59 s</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>80 ms chunk</td><td>5.13%</td><td>0.09 s</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>560 ms chunk</td><td>4.53%</td><td>0.25 s</td></tr>
-    <tr><td>Nemotron 3.5 Streaming</td><td>1120 ms chunk</td><td>4.47%</td><td>0.50 s</td></tr>
-    <tr><td>SimulStreaming large-v3</td><td>official, 1.0 s</td><td>4.78%</td><td>0.64 s</td></tr>
-    <tr><td>SimulStreaming large-v3-turbo</td><td>official, 1.0 s</td><td>7.91%</td><td>0.71 s</td></tr>
-    <tr><td>whisper_streaming large-v3-turbo</td><td>official, 1.0 s</td><td>23.17%</td><td>1.69 s</td></tr>
-  </tbody>
-</table>
-</div>
-<p>Nemotron has the shortest delay. Showing text within 0.1 s is out of reach for a re-encoding approach. But its Korean accuracy is 4.72% even offline, so wherever 0.25 s or more is acceptable, Transcribe 2 is more accurate. Nano at 3.57% (0.34 s) vs Nemotron 560 ms at 4.53% (0.25 s): −0.96 points [−1.64, −0.13].</p>
-<p>Both official Whisper implementations were weak on Korean. SimulStreaming large-v3 got 4.78%, 3.05 points [2.19, 4.04] worse than 2B at thr 0.64, and sometimes repeated a whole sentence at the end. whisper_streaming often broke down because of faster-whisper's beam 5 with temperature fallback. Turning fallback off made it worse (86.9%), so the repo defaults are reported.</p>
-
-<h2>What did not help</h2>
-<p>Tried on dev and dropped:</p>
-<ul>
-  <li><b>Holding back the last eojeol.</b> Committing the last eojeol one step later, to avoid cuts inside it, lowered CER from 3.42% to 2.71%, but doubled the delay from 0.56 s to 1.11 s. With a lower threshold to match the delay (0.63 s) it got 3.48%, worse than padding.</li>
-  <li><b>EOS margin.</b> Stop when the best token barely beats end-of-sentence. 3.30%, but the delay went up to 0.88 s, no better than the plain setting at that delay.</li>
-  <li><b>Head selection on Nano.</b> The default already aligns 95% of the time (3.53%).</li>
-</ul>
-
-<h2>Caveats</h2>
-<ul>
-  <li><b>The delays above leave out compute time.</b> The simulator also keeps a clock that includes compute. But the same code measured RTF 0.11 in one session and 0.23 in another, so the tables use the delay without compute. The compute-aware values are in <code>summary.csv</code>; compare them only between runs from the same session.</li>
-  <li>Encoding from the start at every step grows quadratically with length. FLEURS sentences are under 26 s and fit Transcribe 2's 35 s window. Long audio needs a sliding window, which this work does not cover.</li>
-  <li>Every setting was chosen on FLEURS dev (226 sentences, none shared with test); test ran once with the final settings.</li>
-</ul>
-
-<h2>Code</h2>
-<p>The simulator, adapters for the three other systems, scoring and bootstrap scripts, and the per-step output of every run are at <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a>. The README has the commands.</p>
-</div>
-
-</article>
+<!-- ═══════════════ 6. sources ═══════════════ -->
+<section id="refs">
+  <h2 lang="ko">출처</h2>
+  <h2 lang="en">Sources</h2>
+  <ol class="refs">
+    <li id="ref-1">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a> (model card).</li>
+    <li id="ref-2">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a> (model card).</li>
+    <li id="ref-3">S. Papi, M. Turchi, M. Negri. <a href="https://arxiv.org/abs/2305.11408">AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation</a>. Interspeech 2023.</li>
+    <li id="ref-4">NVIDIA. <a href="https://github.com/NVIDIA/NeMo">NeMo</a>: Canary streaming inference (AlignAtt and Wait-k policies).</li>
+    <li id="ref-5">D. Macháček, R. Dabre, O. Bojar. <a href="https://arxiv.org/abs/2307.14743">Turning Whisper into Real-Time Transcription System</a>. IJCNLP-AACL 2023 demo. Code: <a href="https://github.com/ufal/whisper_streaming">ufal/whisper_streaming</a>.</li>
+    <li id="ref-6">D. Liu, G. Spanakis, J. Niehues. <a href="https://arxiv.org/abs/2005.11185">Low-Latency Sequence-to-Sequence Speech Recognition and Translation by Partial Hypothesis Selection</a>. Interspeech 2020.</li>
+    <li id="ref-7">D. Macháček, P. Polák. <a href="https://arxiv.org/abs/2506.17077">Simultaneous Translation with Offline Speech and LLM Models in CUNI Submission to IWSLT 2025</a>. Code: <a href="https://github.com/ufal/SimulStreaming">ufal/SimulStreaming</a>.</li>
+    <li id="ref-8">NVIDIA. <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR Streaming 0.6B</a> (model card).</li>
+    <li id="ref-9">V. Noroozi, S. Majumdar, A. Kumar et al. <a href="https://arxiv.org/abs/2312.17279">Stateful Conformer with Cache-based Inference for Streaming Automatic Speech Recognition</a>. ICASSP 2024.</li>
+    <li id="ref-10">A. Radford, J. W. Kim, T. Xu et al. <a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a> (Whisper). ICML 2023.</li>
+    <li id="ref-11">A. Conneau, M. Ma, S. Khanuja et al. <a href="https://arxiv.org/abs/2205.12446">FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech</a>. SLT 2022.</li>
+    <li id="ref-12"><a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3, Korean CER with number normalization (PyPI).</li>
+    <li id="ref-13">Silero Team. <a href="https://github.com/snakers4/silero-vad">Silero VAD</a>.</li>
+    <li id="ref-14"><a href="https://june-oh.github.io/transcribe2-korean-benchmark/">Korean ASR benchmark: Cohere Transcribe 2 and Whisper</a> (the offline benchmark this builds on).</li>
+  </ol>
+</section>
 </main>
-<footer>
-  <p class="ko" lang="ko">FLEURS 음성과 문장: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p class="en" lang="en">FLEURS audio and text: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+
+<footer class="wrap">
+  <p lang="ko">코드: <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a> (Apache-2.0). FLEURS 음성과 문장: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p lang="en">Code: <a href="https://github.com/june-oh/transcribe2-streaming">github.com/june-oh/transcribe2-streaming</a> (Apache-2.0). FLEURS audio and text: Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 </footer>
-<script src="chart.js"></script>
+<div id="tip" role="tooltip" hidden></div>
+<script id="chart-data" type="application/json">[
+ {
+  "entity": "ours",
+  "key": "2B",
+  "label": "Transcribe 2 2B",
+  "points": [
+   [
+    0.257,
+    2.14
+   ],
+   [
+    0.579,
+    1.73
+   ],
+   [
+    1.22,
+    1.52
+   ]
+  ]
+ },
+ {
+  "entity": "ours",
+  "key": "nano",
+  "label": "Transcribe 2 Nano",
+  "points": [
+   [
+    0.338,
+    3.57
+   ],
+   [
+    0.657,
+    3.12
+   ],
+   [
+    1.296,
+    2.51
+   ]
+  ]
+ },
+ {
+  "entity": "whisper",
+  "key": "",
+  "label": "Whisper turbo + AlignAtt",
+  "points": [
+   [
+    0.265,
+    3.17
+   ],
+   [
+    0.589,
+    2.77
+   ],
+   [
+    1.223,
+    2.29
+   ]
+  ]
+ },
+ {
+  "entity": "nemotron",
+  "key": "",
+  "label": "Nemotron 3.5 Streaming",
+  "points": [
+   [
+    0.087,
+    5.13
+   ],
+   [
+    0.149,
+    4.71
+   ],
+   [
+    0.246,
+    4.53
+   ],
+   [
+    0.504,
+    4.47
+   ]
+  ]
+ },
+ {
+  "entity": "simul",
+  "key": "",
+  "label": "SimulStreaming large-v3",
+  "points": [
+   [
+    0.389,
+    7.06
+   ],
+   [
+    0.635,
+    4.78
+   ]
+  ]
+ }
+]</script>
+<script src="app.js?v=8269b388"></script>
 </body>
 </html>

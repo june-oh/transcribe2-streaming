@@ -1,0 +1,97 @@
+[
+ {
+  "entity": "ours",
+  "key": "2B",
+  "label": "Transcribe 2 2B",
+  "points": [
+   [
+    0.257,
+    2.14
+   ],
+   [
+    0.579,
+    1.73
+   ],
+   [
+    1.22,
+    1.52
+   ]
+  ]
+ },
+ {
+  "entity": "ours",
+  "key": "nano",
+  "label": "Transcribe 2 Nano",
+  "points": [
+   [
+    0.338,
+    3.57
+   ],
+   [
+    0.657,
+    3.12
+   ],
+   [
+    1.296,
+    2.51
+   ]
+  ]
+ },
+ {
+  "entity": "whisper",
+  "key": "",
+  "label": "Whisper turbo + AlignAtt",
+  "points": [
+   [
+    0.265,
+    3.17
+   ],
+   [
+    0.589,
+    2.77
+   ],
+   [
+    1.223,
+    2.29
+   ]
+  ]
+ },
+ {
+  "entity": "nemotron",
+  "key": "",
+  "label": "Nemotron 3.5 Streaming",
+  "points": [
+   [
+    0.087,
+    5.13
+   ],
+   [
+    0.149,
+    4.71
+   ],
+   [
+    0.246,
+    4.53
+   ],
+   [
+    0.504,
+    4.47
+   ]
+  ]
+ },
+ {
+  "entity": "simul",
+  "key": "",
+  "label": "SimulStreaming large-v3",
+  "points": [
+   [
+    0.389,
+    7.06
+   ],
+   [
+    0.635,
+    4.78
+   ]
+  ]
+ }
+]
