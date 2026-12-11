@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transcribe 2 streaming · CER vs delay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f5f5f5; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1080px; max-width: 1080px; display: block; margin: 0 auto; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="diagram-container">
+    <svg viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="social-card-title social-card-desc">
+      <title id="social-card-title">Transcribe 2 streaming: CER vs delay</title>
+      <desc id="social-card-desc">On FLEURS Korean test, Transcribe 2 2B streaming reaches 2.14% CER at 0.26 s delay, below Whisper turbo with AlignAtt, Nemotron 3.5 Streaming and SimulStreaming.</desc>
+      <defs>
+        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+        </pattern>
+      </defs>
+      <rect width="1080" height="1080" fill="#f5f5f5"/>
+      <rect width="1080" height="1080" fill="url(#dots)" opacity="0.55"/>
+      <text x="100" y="96" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">FLEURS KOREAN · TEST 382 UTTERANCES</text>
+      <text x="100" y="164" fill="#2d3142" font-size="56" font-family="'Instrument Serif', 'Noto Serif KR', serif" letter-spacing="-0.01em">말하는 동안 받아쓰는 Transcribe 2</text>
+      <text x="100" y="208" fill="#4f5d75" font-size="22" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif">오프라인 모델 그대로, 파인튜닝 없이 스트리밍으로</text>
+      <line x1="100" y1="880.0" x2="1020" y2="880.0" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+      <text data-tick="y" data-value="0" x="86" y="885.0" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">0</text>
+      <line x1="100" y1="725.0" x2="1020" y2="725.0" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="y" data-value="2" x="86" y="730.0" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">2</text>
+      <line x1="100" y1="570.0" x2="1020" y2="570.0" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="y" data-value="4" x="86" y="575.0" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">4</text>
+      <line x1="100" y1="415.0" x2="1020" y2="415.0" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="y" data-value="6" x="86" y="420.0" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">6</text>
+      <line x1="100" y1="260.0" x2="1020" y2="260.0" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="y" data-value="8" x="86" y="265.0" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">8</text>
+      <line x1="100.0" y1="260" x2="100.0" y2="880" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+      <text data-tick="x" data-value="0" x="100.0" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0</text>
+      <line x1="264.3" y1="260" x2="264.3" y2="880" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="x" data-value="0.25" x="264.3" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0.25</text>
+      <line x1="428.6" y1="260" x2="428.6" y2="880" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="x" data-value="0.5" x="428.6" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0.5</text>
+      <line x1="592.9" y1="260" x2="592.9" y2="880" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="x" data-value="0.75" x="592.9" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0.75</text>
+      <line x1="757.1" y1="260" x2="757.1" y2="880" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="x" data-value="1.0" x="757.1" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1</text>
+      <line x1="921.4" y1="260" x2="921.4" y2="880" stroke="rgba(45,49,66,0.08)" stroke-width="1"/>
+      <text data-tick="x" data-value="1.25" x="921.4" y="906" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1.25</text>
+      <text x="100" y="244" fill="#4f5d75" font-size="14" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">CER (%)</text>
+      <text x="1020" y="932" fill="#4f5d75" font-size="15" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="end">지연 (초) →</text>
+      <text x="1020" y="244" fill="#4f5d75" font-size="16" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="end">↙ 왼쪽 아래일수록 좋음</text>
+      <line x1="268.9" y1="726.1" x2="268.9" y2="812" stroke="#bf4520" stroke-width="1.2"/>
+      <polyline points="355.6,332.9 517.3,509.5" fill="none" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="355.6" cy="332.9" r="5" fill="#f5f5f5"/>
+      <circle data-name="SimulStreaming large-v3" data-x="0.389" data-y="7.06" cx="355.6" cy="332.9" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="1.5"/>
+      <circle cx="517.3" cy="509.5" r="5" fill="#f5f5f5"/>
+      <circle data-name="SimulStreaming large-v3" data-x="0.635" data-y="4.78" cx="517.3" cy="509.5" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.4" stroke-width="1.5"/>
+      <polyline points="157.2,482.4 197.9,515.0 261.7,528.9 431.2,533.6" fill="none" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="157.2" cy="482.4" r="5" fill="#f5f5f5"/>
+      <circle data-name="Nemotron 3.5 Streaming" data-x="0.087" data-y="5.13" cx="157.2" cy="482.4" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="197.9" cy="515.0" r="5" fill="#f5f5f5"/>
+      <circle data-name="Nemotron 3.5 Streaming" data-x="0.149" data-y="4.71" cx="197.9" cy="515.0" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="261.7" cy="528.9" r="5" fill="#f5f5f5"/>
+      <circle data-name="Nemotron 3.5 Streaming" data-x="0.246" data-y="4.53" cx="261.7" cy="528.9" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="431.2" cy="533.6" r="5" fill="#f5f5f5"/>
+      <circle data-name="Nemotron 3.5 Streaming" data-x="0.504" data-y="4.47" cx="431.2" cy="533.6" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <polyline points="274.1,634.3 487.1,665.3 903.7,702.5" fill="none" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="274.1" cy="634.3" r="5" fill="#f5f5f5"/>
+      <circle data-name="Whisper turbo + AlignAtt" data-x="0.265" data-y="3.17" cx="274.1" cy="634.3" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="487.1" cy="665.3" r="5" fill="#f5f5f5"/>
+      <circle data-name="Whisper turbo + AlignAtt" data-x="0.589" data-y="2.77" cx="487.1" cy="665.3" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="903.7" cy="702.5" r="5" fill="#f5f5f5"/>
+      <circle data-name="Whisper turbo + AlignAtt" data-x="1.223" data-y="2.29" cx="903.7" cy="702.5" r="5" fill="rgba(79,93,117,0.20)" stroke="#4f5d75" stroke-opacity="0.55" stroke-width="1.5"/>
+      <polyline points="322.1,603.3 531.7,638.2 951.7,685.5" fill="none" stroke="#2d3142" stroke-opacity="0.85" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="322.1" cy="603.3" r="6" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 Nano" data-x="0.338" data-y="3.57" cx="322.1" cy="603.3" r="6" fill="#2d3142" stroke="#2d3142" stroke-opacity="0.85" stroke-width="1.5"/>
+      <circle cx="531.7" cy="638.2" r="6" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 Nano" data-x="0.657" data-y="3.12" cx="531.7" cy="638.2" r="6" fill="#2d3142" stroke="#2d3142" stroke-opacity="0.85" stroke-width="1.5"/>
+      <circle cx="951.7" cy="685.5" r="6" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 Nano" data-x="1.296" data-y="2.51" cx="951.7" cy="685.5" r="6" fill="#2d3142" stroke="#2d3142" stroke-opacity="0.85" stroke-width="1.5"/>
+      <polyline points="268.9,714.1 480.5,745.9 901.7,762.2" fill="none" stroke="#bf4520" stroke-opacity="1.0" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="268.9" cy="714.1" r="8" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 2B" data-x="0.257" data-y="2.14" cx="268.9" cy="714.1" r="8" fill="#bf4520" stroke="#bf4520" stroke-opacity="1.0" stroke-width="1.5"/>
+      <circle cx="480.5" cy="745.9" r="8" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 2B" data-x="0.579" data-y="1.73" cx="480.5" cy="745.9" r="8" fill="#bf4520" stroke="#bf4520" stroke-opacity="1.0" stroke-width="1.5"/>
+      <circle cx="901.7" cy="762.2" r="8" fill="#f5f5f5"/>
+      <circle data-name="Transcribe 2 2B" data-x="1.22" data-y="1.52" cx="901.7" cy="762.2" r="8" fill="#bf4520" stroke="#bf4520" stroke-opacity="1.0" stroke-width="1.5"/>
+      <text x="620" y="792" fill="#bf4520" font-size="18" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="start">Transcribe 2 · 2B</text>
+      <text x="950" y="640" fill="#2d3142" font-size="18" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="end">Transcribe 2 · Nano</text>
+      <text x="620" y="726" fill="#5a6580" font-size="18" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="start">Whisper turbo + AlignAtt</text>
+      <text x="448" y="539" fill="#5a6580" font-size="18" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="start">Nemotron 3.5 Streaming</text>
+      <text x="372" y="338" fill="#5a6580" font-size="18" font-weight="400" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif" text-anchor="start">SimulStreaming large-v3</text>
+      <text x="148.89999999999998" y="846" fill="#bf4520" font-size="34" font-family="'Instrument Serif', 'Noto Serif KR', serif">지연 0.26초에 CER 2.14%</text>
+      <line x1="100" y1="952" x2="1020" y2="952" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="100" y="994" fill="#2d3142" font-size="20" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace">pip install transcribe2-streaming</text>
+      <text x="1020" y="994" fill="#4f5d75" font-size="15" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">github.com/june-oh/transcribe2-streaming</text>
+      <text x="100" y="1032" fill="#5a6580" font-size="15" font-family="'Geist', 'Noto Sans KR', 'Malgun Gothic', sans-serif">지연: 단어가 끝난 뒤 글자가 뜨기까지 (계산 시간 제외) · CER: kocer 0.5.3 · RTX 4090</text>
+    </svg>
+  </div>
+</body>
+</html>
