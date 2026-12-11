@@ -13,3 +13,4 @@ build/
 docs/src/diagrams/*_preview.html
 results/en/*/runs/*.jsonl
 results/en/*/run.err
+results/en/dev/

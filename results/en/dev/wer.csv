@@ -1,6 +1,0 @@
-run,utts,wer,bad_utt
-cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32_n10,10,0.11627906976744186,0.2
-nano_alignatt_s0.5_t0.64_k2_pad0.32_n10,10,0.11627906976744186,0.2
-nano_offline_n10,10,0.0755813953488372,0.1
-nemotron_cache_L6_560ms_n10,10,0.13372093023255813,0.2
-whisper_turbo_alignatt_s0.5_t0.64_k2_n10,10,0.10465116279069768,0.2
