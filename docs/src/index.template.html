@@ -65,7 +65,7 @@
     <p class="note" lang="ko">whisper_streaming(23.2%, 1.69초)은 범위 밖이라 뺐습니다. 수치는 <a href="#t-compare">아래 표</a>에도 있습니다.</p>
     <p class="note" lang="en">whisper_streaming (23.2%, 1.69 s) is off the chart. The numbers are also in <a href="#t-compare">the table below</a>.</p>
   </div>
-  <noscript><p class="note">그래프는 자바스크립트로 그립니다. 같은 수치가 아래 표에 있습니다. The chart needs JavaScript; the same numbers are in the table below.</p></noscript>
+  <noscript><p class="note">그래프는 자바스크립트로 그립니다. 같은 수치가 아래 표에 있습니다. The chart needs JavaScript. The table below has the same numbers.</p></noscript>
   <div lang="ko">
     <nav class="toc" aria-labelledby="toc-ko">
       <h2 id="toc-ko">목차</h2>
@@ -110,7 +110,7 @@
     <div class="scroll" lang="ko"><!--svg:d1-ko--></div>
     <div class="scroll" lang="en"><!--svg:d1-en--></div>
     <figcaption lang="ko">막대는 각 단계에서 인코더가 받는 오디오이고, 진한 부분이 그 단계에 새로 들어온 오디오입니다. 삼각형은 그 단계에서 글자가 확정되는 위치입니다.</figcaption>
-    <figcaption lang="en">Each bar is the audio the encoder gets at that step; the darker part is new at that step. The triangle marks how far text is committed after the step.</figcaption>
+    <figcaption lang="en">Each bar is the audio the encoder gets at that step. The darker part is new at that step. The triangle marks how far text is committed after the step.</figcaption>
   </figure>
   <div lang="ko">
     <h3>고정 분할</h3>
@@ -124,13 +124,13 @@
   </div>
   <div lang="en">
     <h3>Fixed cuts</h3>
-    <p>Cut the audio into pieces of fixed length and recognize each on its own. Simplest, but words get cut at the boundaries and no piece sees the one before. Transcribe 2 itself splits long files this way; with 3 s pieces, used for streaming, Nano's CER rose to 6.54%.</p>
+    <p>Cut the audio into pieces of fixed length and recognize each on its own. This is the simplest method, but it cuts words at the boundaries, and no piece sees the one before. Transcribe 2 itself splits long files this way. With 3 s pieces for streaming, Nano's CER rose to 6.54%.</p>
     <h3>LocalAgreement</h3>
-    <p>Re-run recognition from the start at every step, and commit only the prefix that two consecutive runs agree on. Proposed by <a href="https://arxiv.org/abs/2005.11185">Liu et al. (2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup> and applied to Whisper by <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup>. Because two runs must agree, commits trail by one step.</p>
+    <p>Re-run recognition from the start at every step, and commit only the prefix that two consecutive runs agree on. <a href="https://arxiv.org/abs/2005.11185">Liu et al. (2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup> proposed it, and <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup> applied it to Whisper. Because two runs must agree, commits trail by one step.</p>
     <h3>Cache-aware</h3>
-    <p>What models trained for streaming do: encode only the new chunk and carry the earlier part as cached state (<a href="https://arxiv.org/abs/2312.17279">Noroozi et al., 2024</a><sup class="cite"><a href="#ref-9">[9]</a></sup>). Least compute and the shortest delay, but the model must be trained for it. <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR Streaming</a><sup class="cite"><a href="#ref-8">[8]</a></sup>, compared below, works this way.</p>
+    <p>Models trained for streaming encode only the new chunk and carry the earlier part as cached state (<a href="https://arxiv.org/abs/2312.17279">Noroozi et al., 2024</a><sup class="cite"><a href="#ref-9">[9]</a></sup>). It needs the least compute and gives the shortest delay, but the model must be trained for it. <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">Nemotron 3.5 ASR Streaming</a><sup class="cite"><a href="#ref-8">[8]</a></sup>, compared below, works this way.</p>
     <h3>AlignAtt with silence padding (this package)</h3>
-    <p>Like LocalAgreement, it re-encodes from the start at every step. The commit rule differs: when the decoder produces a token, its cross-attention shows which part of the audio it is reading, and if that is too close to the end of the audio received, decoding stops there. This is <a href="https://arxiv.org/abs/2305.11408">AlignAtt</a><sup class="cite"><a href="#ref-3">[3]</a></sup>; <a href="https://github.com/ufal/SimulStreaming">SimulStreaming</a><sup class="cite"><a href="#ref-7">[7]</a></sup> is the official implementation for Whisper. It needs no second run to compare against, so it commits sooner than LocalAgreement. This package adds silence after the audio.</p>
+    <p>Like LocalAgreement, it re-encodes from the start at every step. The commit rule differs. When the decoder produces a token, its cross-attention shows which part of the audio the decoder reads. If that point is too close to the end of the received audio, decoding stops there. This is <a href="https://arxiv.org/abs/2305.11408">AlignAtt</a><sup class="cite"><a href="#ref-3">[3]</a></sup>, and <a href="https://github.com/ufal/SimulStreaming">SimulStreaming</a><sup class="cite"><a href="#ref-7">[7]</a></sup> is the official implementation for Whisper. It needs no second run to compare against, so it commits sooner than LocalAgreement. This package adds silence after the audio.</p>
   </div>
   <div class="scroll" lang="ko" id="t-methods">
     <table class="paper">
@@ -172,7 +172,7 @@
     <div class="scroll" lang="ko"><!--svg:d2-ko--></div>
     <div class="scroll" lang="en"><!--svg:d2-en--></div>
     <figcaption lang="ko">토큰 위치는 그 토큰을 만들 때 어텐션이 가장 강했던 오디오 프레임입니다. 그림은 설명용으로 위치를 단순화했습니다.</figcaption>
-    <figcaption lang="en">Each token sits over the audio frame its attention pointed at most. Positions are simplified for illustration.</figcaption>
+    <figcaption lang="en">Each token sits over the audio frame its attention pointed at most. The figure simplifies the positions.</figcaption>
   </figure>
   <div lang="ko">
     <ol>
@@ -238,7 +238,7 @@
   </div>
   <div class="scroll" lang="en">
     <table class="paper summary">
-      <caption><b>Table 2.</b> Full comparison. FLEURS Korean test, 382 sentences; lower is better. Best value per column in <b>bold</b>, second <u>underlined</u>.</caption>
+      <caption><b>Table 2.</b> Full comparison. FLEURS Korean test, 382 sentences. Lower is better. Best value per column in <b>bold</b>, second <u>underlined</u>.</caption>
       <thead><tr><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th class="num" scope="col">CER (%) ↓</th><th class="num" scope="col">Delay (s) ↓</th></tr></thead>
       <tbody>
         <tr class="group"><th class="left" colspan="4" scope="rowgroup">This package: Transcribe 2 + AlignAtt + silence padding</th></tr>
@@ -263,7 +263,7 @@
   </div>
   </div>
   <p class="note" lang="ko">Whisper는 입력을 원래 30초로 채우므로 무음 패딩을 넣지 않았습니다. 오프라인 기준: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
-  <p class="note" lang="en">Whisper already pads its input to 30 s, so no silence was added. Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
+  <p class="note" lang="en">Whisper already pads its input to 30 s, so we added no silence. Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
 
   <div lang="ko">
     <h3>짝지어 본 차이</h3>
@@ -312,7 +312,7 @@ for update in asr.stream(audio):
         show(update.text)            # committed text, never rewritten
 final = asr.finish()</code></pre>
   <p lang="ko">명령줄: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. 옵션 전체는 <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>에 있습니다. GPU가 있어야 실시간으로 따라갑니다.</p>
-  <p lang="en">Command line: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. All options are in the <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>. A GPU is needed to keep up in real time.</p>
+  <p lang="en">Command line: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. All options are in the <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>. You need a GPU to keep up in real time.</p>
 </section>
 
 <!-- ═══════════════ 5. method ═══════════════ -->
@@ -338,7 +338,7 @@ final = asr.finish()</code></pre>
     <h2>Method and limits</h2>
     <h3>Settings</h3>
     <ul>
-      <li>Data: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> Korean test, 382 sentences (80 min). Every setting was chosen on the 226-sentence dev split (no sentence shared with test); test ran once with the final settings.</li>
+      <li>Data: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> Korean test, 382 sentences (80 min). We chose every setting on the 226-sentence dev split (no sentence shared with test) and ran test once with the final settings.</li>
       <li>CER: kocer 0.5.3, digits and Hangul numerals read alike, Latin glosses in parentheses dropped, as in the <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">offline benchmark</a><sup class="cite"><a href="#ref-14">[14]</a></sup>.</li>
       <li>Delay: time a character appears minus the end of the reference word it belongs to, averaged over characters. Word times come from Transcribe 2's aligner.</li>
       <li>Shared: 0.5 s steps, output from the second step with speech, no decoding before <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup> hears speech. RTX 4090, bfloat16, greedy decoding.</li>
@@ -347,7 +347,7 @@ final = asr.finish()</code></pre>
     <ul>
       <li>The delays leave out compute time. The same code measured RTF 0.11 in one session and 0.23 in another, so compute was left out to compare systems fairly.</li>
       <li>Korean only. The model supports 14 languages, but the padding length and the 2B heads were chosen on Korean dev.</li>
-      <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word; on 51 test sentences joined into five recordings of about 2 minutes, CER matched the sentence-by-sentence run at 2.70% (Nano, 0.64 s). The table reports sentence-level results.</li>
+      <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word. On 51 test sentences joined into five recordings of about 2 minutes, CER matched the sentence-by-sentence run at 2.70% (Nano, 0.64 s). The table reports sentence-level results.</li>
     </ul>
     <p>Experiment code, the per-step output of every run and the commands to rerun them are in <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">EXPERIMENTS.md</a>.</p>
   </div>

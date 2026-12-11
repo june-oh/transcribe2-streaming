@@ -1,17 +1,17 @@
 # Experiments
 
-How the defaults of `transcribe2-streaming` were chosen and how it compares with other streaming systems. Everything here can be rerun from this repository; the package itself lives in [`src/`](src/) and is described in the [README](README.md).
+We chose the defaults of `transcribe2-streaming` on a dev split and compared the package with other streaming systems. You can rerun everything here from this repository. The package lives in [`src/`](src/), and the [README](README.md) documents it.
 
 **Write-up (Korean, with an English switch): https://june-oh.github.io/transcribe2-streaming/**
 
-Setup in one paragraph: audio arrives in 0.5 s steps. At each step the whole audio so far is encoded again, the decoder continues after the text already committed, and it stops by the AlignAtt rule. Two inference-time settings were chosen on the dev split:
+Setup in one paragraph: audio arrives in 0.5 s steps. At each step the encoder runs again on all audio so far. The decoder continues after the committed text, and the AlignAtt rule stops it. We chose two inference-time settings on the dev split:
 
-- **Silence padding (`pad=0.32`).** The partial audio is followed by 0.32 s of zeros before encoding. Without it, the last syllables sit on the edge of the input and get committed wrong. Whisper always pads its input to 30 s, which is why it is less sensitive to this.
+- **Silence padding (`pad=0.32`).** Before encoding, the package appends 0.32 s of zeros to the partial audio. Without it, the last syllables sit on the edge of the input and get committed wrong. Whisper always pads its input to 30 s, so it is less sensitive to this.
 - **Head selection (2B only).** AlignAtt usually averages all heads of decoder layer L−2. On 2B those heads point at the spoken word only 62% of the time. Six heads picked on dev with a teacher-forced reference hit about 97%. On Nano the default already hits 95%.
 
 ## Results
 
-FLEURS Korean test, 382 utterances. CER is scored with [kocer](https://pypi.org/project/kocer/) 0.5.3 (Latin glosses in parentheses dropped; digits and Hangul numerals read alike). Delay is the mean over characters of (time shown − end of the reference word), computation-unaware. All AlignAtt runs use a 0.5 s step.
+FLEURS Korean test, 382 utterances. [kocer](https://pypi.org/project/kocer/) 0.5.3 scores CER. It drops Latin glosses in parentheses and reads digits and Hangul numerals alike. Delay is the mean over characters of (time shown − end of the reference word), computation-unaware. All AlignAtt runs use a 0.5 s step.
 
 ### Before and after, same threshold
 
@@ -71,11 +71,11 @@ The full table, with first-token latency, final lag, LAAL, RTF and erasure, is i
 | Stop if p(best) − p(EOS) < 0.5 | 3.30% / 0.88 s |
 | Top-2 heads (Nano) | 3.53% / 0.53 s |
 
-Dev is FLEURS-ko dev, 226 utterances, with no sentence shared with test. Every setting was chosen on dev, and the final configurations ran on test once. The full list is in [results/dev/](results/dev/).
+Dev is FLEURS-ko dev, 226 utterances, with no sentence shared with test. We chose every setting on dev and ran the final configurations on test once. The full list is in [results/dev/](results/dev/).
 
 ### Caveats
 
-- **Delay is computation-unaware.** The simulator also records a computation-aware clock (one worker; a step starts when its audio has arrived and the previous step is done). That clock drifted between sessions on the same machine: identical code measured RTF 0.11 in one session and 0.23 in another. So the tables use the unaware delay. The aware columns (`delay_mean`, `laal`) are in `summary.csv`, but compare them only between runs from the same session.
+- **Delay is computation-unaware.** The simulator also records a computation-aware clock (one worker: a step starts when its audio arrives and the previous step ends). That clock drifted between sessions on the same machine: the same code measured RTF 0.11 in one session and 0.23 in another. So the tables use the unaware delay. The aware columns (`delay_mean`, `laal`) are in `summary.csv`, but compare them only between runs from the same session.
 - Re-encoding the full prefix every step costs O(n²) over an utterance. FLEURS utterances are under 26 s, which fits Transcribe 2's 35 s window. Long-form audio needs a sliding window, and that is not covered here.
 - whisper_streaming with faster-whisper uses beam 5 with temperature fallback, and on Korean it often produced garbage. With fallback off (`--no-fallback`) it got worse: 86.9%. We report the repo defaults.
 - SimulStreaming ran without a CIF end-of-word model, in its `always_fire` mode.
@@ -89,11 +89,11 @@ gunzip -k results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl.gz
 .venv/Scripts/python scripts/check_library.py nano 0.64 results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl
 ```
 
-Result for Nano at `balanced` (0.64 s): the final text is identical for 382 of 382 utterances, so the package reproduces the benchmark numbers for that setting.
+Result for Nano at `balanced` (0.64 s): the final text is the same for 382 of 382 utterances, so the package reproduces the benchmark numbers for that setting.
 
 ### Long audio
 
-`scripts/check_long.py` joins test utterances into recordings of about 2 minutes (0.5 s of silence between them) and streams them through the default 30 s sliding window; `scripts/score_long.py` scores them against the same utterances streamed one by one.
+`scripts/check_long.py` joins test utterances into recordings of about 2 minutes (0.5 s of silence between them) and streams them through the default 30 s sliding window. `scripts/score_long.py` scores them against the same utterances streamed one by one.
 
 ```bash
 .venv/Scripts/python scripts/check_long.py nano 0.64 5
@@ -109,7 +109,7 @@ cache/kocer-venv/Scripts/python.exe -X utf8 -I scripts/score_long.py nano result
 | 5 | 128.7 s | 4.25% | 4.25% | 0.30 | 0.21 s |
 | All (51 utterances, 10.8 min) | | 2.70% | 2.70% | | |
 
-Nano, 0.64 s threshold, RTX 4090. The first recording's slowest step includes warm-up. Five recordings is a small sample; it shows the window does not break accuracy, not that it matches to the decimal on every input.
+Nano, 0.64 s threshold, RTX 4090. The first recording's slowest step includes warm-up. Five recordings is a small sample. It shows that the window does not break accuracy. It does not show that CER matches to the decimal on every input.
 
 ## Layout
 

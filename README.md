@@ -11,13 +11,13 @@
 
 <p align="center">
   <a href="https://june-oh.github.io/transcribe2-streaming/">Write-up (한국어 / English)</a> ·
-  <a href="EXPERIMENTS.md">Experiments</a> ·
+  <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">Experiments</a> ·
   <a href="#python-api">API</a>
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-dark.svg">
-  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s; Nano 3.57% at 0.34 s; Whisper turbo in the same simulator 3.17% at 0.27 s; Nemotron 3.5 Streaming 4.53% at 0.25 s; SimulStreaming large-v3 4.78% at 0.64 s.">
+  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s. Nano: 3.57% at 0.34 s. Whisper turbo in the same simulator: 3.17% at 0.27 s. Nemotron 3.5 Streaming: 4.53% at 0.25 s. SimulStreaming large-v3: 4.78% at 0.64 s.">
 </picture>
 
 [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) is an offline encoder-decoder ASR model. Its encoder looks at the whole recording, so it normally answers only after the speaker stops. `transcribe2-streaming` turns it into a streaming recognizer that shows text while someone is still talking. Committed text is never rewritten.
@@ -28,7 +28,7 @@
 pip install transcribe2-streaming
 ```
 
-Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). A CUDA GPU is strongly recommended: every step re-encodes the audio so far. The model weights (Apache-2.0) download from Hugging Face on first use: about 0.9 GB for Nano and 4.1 GB for 2B.
+Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We strongly recommend a CUDA GPU, because every step re-encodes all the audio received so far. The model weights (Apache-2.0) download from Hugging Face on first use: about 0.9 GB for Nano and 4.1 GB for 2B.
 
 ## Quick start
 
@@ -64,11 +64,11 @@ transcribe2-stream speech.wav --json          # one JSON object per update
 
 ## How it works
 
-Audio is processed in steps of 0.5 s. At each step:
+The package processes audio in steps of 0.5 s. At each step:
 
 1. The audio received so far gets **0.32 s of silence appended**, so the last syllable does not sit on the cut edge of the input.
 2. The encoder runs on it again, and the decoder continues greedily after the text already committed.
-3. For each new token, the decoder's cross-attention shows which part of the audio it is reading. If that point is within the **threshold** of the real end of the audio, the sound is not fully heard yet: decoding stops there and the token is retried at the next step. This is the [AlignAtt](https://arxiv.org/abs/2305.11408) policy.
+3. For each new token, the decoder's cross-attention shows which part of the audio the decoder reads. If that point is within the **threshold** of the real end of the audio, the model has not heard the sound fully yet. Decoding stops there, and the next step tries the token again. This is the [AlignAtt](https://arxiv.org/abs/2305.11408) policy.
 
 How this compares with the usual ways to stream an offline model:
 
@@ -94,7 +94,7 @@ FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/koce
 | | `balanced` (0.64) | 3.12 | 0.66 |
 | | `accurate` (1.28) | 2.51 | 1.30 |
 
-The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md) has the full comparison with confidence intervals, the settings that were tried and dropped, and the commands to rerun everything.
+The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md) has the full comparison with confidence intervals, the settings we tried and dropped, and the commands to rerun everything.
 
 ## Python API
 
@@ -129,8 +129,8 @@ The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For ref
 
 ## Limits
 
-- **Measured on Korean only.** The model covers 14 languages and the package passes `language` through, but the padding length and the 2B heads were tuned on Korean (FLEURS dev) and nothing else was evaluated.
-- **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the audio before the start of the last committed word is dropped and that text becomes final. On 51 test utterances joined into five recordings of about 2 minutes, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`), at a real-time factor of about 0.3 on an RTX 4090. The accuracy table above is per utterance.
+- **Measured on Korean only.** The model covers 14 languages, and the package passes `language` through. But we tuned the padding length and the 2B heads on Korean (FLEURS dev) only, and we evaluated no other language.
+- **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the package drops the audio before the start of the last committed word, and that text becomes final. We joined 51 test utterances into five recordings of about 2 minutes. There, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`). The real-time factor was about 0.3 on an RTX 4090. The accuracy table above is per utterance.
 - **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
 
 ## Citing the methods
