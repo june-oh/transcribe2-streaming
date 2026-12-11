@@ -49,13 +49,12 @@ def svg():
     a = o.append
     a(f'<rect width="1080" height="1080" fill="{PAPER}"/>')
     a('<rect width="1080" height="1080" fill="url(#dots)" opacity="0.55"/>')
+    a('<g transform="translate(0,24)">')  # no footer: centre the content vertically
     # header
     a(f'<text x="100" y="96" fill="{MUTED}" font-size="14" font-family="{MONO}" letter-spacing="0.18em">'
       'FLEURS KOREAN · TEST 382 UTTERANCES</text>')
-    a(f'<text x="100" y="164" fill="{INK}" font-size="56" font-family="{SERIF}" letter-spacing="-0.01em">'
-      '말하는 동안 받아쓰는 Transcribe 2</text>')
-    a(f'<text x="100" y="208" fill="{MUTED}" font-size="22" font-family="{SANS}">'
-      '오프라인 모델 그대로, 파인튜닝 없이 스트리밍으로</text>')
+    a(f'<text x="100" y="164" fill="{INK}" font-size="48" font-family="{SERIF}" letter-spacing="-0.01em">'
+      'Transcribe 2 스트리밍: CER과 지연</text>')
     # grid and ticks
     for c in (0, 2, 4, 6, 8):
         a(f'<line x1="{X0}" y1="{y(c)}" x2="{X1}" y2="{y(c)}" stroke="rgba(45,49,66,{0.25 if c == 0 else 0.08})" stroke-width="1"/>')
@@ -66,11 +65,7 @@ def svg():
         a(f'<text data-tick="x" data-value="{d}" x="{x(d)}" y="{Y0 + 26}" fill="{MUTED}" font-size="14" '
           f'font-family="{MONO}" text-anchor="middle">{d:g}</text>')
     a(f'<text x="{X0}" y="{Y1 - 16}" fill="{MUTED}" font-size="14" font-family="{MONO}" letter-spacing="0.14em">CER (%)</text>')
-    a(f'<text x="{X1}" y="{Y0 + 52}" fill="{MUTED}" font-size="15" font-family="{SANS}" text-anchor="end">지연 (초) →</text>')
-    a(f'<text x="{X1}" y="{Y1 - 16}" fill="{MUTED}" font-size="16" font-family="{SANS}" text-anchor="end">↙ 왼쪽 아래일수록 좋음</text>')
-    # callout leader drawn before the series so the point sits on top
-    lx, ly = x(0.257), y(2.14)
-    a(f'<line x1="{lx}" y1="{ly + 12}" x2="{lx}" y2="812" stroke="{ACCENT}" stroke-width="1.2"/>')
+    a(f'<text x="{X1}" y="{Y0 + 52}" fill="{MUTED}" font-size="15" font-family="{SANS}" text-anchor="end">지연 (초, 계산 시간 제외)</text>')
     # series: muted first, focal last
     for s in sorted(data, key=lambda s: ORDER.index(s["key"] or s["entity"])):
         k = s["key"] or s["entity"]
@@ -85,14 +80,7 @@ def svg():
               f'fill="{fill}" stroke="{col}" stroke-opacity="{op}" stroke-width="1.5"/>')
     for tx, ty, t, col, w, anc in LABELS:
         a(f'<text x="{tx}" y="{ty}" fill="{col}" font-size="18" font-weight="{w}" font-family="{SANS}" text-anchor="{anc}">{t}</text>')
-    a(f'<text x="{lx - 120}" y="846" fill="{ACCENT}" font-size="34" font-family="{SERIF}">'
-      '지연 0.26초에 CER 2.14%</text>')
-    # footer
-    a('<line x1="100" y1="952" x2="1020" y2="952" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>')
-    a(f'<text x="100" y="994" fill="{INK}" font-size="20" font-weight="500" font-family="{MONO}">pip install transcribe2-streaming</text>')
-    a(f'<text x="1020" y="994" fill="{MUTED}" font-size="15" font-family="{MONO}" text-anchor="end">github.com/june-oh/transcribe2-streaming</text>')
-    a(f'<text x="100" y="1032" fill="{SOFT}" font-size="15" font-family="{SANS}">'
-      '지연: 단어가 끝난 뒤 글자가 뜨기까지 (계산 시간 제외) · CER: kocer 0.5.3 · RTX 4090</text>')
+    a('</g>')
     return "\n      ".join(o)
 
 
