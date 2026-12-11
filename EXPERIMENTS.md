@@ -28,20 +28,27 @@ Paired bootstrap with `kocer.compare`, 10,000 resamples, seed 42 ([results/test/
 
 ### Against other streaming systems
 
-| System | Setting | CER | Delay |
-|---|---|---|---|
-| Transcribe 2 2B, this package | thr 0.32, pad, top6 | 2.14% | 0.26 s |
-| Transcribe 2 2B, this package | thr 0.64, pad, top6 | 1.73% | 0.58 s |
-| Transcribe 2 Nano, this package | thr 0.32, pad | 3.57% | 0.34 s |
-| Whisper large-v3-turbo, same simulator | AlignAtt thr 0.32 | 3.17% | 0.27 s |
-| Whisper large-v3-turbo, same simulator | AlignAtt thr 0.64 | 2.77% | 0.59 s |
-| Nemotron 3.5 ASR Streaming 0.6B | cache-aware, 80 ms chunk | 5.13% | 0.09 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 320 ms | 4.71% | 0.15 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 560 ms | 4.53% | 0.25 s |
-| Nemotron 3.5 ASR Streaming 0.6B | 1120 ms | 4.47% | 0.50 s |
-| SimulStreaming (official), large-v3 | min chunk 1.0 s, VAC | 4.78% | 0.64 s |
-| SimulStreaming (official), large-v3-turbo | min chunk 1.0 s, VAC | 7.91% | 0.71 s |
-| whisper_streaming (official), large-v3-turbo | min chunk 1.0 s, VAC | 23.17% | 1.69 s |
+| System | Setting | CER (%) ↓ | Delay (s) ↓ |
+|---|---|--:|--:|
+| *This package (Transcribe 2 + AlignAtt + silence)* | | | |
+| Transcribe 2 2B | thr 0.32, pad, top6 | <ins>2.14</ins> | 0.26 |
+| | thr 0.64, pad, top6 | **1.73** | 0.58 |
+| Transcribe 2 Nano | thr 0.32, pad | 3.57 | 0.34 |
+| | thr 0.64, pad | 3.12 | 0.66 |
+| *Same simulator (AlignAtt, no padding)* | | | |
+| Whisper large-v3-turbo | thr 0.32 | 3.17 | 0.27 |
+| | thr 0.64 | 2.77 | 0.59 |
+| *Trained for streaming (cache-aware)* | | | |
+| Nemotron 3.5 ASR Streaming 0.6B | chunk 80 ms | 5.13 | **0.09** |
+| | chunk 320 ms | 4.71 | <ins>0.15</ins> |
+| | chunk 560 ms | 4.53 | 0.25 |
+| | chunk 1120 ms | 4.47 | 0.50 |
+| *Official implementations (min chunk 1.0 s, VAC)* | | | |
+| SimulStreaming large-v3 | AlignAtt | 4.78 | 0.64 |
+| SimulStreaming large-v3-turbo | AlignAtt | 7.91 | 0.71 |
+| whisper_streaming large-v3-turbo | LocalAgreement-2 | 23.17 | 1.69 |
+
+Best per column in **bold**, second <ins>underlined</ins>.
 
 Offline references on the same set: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.
 

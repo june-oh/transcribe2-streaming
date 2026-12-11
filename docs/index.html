@@ -18,7 +18,7 @@
       if (s.theme) d.dataset.theme = s.theme;
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=e0941c51">
+  <link rel="stylesheet" href="style.css?v=c61a5294">
 </head>
 <body>
 <header id="top" class="wrap">
@@ -498,43 +498,24 @@
   </div>
   <div class="tables" id="t-compare">
   <div class="scroll" lang="ko">
-    <table class="paper">
-      <caption><b>표 2.</b> 이 패키지: Transcribe 2 + AlignAtt + 무음 패딩</caption>
-      <thead><tr><th class="left" scope="col">모델</th><th class="left" scope="col"><code>latency</code> (임계값)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">지연 (초)</th></tr></thead>
+    <table class="paper summary">
+      <caption><b>표 2.</b> 전체 비교. FLEURS 한국어 test 382문장, 낮을수록 좋음. 열마다 가장 좋은 값은 <b>굵게</b>, 두 번째는 <u>밑줄</u>.</caption>
+      <thead><tr><th class="left" scope="col">시스템</th><th class="left" scope="col">설정</th><th class="num" scope="col">CER (%) ↓</th><th class="num" scope="col">지연 (초) ↓</th></tr></thead>
       <tbody>
-        <tr><th class="left" scope="row">2B</th><td class="left"><code>low</code> (0.32)</td><td class="num">2.14</td><td class="num">0.26</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64)</td><td class="num">1.73</td><td class="num">0.58</td></tr>
-        <tr><th class="left" scope="row">Nano</th><td class="left"><code>low</code> (0.32)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="ko">
-    <table class="paper">
-      <caption><b>표 3.</b> 같은 시뮬레이터의 Whisper: AlignAtt, 무음 패딩 없음</caption>
-      <thead><tr><th class="left" scope="col">모델</th><th class="left" scope="col">임계값 (초)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">지연 (초)</th></tr></thead>
-      <tbody>
-        <tr><th class="left" scope="row">large-v3-turbo</th><td class="left">0.32</td><td class="num">3.17</td><td class="num">0.27</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">0.64</td><td class="num">2.77</td><td class="num">0.59</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="ko">
-    <table class="paper">
-      <caption><b>표 4.</b> 스트리밍 전용 모델: 캐시 기반</caption>
-      <thead><tr><th class="left" scope="col">모델</th><th class="left" scope="col">청크 (ms)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">지연 (초)</th></tr></thead>
-      <tbody>
-        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">80</td><td class="num">5.13</td><td class="num">0.09</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">560</td><td class="num">4.53</td><td class="num">0.25</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">1120</td><td class="num">4.47</td><td class="num">0.50</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="ko">
-    <table class="paper">
-      <caption><b>표 5.</b> 공식 구현: 최소 청크 1.0초, VAD 사용</caption>
-      <thead><tr><th class="left" scope="col">구현</th><th class="left" scope="col">방식</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">지연 (초)</th></tr></thead>
-      <tbody>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">이 패키지: Transcribe 2 + AlignAtt + 무음 패딩</th></tr>
+        <tr><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code> (0.32초)</td><td class="num"><u>2.14</u></td><td class="num">0.26</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64초)</td><td class="num"><b>1.73</b></td><td class="num">0.58</td></tr>
+        <tr><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code> (0.32초)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64초)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">같은 시뮬레이터: AlignAtt, 무음 패딩 없음</th></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">임계값 0.32초</td><td class="num">3.17</td><td class="num">0.27</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">임계값 0.64초</td><td class="num">2.77</td><td class="num">0.59</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">스트리밍 전용 모델: 캐시 기반</th></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">청크 80 ms</td><td class="num">5.13</td><td class="num"><b>0.09</b></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 320 ms</td><td class="num">4.71</td><td class="num"><u>0.15</u></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 560 ms</td><td class="num">4.53</td><td class="num">0.25</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 1120 ms</td><td class="num">4.47</td><td class="num">0.50</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">공식 구현: 최소 청크 1.0초, VAD</th></tr>
         <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt</td><td class="num">4.78</td><td class="num">0.64</td></tr>
         <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt</td><td class="num">7.91</td><td class="num">0.71</td></tr>
         <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2</td><td class="num">23.17</td><td class="num">1.69</td></tr>
@@ -542,43 +523,24 @@
     </table>
   </div>
   <div class="scroll" lang="en">
-    <table class="paper">
-      <caption><b>Table 2.</b> This package: Transcribe 2 + AlignAtt + silence padding</caption>
-      <thead><tr><th class="left" scope="col">Model</th><th class="left" scope="col"><code>latency</code> (threshold)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">Delay (s)</th></tr></thead>
+    <table class="paper summary">
+      <caption><b>Table 2.</b> Full comparison. FLEURS Korean test, 382 sentences; lower is better. Best value per column in <b>bold</b>, second <u>underlined</u>.</caption>
+      <thead><tr><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th class="num" scope="col">CER (%) ↓</th><th class="num" scope="col">Delay (s) ↓</th></tr></thead>
       <tbody>
-        <tr><th class="left" scope="row">2B</th><td class="left"><code>low</code> (0.32)</td><td class="num">2.14</td><td class="num">0.26</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64)</td><td class="num">1.73</td><td class="num">0.58</td></tr>
-        <tr><th class="left" scope="row">Nano</th><td class="left"><code>low</code> (0.32)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="en">
-    <table class="paper">
-      <caption><b>Table 3.</b> Whisper in the same simulator: AlignAtt, no silence padding</caption>
-      <thead><tr><th class="left" scope="col">Model</th><th class="left" scope="col">Threshold (s)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">Delay (s)</th></tr></thead>
-      <tbody>
-        <tr><th class="left" scope="row">large-v3-turbo</th><td class="left">0.32</td><td class="num">3.17</td><td class="num">0.27</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">0.64</td><td class="num">2.77</td><td class="num">0.59</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="en">
-    <table class="paper">
-      <caption><b>Table 4.</b> Model trained for streaming: cache-aware</caption>
-      <thead><tr><th class="left" scope="col">Model</th><th class="left" scope="col">Chunk (ms)</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">Delay (s)</th></tr></thead>
-      <tbody>
-        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">80</td><td class="num">5.13</td><td class="num">0.09</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">560</td><td class="num">4.53</td><td class="num">0.25</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left">1120</td><td class="num">4.47</td><td class="num">0.50</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="scroll" lang="en">
-    <table class="paper">
-      <caption><b>Table 5.</b> Official implementations: min chunk 1.0 s, with VAD</caption>
-      <thead><tr><th class="left" scope="col">Implementation</th><th class="left" scope="col">Method</th><th class="num" scope="col">CER (%)</th><th class="num" scope="col">Delay (s)</th></tr></thead>
-      <tbody>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">This package: Transcribe 2 + AlignAtt + silence padding</th></tr>
+        <tr><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code> (0.32 s)</td><td class="num"><u>2.14</u></td><td class="num">0.26</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64 s)</td><td class="num"><b>1.73</b></td><td class="num">0.58</td></tr>
+        <tr><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code> (0.32 s)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64 s)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Same simulator: AlignAtt, no silence padding</th></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">threshold 0.32 s</td><td class="num">3.17</td><td class="num">0.27</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">threshold 0.64 s</td><td class="num">2.77</td><td class="num">0.59</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Trained for streaming: cache-aware</th></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">chunk 80 ms</td><td class="num">5.13</td><td class="num"><b>0.09</b></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 320 ms</td><td class="num">4.71</td><td class="num"><u>0.15</u></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 560 ms</td><td class="num">4.53</td><td class="num">0.25</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 1120 ms</td><td class="num">4.47</td><td class="num">0.50</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Official implementations: min chunk 1.0 s, VAD</th></tr>
         <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt</td><td class="num">4.78</td><td class="num">0.64</td></tr>
         <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt</td><td class="num">7.91</td><td class="num">0.71</td></tr>
         <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2</td><td class="num">23.17</td><td class="num">1.69</td></tr>
@@ -586,8 +548,8 @@
     </table>
   </div>
   </div>
-  <p class="note" lang="ko">Whisper turbo + AlignAtt는 이 패키지와 같은 시뮬레이터로 돌린 결과입니다(Whisper는 원래 30초 패딩이 있어 무음 패딩은 넣지 않았습니다). 오프라인 기준: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
-  <p class="note" lang="en">Whisper turbo + AlignAtt ran in the same simulator as this package (Whisper already pads to 30 s, so no extra silence). Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
+  <p class="note" lang="ko">Whisper는 입력을 원래 30초로 채우므로 무음 패딩을 넣지 않았습니다. 오프라인 기준: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
+  <p class="note" lang="en">Whisper already pads its input to 30 s, so no silence was added. Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
 
   <div lang="ko">
     <h3>짝지어 본 차이</h3>
@@ -802,6 +764,6 @@ final = asr.finish()</code></pre>
   ]
  }
 ]</script>
-<script src="app.js?v=e0941c51"></script>
+<script src="app.js?v=c61a5294"></script>
 </body>
 </html>

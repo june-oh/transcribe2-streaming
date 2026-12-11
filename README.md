@@ -83,14 +83,14 @@ On Transcribe 2 2B the stop rule reads six cross-attention heads selected for al
 
 ## Accuracy
 
-FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/kocer/). Delay is the mean time from the end of a spoken word to the moment its characters appear, compute time excluded.
+FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/kocer/). Delay is the mean time from the end of a spoken word to the moment its characters appear, compute time excluded. Best per column in **bold**, second <ins>underlined</ins>.
 
 | Model | `latency` (threshold, s) | CER (%) | Delay (s) |
 |---|---|--:|--:|
-| 2B | `low` (0.32) | 2.14 | 0.26 |
-| | `balanced` (0.64) | 1.73 | 0.58 |
-| | `accurate` (1.28) | 1.52 | 1.22 |
-| Nano | `low` (0.32) | 3.57 | 0.34 |
+| 2B | `low` (0.32) | 2.14 | **0.26** |
+| | `balanced` (0.64) | <ins>1.73</ins> | 0.58 |
+| | `accurate` (1.28) | **1.52** | 1.22 |
+| Nano | `low` (0.32) | 3.57 | <ins>0.34</ins> |
 | | `balanced` (0.64) | 3.12 | 0.66 |
 | | `accurate` (1.28) | 2.51 | 1.30 |
 

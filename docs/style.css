@@ -326,6 +326,14 @@ table.paper code { background: none; padding: 0; font-size: 0.92em; }
   table.paper th, table.paper td { padding-right: 8px; }
 }
 .tables { margin-top: 8px; }
+table.paper tr.group > th { padding: 12px 0 4px; font-style: italic; font-weight: 400; color: var(--ink-2); border-top: 1px solid var(--rule-strong); }
+table.paper tbody tr.group:first-child > th { border-top: 0; padding-top: 10px; }
+table.paper b { font-weight: 700; color: var(--ink); }
+table.paper u { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tables table.paper.summary th:nth-child(1) { width: 40%; }
+.tables table.paper.summary th:nth-child(2) { width: 30%; }
+.tables table.paper.summary th:nth-child(n+3) { width: 15%; }
+@media (max-width: 560px) { .tables table.paper.summary th:nth-child(1) { width: 34%; } .tables table.paper.summary th:nth-child(2) { width: 32%; } .tables table.paper.summary th:nth-child(n+3) { width: 17%; } }
 .tables table.paper { table-layout: fixed; width: min(100%, 44rem); }
 .tables table.paper th:nth-child(1) { width: 38%; }
 .tables table.paper th:nth-child(2) { width: 28%; }
