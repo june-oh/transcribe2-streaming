@@ -37,13 +37,22 @@ def main():
             i += 1
         audio = np.concatenate(parts)
         t0 = time.perf_counter()
-        steps = list(asr.stream(audio))
+        steps, held, run, longest = [], 0, 0, 0
+        for u in asr.stream(audio):
+            steps.append(u)
+            # held step: the internal text no longer extends what is shown (display rule kept the old text)
+            if not u.is_final and asr.text != u.text:
+                held, run = held + 1, run + 1
+                longest = max(longest, run)
+            else:
+                run = 0
         dt = time.perf_counter() - t0
         hyp = steps[-1].text
         worst = max(u.compute for u in steps)
         out.append({"utt_ids": ids, "dur": len(audio) / SR, "ref": " ".join(refs), "hyp": hyp,
-                    "rtf": dt / (len(audio) / SR), "step_max": worst})
-        print(f"{len(audio) / SR:6.1f}s  rtf {dt / (len(audio) / SR):.2f}  max step {worst:.2f}s", flush=True)
+                    "rtf": dt / (len(audio) / SR), "step_max": worst,
+                    "steps": len(steps), "held": held, "held_run_max": longest})
+        print(f"{len(audio) / SR:6.1f}s  rtf {dt / (len(audio) / SR):.2f}  max step {worst:.2f}s  held {held}/{len(steps)} (longest run {longest})", flush=True)
     (ROOT / f"results/test/long_window_{model}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1),
                                                                    encoding="utf-8")
 

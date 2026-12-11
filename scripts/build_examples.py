@@ -62,11 +62,16 @@ def main():
         item = {"id": u, "dur": r["dur"], "ref": ref, "systems": []}
         for k, label, _ in SYSTEMS:
             ev = runs[k][u]["events"]
-            steps, last = [], None
-            for arrival, _clock, _dt, committed, _shown in ev:
-                if committed != last:
-                    steps.append([round(arrival, 2), committed])
-                    last = committed
+            # the package's display rule applied to the logs: hold back an incomplete
+            # syllable (trailing U+FFFD) and keep the shown text when a step does not extend it
+            steps, last = [], ""
+            for i, (arrival, _clock, _dt, committed, _shown) in enumerate(ev):
+                text = committed.rstrip(chr(0xFFFD)).strip()
+                if i < len(ev) - 1 and not text.startswith(last):
+                    text = last
+                if text != last:
+                    steps.append([round(arrival, 2), text])
+                    last = text
             final = steps[-1][1] if steps else ""
             item["systems"].append({"key": k, "label": label, "steps": steps, "cer": round(100 * cer(ref, final), 1)})
         out.append(item)

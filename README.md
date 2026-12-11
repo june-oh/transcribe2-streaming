@@ -172,7 +172,7 @@ The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For ref
 | `stream(audio, chunk=0.1)` | iterator of every `Update` for a whole array, as if it arrived live |
 | `transcribe(audio)` | the final text of `stream(audio)` |
 | `reset()` | forget the current stream |
-| `text` | all committed text so far |
+| `text` | all committed text so far. For display, use `Update.text`: it holds back a syllable whose bytes are still incomplete |
 
 `Update` has `time` (seconds of audio received), `text` (all committed text), `new_text` (what this step added), `is_final` and `compute` (seconds spent on the step).
 

@@ -28,11 +28,16 @@ def timeline(run):
         for line in f:
             r = json.loads(line)
             if r["utt_id"] == UTT:
-                steps, last = [], None
-                for arrival, _c, _d, committed, _s in r["events"]:
-                    if committed != last:
-                        steps.append((arrival, committed))
-                        last = committed
+                # the package's display rule: hold back an incomplete syllable (trailing U+FFFD)
+                # and keep the shown text when a step does not extend it
+                steps, last, ev = [], "", r["events"]
+                for i, (arrival, _c, _d, committed, _s) in enumerate(ev):
+                    text = committed.rstrip(chr(0xFFFD)).strip()
+                    if i < len(ev) - 1 and not text.startswith(last):
+                        text = last
+                    if text != last:
+                        steps.append((arrival, text))
+                        last = text
                 return r["dur"], steps, r["ref"]
     raise KeyError(run)
 
