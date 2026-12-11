@@ -80,6 +80,43 @@ Dev is FLEURS-ko dev, 226 utterances, with no sentence shared with test. We chos
 - whisper_streaming with faster-whisper uses beam 5 with temperature fallback, and on Korean it often produced garbage. With fallback off (`--no-fallback`) it got worse: 86.9%. We report the repo defaults.
 - SimulStreaming ran without a CIF end-of-word model, in its `always_fire` mode.
 
+## English
+
+FLEURS English (en_us) test, 647 utterances (1.77 h, longest 29.3 s). Every setting is the one chosen on **Korean** dev, including the six 2B heads; nothing was tuned for English, and the test set was run once. WER is computed after Whisper's `EnglishTextNormalizer` (the Open ASR Leaderboard convention). Delay is computation-unaware, as for Korean, with reference word end times from the 2B timestamp head (`ref_align.py`).
+
+| System | Setting | WER (%) ↓ | Delay (s) ↓ |
+|---|---|--:|--:|
+| *This package* | | | |
+| Transcribe 2 2B | thr 0.32, pad, top6 | 8.28 | 0.37 |
+| | thr 0.64, pad, top6 | 7.02 | 0.69 |
+| | thr 1.28, pad, top6 | **5.46** | 1.34 |
+| Transcribe 2 Nano | thr 0.32, pad | 8.43 | 0.41 |
+| | thr 0.64, pad | 7.31 | 0.72 |
+| | thr 1.28, pad | <ins>6.33</ins> | 1.39 |
+| *Same simulator (AlignAtt, no padding)* | | | |
+| Whisper large-v3-turbo | thr 0.32 | 8.58 | 0.84 |
+| | thr 0.64 | 7.47 | 1.09 |
+| | thr 1.28 | 6.84 | 1.62 |
+| *Trained for streaming (cache-aware)* | | | |
+| Nemotron 3.5 ASR Streaming 0.6B | chunk 80 ms | 11.15 | **0.26** |
+| | chunk 320 ms | 9.97 | <ins>0.31</ins> |
+| | chunk 560 ms | 9.97 | 0.39 |
+| | chunk 1120 ms | 9.64 | 0.65 |
+| *Official implementation (min chunk 1.0 s, VAC)* | | | |
+| SimulStreaming large-v3 | AlignAtt | 9.13 | 0.64 |
+
+Offline references on the same set: 2B 4.34%, Nano 5.54%, Whisper turbo 6.12%, Nemotron 9.96%.
+
+Notes:
+
+- At every threshold 2B is more accurate than Whisper turbo and shows text 0.3 to 0.5 s sooner. Whisper's English delay (0.84 s at thr 0.32) is much longer than its Korean delay (0.27 s); we did not investigate why.
+- Delays are about 0.1 s longer than in Korean for our models at the same threshold.
+- The normalizer deletes text in parentheses. In six utterances 2B at thr 0.32 wrapped its whole output in parentheses, which then scores as empty. Keeping the words and dropping only the brackets gives 7.22% instead of 8.28% (`wer_keep_paren` in [results/en/test/wer.csv](results/en/test/wer.csv)). The table reports the standard normalizer.
+- Some FLEURS English references are shorter than their audio, which adds errors for every system.
+- No paired confidence intervals were computed for English.
+
+Full metrics: [results/en/test/summary.csv](results/en/test/summary.csv) (its `cer` column is character-level and not used here) and [results/en/test/wer.csv](results/en/test/wer.csv). To rerun: download `en_us` from FLEURS into `data/download_en/` and `data/fleurs_en/`, then `bash scripts/run_test_en.sh`.
+
 ## Package check
 
 `scripts/check_library.py` feeds every test utterance to `StreamingTranscriber` in 0.1 s pieces and compares the final text with the simulator run of the same setting:

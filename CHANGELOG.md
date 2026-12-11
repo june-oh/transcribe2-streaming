@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Benchmark: FLEURS English test results (WER), run with the Korean-dev settings unchanged. No package changes.
+
 ## 0.1.0 (2026-12-11)
 
 First release.

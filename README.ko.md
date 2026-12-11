@@ -84,6 +84,21 @@ FLEURS 한국어 test 382문장, CER은 [kocer](https://pypi.org/project/kocer/)
 
 같은 모델을 오프라인으로 돌리면(문장 전체를 한 번에) 2B 1.44%, Nano 1.98%입니다. 스트리밍 전용으로 학습한 Nemotron 3.5 ASR Streaming 0.6B는 같은 데이터에서 0.25초에 4.53%입니다. 다른 시스템과의 전체 비교, 신뢰구간, 시도했다가 버린 설정, 재현 명령은 [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md)에 있습니다.
 
+### 영어
+
+FLEURS 영어(en_us) test 647문장, WER은 Whisper 영어 정규화기(Open ASR Leaderboard 방식)를 거쳐 쟀습니다. 설정은 한국어 dev에서 고른 그대로이며 영어용으로 조정하지 않았고, test는 한 번만 돌렸습니다.
+
+| 모델 | `latency` (임계값, 초) | WER (%) | 지연 (초) |
+|---|---|--:|--:|
+| 2B | `low` (0.32) | 8.28 | **0.37** |
+| | `balanced` (0.64) | 7.02 | 0.69 |
+| | `accurate` (1.28) | **5.46** | 1.34 |
+| Nano | `low` (0.32) | 8.43 | <ins>0.41</ins> |
+| | `balanced` (0.64) | 7.31 | 0.72 |
+| | `accurate` (1.28) | <ins>6.33</ins> | 1.39 |
+
+오프라인은 2B 4.34%, Nano 5.54%입니다. 같은 데이터에서 Whisper large-v3-turbo + AlignAtt는 0.84~1.62초에 8.58~6.84%(오프라인 6.12%), Nemotron 3.5 ASR Streaming 0.6B는 0.26~0.65초에 11.15~9.64%(오프라인 9.96%), SimulStreaming large-v3는 0.64초에 9.13%입니다.
+
 ## 한계
 
 - **한국어로만 측정했습니다.** 모델은 14개 언어를 지원하고 패키지도 `language`를 그대로 넘깁니다. 하지만 무음 길이와 2B 헤드는 한국어(FLEURS dev)로만 골랐고 다른 언어는 평가하지 않았습니다.

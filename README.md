@@ -139,6 +139,23 @@ FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/koce
 
 The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md) has the full comparison with confidence intervals, the settings we tried and dropped, and the commands to rerun everything.
 
+### English
+
+<img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/results-plot-en.png" width="520" alt="WER against latency on FLEURS English. Transcribe 2 2B: 8.28% at 0.37 s, 7.02% at 0.69 s, 5.46% at 1.34 s. Whisper large-v3-turbo + AlignAtt: 8.58% at 0.84 s to 6.84% at 1.62 s. Nemotron 3.5 Streaming: 11.15% at 0.26 s to 9.64% at 0.65 s. SimulStreaming large-v3: 9.13% at 0.64 s.">
+
+FLEURS English (en_us) test, 647 utterances, WER after Whisper's English text normalizer (the Open ASR Leaderboard convention). The settings are the ones chosen on Korean dev, unchanged: nothing was tuned for English, and the test set was run once. Delay is measured as for Korean; word end times come from the 2B timestamp head.
+
+| Model | `latency` (threshold, s) | WER (%) | Delay (s) |
+|---|---|--:|--:|
+| 2B | `low` (0.32) | 8.28 | **0.37** |
+| | `balanced` (0.64) | 7.02 | 0.69 |
+| | `accurate` (1.28) | **5.46** | 1.34 |
+| Nano | `low` (0.32) | 8.43 | <ins>0.41</ins> |
+| | `balanced` (0.64) | 7.31 | 0.72 |
+| | `accurate` (1.28) | <ins>6.33</ins> | 1.39 |
+
+Offline: 2B 4.34%, Nano 5.54%. On the same set, Whisper large-v3-turbo with AlignAtt gets 8.58 to 6.84% at 0.84 to 1.62 s (offline 6.12%), Nemotron 3.5 ASR Streaming 0.6B 11.15 to 9.64% at 0.26 to 0.65 s (offline 9.96%), and SimulStreaming large-v3 9.13% at 0.64 s. Details in [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md#english).
+
 ## Python API
 
 ### `StreamingTranscriber(model="nano", **options)`

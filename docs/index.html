@@ -596,6 +596,85 @@
     </ul>
     <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe&nbsp;2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end. whisper_streaming often broke down with its default settings (23.17%), and turning off faster-whisper's temperature fallback made it worse (86.86%).</p>
   </div>
+
+  <div lang="ko">
+    <h3 id="english">영어</h3>
+    <p>한국어 dev에서 고른 설정(2B의 헤드 6개 포함)을 그대로 영어에 썼습니다. 영어용으로 조정한 것은 없고 test는 한 번만 돌렸습니다. 지연 측정은 한국어와 같고, 단어 끝 시각은 2B의 타임스탬프 헤드로 구했습니다.</p>
+  </div>
+  <div lang="en">
+    <h3 id="english-en">English</h3>
+    <p>The settings chosen on Korean dev, including the six 2B heads, were used for English unchanged. Nothing was tuned for English and the test set was run once. Delay is measured as for Korean, with word end times from the 2B timestamp head.</p>
+  </div>
+  <div class="tables" id="t-english">
+  <div class="scroll" lang="ko">
+    <table class="paper summary">
+      <caption><b>표 3.</b> 영어. FLEURS 영어(en_us) test 647문장, 낮을수록 좋음. WER은 Whisper 영어 정규화기를 거친 값입니다. 스트리밍 행에서 열마다 가장 좋은 값은 <strong>굵게</strong>, 두 번째는 <u>밑줄</u>.</caption>
+      <thead><tr><th class="left" scope="col">시스템</th><th class="left" scope="col">설정</th><th class="num" scope="col">WER (%) ↓</th><th class="num" scope="col">지연 (초) ↓</th></tr></thead>
+      <tbody>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">이 패키지 (<code>latency</code> 프리셋)</th></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left"><code>low</code> (0.32초)</td><td class="num">8.28</td><td class="num">0.37</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64초)</td><td class="num">7.02</td><td class="num">0.69</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28초)</td><td class="num"><b>5.46</b></td><td class="num">1.34</td></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left"><code>low</code> (0.32초)</td><td class="num">8.43</td><td class="num">0.41</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64초)</td><td class="num">7.31</td><td class="num">0.72</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28초)</td><td class="num"><u>6.33</u></td><td class="num">1.39</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">같은 시뮬레이터: AlignAtt, 무음 패딩 없음</th></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">임계값 0.32초</td><td class="num">8.58</td><td class="num">0.84</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">임계값 0.64초</td><td class="num">7.47</td><td class="num">1.09</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">임계값 1.28초</td><td class="num">6.84</td><td class="num">1.62</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">스트리밍 전용 모델: 캐시 기반</th></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">청크 80 ms</td><td class="num">11.15</td><td class="num"><b>0.26</b></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 320 ms</td><td class="num">9.97</td><td class="num"><u>0.31</u></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 560 ms</td><td class="num">9.97</td><td class="num">0.39</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">청크 1120 ms</td><td class="num">9.64</td><td class="num">0.65</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">공식 구현: VAD 사용</th></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt, 최소 청크 1.0초</td><td class="num">9.13</td><td class="num">0.64</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">참고: 오프라인</th></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left">오프라인</td><td class="num">4.34</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left">오프라인</td><td class="num">5.54</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">오프라인</td><td class="num">6.12</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">오프라인</td><td class="num">9.96</td><td class="num">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="scroll" lang="en">
+    <table class="paper summary">
+      <caption><b>Table 3.</b> English. FLEURS English (en_us) test, 647 sentences. Lower is better. WER after Whisper's English text normalizer. Among streaming rows, the best value per column is in <strong>bold</strong> and the second is <u>underlined</u>.</caption>
+      <thead><tr><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th class="num" scope="col">WER (%) ↓</th><th class="num" scope="col">Delay (s) ↓</th></tr></thead>
+      <tbody>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">This package (<code>latency</code> presets)</th></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left"><code>low</code> (0.32 s)</td><td class="num">8.28</td><td class="num">0.37</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64 s)</td><td class="num">7.02</td><td class="num">0.69</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28 s)</td><td class="num"><b>5.46</b></td><td class="num">1.34</td></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left"><code>low</code> (0.32 s)</td><td class="num">8.43</td><td class="num">0.41</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64 s)</td><td class="num">7.31</td><td class="num">0.72</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28 s)</td><td class="num"><u>6.33</u></td><td class="num">1.39</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Same simulator: AlignAtt, no silence padding</th></tr>
+        <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">threshold 0.32 s</td><td class="num">8.58</td><td class="num">0.84</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">threshold 0.64 s</td><td class="num">7.47</td><td class="num">1.09</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">threshold 1.28 s</td><td class="num">6.84</td><td class="num">1.62</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Trained for streaming: cache-aware</th></tr>
+        <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">chunk 80 ms</td><td class="num">11.15</td><td class="num"><b>0.26</b></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 320 ms</td><td class="num">9.97</td><td class="num"><u>0.31</u></td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 560 ms</td><td class="num">9.97</td><td class="num">0.39</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">chunk 1120 ms</td><td class="num">9.64</td><td class="num">0.65</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Official implementation, with VAD</th></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt, min chunk 1.0 s</td><td class="num">9.13</td><td class="num">0.64</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Reference: offline</th></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left">offline</td><td class="num">4.34</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left">offline</td><td class="num">5.54</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">offline</td><td class="num">6.12</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">offline</td><td class="num">9.96</td><td class="num">–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+  <div lang="ko">
+    <p>모든 임계값에서 2B가 Whisper turbo보다 정확하고 0.3~0.5초 먼저 글자를 띄웁니다. 2B <code>accurate</code>(5.46%)는 Whisper turbo 오프라인(6.12%)보다도 낮습니다. Nemotron은 지연이 가장 짧지만 오프라인에서도 9.96%여서, 차이는 스트리밍 방식보다 모델 정확도에서 옵니다. 정규화기는 괄호 안 글자를 지우는데, 2B <code>low</code>는 여섯 문장에서 출력 전체를 괄호로 감싸 빈 출력으로 채점됐습니다. 괄호만 빼고 단어를 남기면 8.28%가 7.22%가 됩니다. 영어는 짝지은 신뢰구간을 구하지 않았습니다.</p>
+  </div>
+  <div lang="en">
+    <p>At every threshold 2B is more accurate than Whisper turbo and shows text 0.3 to 0.5 s sooner. 2B <code>accurate</code> (5.46%) is below Whisper turbo offline (6.12%). Nemotron has the shortest delay, but it scores 9.96% offline too, so its gap comes from the model rather than from streaming. The normalizer deletes text in parentheses, and 2B <code>low</code> wrapped its whole output in parentheses in six sentences, which then score as empty. Keeping the words and dropping only the brackets turns 8.28% into 7.22%. No paired intervals were computed for English.</p>
+  </div>
 </section>
 
 <!-- ═══════════════ 3b. examples ═══════════════ -->
