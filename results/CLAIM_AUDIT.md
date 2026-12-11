@@ -375,3 +375,20 @@ Checks of note:
 - `results/dev/runs/*.jsonl.gz`
 
 Used only for config checks: `src/transcribe2_streaming/core.py` (LATENCY, TUNED_HEADS, defaults). `scripts/score_long.py` was re-run read-only with the existing kocer 0.5.3 venv.
+
+## Resolution (2026-12-11)
+
+| Finding | Action |
+|---|---|
+| Long-form audio "not covered" (stale) | EXPERIMENTS.md points to the Long audio section |
+| "FLEURS utterances are under 26 s" | Test under 26 s, dev under 30 s; 35 s window cited from the model card |
+| "All AlignAtt runs use a 0.5 s step" | Scoped to our simulator; SimulStreaming minimum chunk stated |
+| "Shared: 0.5 s steps … greedy" | Scoped to this package and the Whisper simulator runs |
+| whisper_streaming breakdown cause | Replaced by the measured default (23.17%) and fallback-off (86.86%) results |
+| SimulStreaming large-v3 in paired differences | Names the 1.0 s minimum chunk run |
+| RTF 0.11 vs 0.23 | Names the runs: same Nano setting, test session 0.11, dev session 0.23 |
+| "Committed text is never rewritten" | Fixed in the package: an incomplete trailing syllable is held back, and a step whose byte tokens regroup keeps the previous text. `scripts/check_library.py` now checks this: final text 382/382 identical to the simulator, shown text only grew in 382/382 utterances (8,151 updates), see `test/check_library_nano_t0.64.txt` |
+| 66% figure without saved output | `dev/diag_nano_t0.64.txt`: (22 unheard + 100 edge) / 185 differing characters = 66% |
+| "382 of 382 identical" without saved output | `test/check_library_nano_t0.64.txt` |
+| Seed 42 not in compare.txt | Pointed to `scripts/stream_compare.py`, where the seed is set |
+| Model card facts | Checked against the Hugging Face API: 14 languages, safetensors 0.91 GB (Nano) and 4.29 GB (2B, README corrected from 4.1 to 4.3 GB), 35 s split |

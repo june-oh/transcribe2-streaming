@@ -209,6 +209,9 @@ class StreamingTranscriber:
         if self.device.startswith("cuda"):
             torch.cuda.synchronize()
         text = self.text
+        if not final and not text.startswith(self._shown):
+            # byte tokens of one syllable can decode differently once the next byte arrives; keep what is shown
+            text = self._shown
         new = text[len(self._shown):] if text.startswith(self._shown) else text
         self._shown = text
         return Update((self.offset + len(self.audio)) / SR, text, new, final, time.perf_counter() - t0)

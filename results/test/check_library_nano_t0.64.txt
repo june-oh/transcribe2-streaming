@@ -1,0 +1,9 @@
+50/382 identical 50
+100/382 identical 100
+150/382 identical 150
+200/382 identical 200
+250/382 identical 250
+300/382 identical 300
+350/382 identical 350
+identical final text: 382/382
+shown text only grew (each update extends the last, no broken characters): 382/382 utterances, 8151 updates

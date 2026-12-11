@@ -32,6 +32,8 @@ def main():
             shown = u.text
         got = shown
         grew_only += ok
+        if not ok:
+            print(f"NOT MONOTONIC {r['utt_id']}", flush=True)
         want = r["events"][-1][3]
         same += got == want
         if got != want:
