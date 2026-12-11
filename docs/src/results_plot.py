@@ -1,4 +1,4 @@
-"""CER versus delay plot for posts (seaborn), from docs/chart-data.json. No title.
+"""CER versus delay plot for posts (seaborn), from docs/chart-data.json. English, no title.
 
     python docs/src/results_plot.py      # writes docs/assets/results-plot.png
 """
@@ -14,41 +14,47 @@ import seaborn as sns  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-for f in ("malgun.ttf", "malgunbd.ttf"):
+for f in ("segoeui.ttf", "segoeuib.ttf"):
     p = Path("C:/Windows/Fonts") / f
     if p.exists():
         font_manager.fontManager.addfont(str(p))
 
-NAMES = {  # chart-data label -> legend name
-    "Transcribe 2 2B": "Transcribe 2 2B (이 작업)",
-    "Transcribe 2 Nano": "Transcribe 2 Nano (이 작업)",
-    "Whisper turbo + AlignAtt": "Whisper large-v3-turbo + AlignAtt",
-    "Nemotron 3.5 Streaming": "Nemotron 3.5 ASR Streaming 0.6B",
-    "SimulStreaming large-v3": "SimulStreaming large-v3",
-}
-PALETTE = {
-    "Transcribe 2 2B (이 작업)": "#d9480f",
-    "Transcribe 2 Nano (이 작업)": "#f59f00",
-    "Whisper large-v3-turbo + AlignAtt": "#4c6ef5",
-    "Nemotron 3.5 ASR Streaming 0.6B": "#2f9e44",
-    "SimulStreaming large-v3": "#868e96",
+INK, GRID = "#212529", "#e9ecef"
+# chart-data label -> (name, colour, line width, label position, label alignment)
+SERIES = {
+    "SimulStreaming large-v3": ("SimulStreaming large-v3", "#ced4da", 2.0, (0.42, 7.06), "left"),
+    "Nemotron 3.5 Streaming": ("Nemotron 3.5 ASR Streaming 0.6B", "#adb5bd", 2.0, (0.53, 4.47), "left"),
+    "Whisper turbo + AlignAtt": ("Whisper turbo + AlignAtt", "#868e96", 2.0, (0.50, 2.40), "left"),
+    "Transcribe 2 Nano": ("transcribe2-streaming · Nano", "#f59f00", 3.0, (0.70, 3.36), "left"),
+    "Transcribe 2 2B": ("transcribe2-streaming · 2B", "#e8590c", 3.5, (0.62, 1.28), "left"),
 }
 
 
 def main():
-    data = json.loads((ROOT / "docs/chart-data.json").read_text(encoding="utf-8"))
-    df = pd.DataFrame([{"system": NAMES[s["label"]], "delay": d, "cer": c}
-                       for s in data for d, c in s["points"]])
-    sns.set_theme(style="whitegrid", context="talk", font="Malgun Gothic")
-    fig, ax = plt.subplots(figsize=(10, 10), dpi=216)
-    sns.lineplot(data=df, x="delay", y="cer", hue="system", hue_order=list(PALETTE), palette=PALETTE,
-                 marker="o", markersize=10, linewidth=2.5, sort=False, ax=ax)
+    data = {s["label"]: s["points"] for s in json.loads((ROOT / "docs/chart-data.json").read_text(encoding="utf-8"))}
+    sns.set_theme(style="ticks", font="Segoe UI", rc={"axes.edgecolor": "#adb5bd", "xtick.color": "#495057",
+                                                      "ytick.color": "#495057", "axes.labelcolor": "#495057"})
+    fig, ax = plt.subplots(figsize=(8, 8), dpi=270)
+    ax.yaxis.grid(True, color=GRID, lw=1)
+    ax.set_axisbelow(True)
+    for label, (name, col, lw, (lx, ly), ha) in SERIES.items():
+        df = pd.DataFrame(data[label], columns=["delay", "cer"])
+        ours = name.startswith("transcribe2")
+        sns.lineplot(data=df, x="delay", y="cer", color=col, lw=lw, sort=False, ax=ax,
+                     marker="o", markersize=9 if ours else 6, markeredgecolor="white", markeredgewidth=1.5)
+        ax.text(lx, ly, name, color=col if ours else "#6c757d", fontsize=13, ha=ha, va="center",
+                weight="bold" if ours else "normal")
+        if label == "Transcribe 2 2B":
+            for d, c in df.itertuples(index=False):
+                ax.annotate(f"{c:.2f}", (d, c), xytext=(0, 11), textcoords="offset points", ha="center",
+                            fontsize=11, color=col, weight="bold")
     ax.set_xlim(0, 1.4)
-    ax.set_ylim(0, 8)
-    ax.set_xlabel("지연 (초, 연산 시간 제외)")
-    ax.set_ylabel("CER (%)")
-    ax.legend(title=None, loc="upper right", frameon=True, fontsize=14)
-    sns.despine()
+    ax.set_ylim(0, 7.6)
+    ax.set_yticks(range(1, 8))
+    ax.set_xlabel("Delay (s, compute excluded)", fontsize=13, labelpad=10)
+    ax.set_ylabel("CER (%)", fontsize=13, labelpad=10)
+    ax.tick_params(labelsize=12, length=0)
+    sns.despine(ax=ax, trim=False)
     fig.tight_layout()
     out = ROOT / "docs/assets/results-plot.png"
     fig.savefig(out, facecolor="white")

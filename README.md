@@ -1,10 +1,3 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/logo-dark.svg">
-    <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/logo-light.svg" alt="" width="96" height="96">
-  </picture>
-</p>
-
 <h1 align="center">transcribe2-streaming</h1>
 
 <p align="center">Live, word-by-word speech recognition from Cohere Transcribe 2.<br>No fine-tuning: an offline model, run as a streaming one.</p>
