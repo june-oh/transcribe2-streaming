@@ -3,6 +3,7 @@
     python docs/src/results_plot.py      # writes docs/assets/results-plot.png
 """
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -14,10 +15,13 @@ import seaborn as sns  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-for f in ("segoeui.ttf", "segoeuib.ttf"):
-    p = Path("C:/Windows/Fonts") / f
-    if p.exists():
-        font_manager.fontManager.addfont(str(p))
+# Inter static TTFs (github.com/rsms/inter, OFL), unpacked into cache/fonts
+for p in sorted((ROOT / "cache/fonts").glob("Inter-*.ttf")):
+    font_manager.fontManager.addfont(str(p))
+FONT = "Inter" if list((ROOT / "cache/fonts").glob("Inter-*.ttf")) else "DejaVu Sans"
+CAPTION = ("CER against mean delay on the FLEURS Korean test set (382 utterances). Each point is one latency "
+           "setting; lower left is better. Delay runs from the end of a word to the moment its characters "
+           "appear, compute time excluded. CER is scored with kocer 0.5.3.")
 
 INK, GRID = "#212529", "#e9ecef"
 # chart-data label -> (name, colour, line width, label position, label alignment)
@@ -32,7 +36,7 @@ SERIES = {
 
 def main():
     data = {s["label"]: s["points"] for s in json.loads((ROOT / "docs/chart-data.json").read_text(encoding="utf-8"))}
-    sns.set_theme(style="ticks", font="Segoe UI", rc={"axes.edgecolor": "#adb5bd", "xtick.color": "#495057",
+    sns.set_theme(style="ticks", font=FONT, rc={"axes.edgecolor": "#adb5bd", "xtick.color": "#495057",
                                                       "ytick.color": "#495057", "axes.labelcolor": "#495057"})
     fig, ax = plt.subplots(figsize=(8, 8), dpi=270)
     ax.yaxis.grid(True, color=GRID, lw=1)
@@ -45,12 +49,12 @@ def main():
         if label == "Transcribe 2 2B":
             for d, c in df.itertuples(index=False):
                 ax.annotate(f"{c:.2f}", (d, c), xytext=(0, 11), textcoords="offset points", ha="center",
-                            fontsize=11, color=col, weight="bold")
+                            fontsize=11, color=col, weight="semibold")
     handles, labels = ax.get_legend_handles_labels()
     ax.legend(handles[::-1], labels[::-1], loc="upper right", frameon=False, fontsize=12.5,
               handlelength=2.2, borderaxespad=0.2, labelcolor="#343a40")
     ax.set_title("Streaming ASR on FLEURS Korean · test, 382 utterances", fontsize=15, color="#212529",
-                 loc="left", pad=16, weight="bold")
+                 loc="left", pad=16, weight="semibold")
     ax.set_xlim(0, 1.4)
     ax.set_ylim(0, 7.6)
     ax.set_yticks(range(1, 8))
@@ -58,7 +62,9 @@ def main():
     ax.set_ylabel("CER (%)", fontsize=13, labelpad=10)
     ax.tick_params(labelsize=12, length=0)
     sns.despine(ax=ax, trim=False)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.text(0.075, 0.075, "\n".join(textwrap.wrap(CAPTION, 96)), fontsize=10.5, color="#495057",
+             va="top", linespacing=1.5)
     out = ROOT / "docs/assets/results-plot.png"
     fig.savefig(out, facecolor="white")
     print(out)
