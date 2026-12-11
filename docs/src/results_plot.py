@@ -1,5 +1,5 @@
 """CER versus latency, paper-figure style (serif, boxed axes, inward ticks, one marker per system),
-from docs/chart-data.json. The caption goes in the surrounding text, not in the figure.
+from docs/chart-data.json. The caption goes in the surrounding text.
 
     python docs/src/results_plot.py      # writes docs/assets/results-plot.png
 """
@@ -48,8 +48,9 @@ def main():
     ax.set_xlabel("Latency (s)")
     ax.set_ylabel("CER (%)")
     ax.grid(True, which="major", ls=":", lw=0.5, color="0.75", zorder=0)
-    ax.legend(loc="upper right", fontsize=7, handlelength=2.4, borderpad=0.5, labelspacing=0.35,
-              title="FLEURS Korean, test", title_fontsize=7.5).get_frame().set_linewidth(0.6)
+    ax.legend(loc="upper right", fontsize=7, handlelength=2.4, borderpad=0.5,
+              labelspacing=0.35).get_frame().set_linewidth(0.6)
+    ax.set_title("Streaming ASR on FLEURS Korean (test, 382 utterances)", fontsize=10, pad=6)
     fig.tight_layout(pad=0.4)
     out = ROOT / "docs/assets/results-plot.png"
     fig.savefig(out, facecolor="white")
