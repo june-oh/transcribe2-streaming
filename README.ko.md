@@ -20,10 +20,10 @@
 ## 설치
 
 ```bash
-pip install git+https://github.com/june-oh/transcribe2-streaming
+pip install transcribe2-streaming
 ```
 
-PyPI 배포(`pip install transcribe2-streaming`)는 준비 중입니다. 그 전까지는 위처럼 GitHub에서 설치합니다.
+최신 코드는 `pip install git+https://github.com/june-oh/transcribe2-streaming`으로 설치합니다.
 
 Python 3.10 이상, PyTorch 2.4 이상, `transformers` 5.27 이상이 필요합니다. 단계마다 받은 오디오 전체를 다시 인코딩하므로 CUDA GPU를 권합니다. 모델 가중치(Apache-2.0)는 처음 쓸 때 Hugging Face에서 내려받습니다. Nano는 약 0.9 GB, 2B는 약 4.3 GB입니다.
 

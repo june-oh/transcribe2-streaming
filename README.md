@@ -10,6 +10,7 @@
 <p align="center">Live, word-by-word speech recognition from Cohere Transcribe 2.<br>No fine-tuning: an offline model, run as a streaming one.</p>
 
 <p align="center">
+  <a href="https://pypi.org/project/transcribe2-streaming/"><img alt="PyPI" src="https://img.shields.io/pypi/v/transcribe2-streaming"></a>
   <a href="https://github.com/june-oh/transcribe2-streaming/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/june-oh/transcribe2-streaming/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
   <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
@@ -35,10 +36,10 @@
 ## Install
 
 ```bash
-pip install git+https://github.com/june-oh/transcribe2-streaming
+pip install transcribe2-streaming
 ```
 
-The PyPI package (`pip install transcribe2-streaming`) is on its way. Until it appears, install from GitHub as above.
+For the latest code: `pip install git+https://github.com/june-oh/transcribe2-streaming`.
 
 Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We strongly recommend a CUDA GPU, because every step re-encodes all the audio received so far. The model weights (Apache-2.0) download from Hugging Face on first use: about 0.9 GB for Nano and 4.3 GB for 2B.
 
