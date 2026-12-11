@@ -24,11 +24,11 @@ import sys
 import numpy as np
 from rapidfuzz.distance import Levenshtein
 
-from common import ROOT, STREAM_DIR
+from common import DELAY_NORM, ROOT, STREAM_DIR
 from textnorm import NORMS, counts
 
 RUNS = STREAM_DIR / "runs"
-norm = NORMS["noparen"]
+norm = NORMS[DELAY_NORM]
 
 
 def compute_laal(delays, source_length, target_length):  # nemo/collections/asr/parts/utils/eval_utils.py

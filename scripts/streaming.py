@@ -34,7 +34,7 @@ import soundfile as sf
 import torch
 import transformers
 
-from common import AUDIO_DIR, MODELS, ROOT, SR, STREAM_DIR, load_rows
+from common import AUDIO_DIR, LANG, MODELS, ROOT, SR, STREAM_DIR, load_rows
 
 RUNS = STREAM_DIR / "runs"
 _VAD = None
@@ -66,13 +66,13 @@ class Backend:
             path, dtype=torch.bfloat16, attn_implementation="eager").to("cuda").eval()
         if family == "whisper":
             g = self.model.generation_config
-            self.prompt = [g.decoder_start_token_id, g.lang_to_id["<|ko|>"], g.task_to_id["transcribe"],
+            self.prompt = [g.decoder_start_token_id, g.lang_to_id[f"<|{LANG}|>"], g.task_to_id["transcribe"],
                            g.no_timestamps_token_id]
             self.eos = g.eos_token_id
             self.frame_s = 0.02
             self.heads = [tuple(h) for h in g.alignment_heads]
         else:
-            probe = self.proc.apply_transcription_request([np.zeros(SR, dtype=np.float32)], language=["ko"])
+            probe = self.proc.apply_transcription_request([np.zeros(SR, dtype=np.float32)], language=[LANG])
             self.prompt = probe["decoder_input_ids"][0].tolist()
             self.eos = self.proc.tokenizer.eos_token_id
             self.frame_s = 0.08
@@ -86,7 +86,7 @@ class Backend:
             feats = self.proc.feature_extractor(audio, sampling_rate=SR, return_tensors="pt").input_features
             enc = self.model.model.encoder(feats.to("cuda", torch.bfloat16))
             return (enc.last_hidden_state,), int(round(len(audio) / SR / self.frame_s))
-        inputs = self.proc.apply_transcription_request([audio], language=["ko"]).to("cuda", dtype=torch.bfloat16)
+        inputs = self.proc.apply_transcription_request([audio], language=[LANG]).to("cuda", dtype=torch.bfloat16)
         enc = self.model.model.encoder(inputs["input_features"], attention_mask=inputs["attention_mask"])
         return enc, int(enc.last_hidden_state.shape[1])
 

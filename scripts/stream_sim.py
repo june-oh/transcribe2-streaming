@@ -17,7 +17,7 @@ import soundfile as sf
 import torch
 import transformers
 
-from common import AUDIO_DIR, MODELS, ROOT, SR, load_rows
+from common import AUDIO_DIR, LANG, MODELS, ROOT, SR, load_rows
 from textnorm import counts, NORMS
 
 ENERGY_WIN = 1600  # 0.1 s, the same window the Cohere feature extractor uses
@@ -73,11 +73,11 @@ def main():
     def transcribe(x):
         if family == "whisper":
             inputs = processor(x, sampling_rate=SR, return_tensors="pt", return_attention_mask=True).to("cuda", dtype=dtype)
-            out = model.generate(**inputs, language="ko", task="transcribe", num_beams=1, do_sample=False,
+            out = model.generate(**inputs, language=LANG, task="transcribe", num_beams=1, do_sample=False,
                                  max_new_tokens=MAX_NEW_TOKENS)
             text = processor.batch_decode(out, skip_special_tokens=True)[0]
         else:
-            inputs = processor.apply_transcription_request([x], language=["ko"]).to("cuda", dtype=dtype)
+            inputs = processor.apply_transcription_request([x], language=[LANG]).to("cuda", dtype=dtype)
             index = inputs["audio_chunk_index"]
             out = model.generate(**inputs, num_beams=1, do_sample=False, max_new_tokens=MAX_NEW_TOKENS)
             text = processor.decode(out, skip_special_tokens=True, audio_chunk_index=index)

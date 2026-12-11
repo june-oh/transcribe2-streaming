@@ -6,11 +6,21 @@ ROOT = Path(__file__).resolve().parents[1]
 os.environ["HF_HOME"] = str(ROOT / "cache/hf")
 os.environ["HF_HUB_OFFLINE"] = "1"
 
-# ASR_SPLIT=dev selects the FLEURS-ko dev split (tuning); the default test split is the benchmark.
+# ASR_SPLIT=dev selects the dev split (tuning); the default test split is the benchmark.
+# ASR_LANG=en selects FLEURS en_us (run with the settings chosen on Korean dev); the default is Korean.
 SPLIT = os.environ.get("ASR_SPLIT", "test")
-AUDIO_DIR = ROOT / f"data/fleurs_ko/{SPLIT}"
-TSV = ROOT / f"data/download/{SPLIT}.tsv"
-STREAM_DIR = ROOT / f"results/{SPLIT}"
+LANG = os.environ.get("ASR_LANG", "ko")
+if LANG == "ko":
+    AUDIO_DIR = ROOT / f"data/fleurs_ko/{SPLIT}"
+    TSV = ROOT / f"data/download/{SPLIT}.tsv"
+    STREAM_DIR = ROOT / f"results/{SPLIT}"
+else:
+    AUDIO_DIR = ROOT / f"data/fleurs_{LANG}/{SPLIT}"
+    TSV = ROOT / f"data/download_{LANG}/{SPLIT}.tsv"
+    STREAM_DIR = ROOT / f"results/{LANG}/{SPLIT}"
+# text normalisation used to align characters for the latency metrics: Korean drops Latin glosses in
+# parentheses; English keeps every parenthetical
+DELAY_NORM = "noparen" if LANG == "ko" else "nospace"
 SR = 16000
 
 MODELS = {

@@ -20,11 +20,11 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from common import AUDIO_DIR, ROOT, SR, STREAM_DIR, load_rows
+from common import AUDIO_DIR, LANG as LANG_CODE, ROOT, SR, STREAM_DIR, load_rows
 
 RUNS = STREAM_DIR / "runs"
 MODEL_ID = "nvidia/nemotron-3.5-asr-streaming-0.6b"
-LANG = "ko-KR"
+LANG = {"ko": "ko-KR", "en": "en-US"}[LANG_CODE]
 
 
 def run_utterance(model, proc, audio, offline):

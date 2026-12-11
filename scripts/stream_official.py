@@ -29,8 +29,9 @@ import torch
 
 SR = 16000
 SPLIT = os.environ.get("ASR_SPLIT", "test")
-AUDIO_DIR = ROOT / f"data/fleurs_ko/{SPLIT}"
-RUNS = ROOT / f"results/{SPLIT}" / "runs"
+LANG = os.environ.get("ASR_LANG", "ko")  # same switch as common.py
+AUDIO_DIR = ROOT / (f"data/fleurs_ko/{SPLIT}" if LANG == "ko" else f"data/fleurs_{LANG}/{SPLIT}")
+RUNS = ROOT / (f"results/{SPLIT}" if LANG == "ko" else f"results/{LANG}/{SPLIT}") / "runs"
 WS_REPO = ROOT / "_workspace/whisper_streaming"
 SIMUL_REPO = ROOT / "_workspace/SimulStreaming"
 PT_DIR = ROOT / "cache/whisper_pt"
@@ -72,7 +73,7 @@ def build(repo, size, step, no_fallback=False):
         import whisper_online as wo
         ap = argparse.ArgumentParser()
         wo.add_shared_args(ap)
-        args = ap.parse_args(["--model", SIZES[size], "--lan", "ko", "--backend", "faster-whisper",
+        args = ap.parse_args(["--model", SIZES[size], "--lan", LANG, "--backend", "faster-whisper",
                               "--min-chunk-size", str(step), "--vac", "--model_cache_dir", str(ROOT / "cache/hf/fw")])
         asr, online = wo.asr_factory(args, logfile=open(os.devnull, "w"))
         if no_fallback:  # faster-whisper retries low-confidence windows by sampling at T=0.2..1.0; turn that off
@@ -93,7 +94,7 @@ def build(repo, size, step, no_fallback=False):
     ap = argparse.ArgumentParser()
     wm.processor_args(ap)
     sw.simulwhisper_args(ap)
-    args = ap.parse_args(["--model_path", str(PT_DIR / f"{SIZES[size]}.pt"), "--lan", "ko",
+    args = ap.parse_args(["--model_path", str(PT_DIR / f"{SIZES[size]}.pt"), "--lan", LANG,
                           "--min-chunk-size", str(step), "--vac", "-l", "WARNING"])
     wm.set_logging(args, wm.logger)
     patch_split_on_unicode()

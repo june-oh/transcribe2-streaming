@@ -10,7 +10,7 @@ import soundfile as sf
 import torch
 import transformers
 
-from common import AUDIO_DIR, MODELS, ROOT, STREAM_DIR, load_rows
+from common import AUDIO_DIR, LANG, MODELS, ROOT, STREAM_DIR, load_rows
 
 repo, rev, _ = MODELS["cohere2b"]
 path = str(ROOT / "cache/hf/hub" / f"models--{repo.replace('/', '--')}" / "snapshots" / rev)
@@ -23,10 +23,10 @@ result, missing = {}, 0
 with torch.inference_mode():
     for r in load_rows():
         audio = sf.read(AUDIO_DIR / f"{r['utt_id']}.wav", dtype="float32")[0]
-        inputs = proc.apply_transcription_request([audio], language=["ko"]).to("cuda", dtype=torch.bfloat16)
+        inputs = proc.apply_transcription_request([audio], language=[LANG]).to("cuda", dtype=torch.bfloat16)
         index = inputs.pop("audio_chunk_index")
         out = model.generate(**inputs, num_beams=1, do_sample=False, max_new_tokens=4, return_alignment_logits=True)
-        aligned = proc.align_word_timestamps(r["text"], out.alignment_logits, inputs["attention_mask"], language="ko",
+        aligned = proc.align_word_timestamps(r["text"], out.alignment_logits, inputs["attention_mask"], language=LANG,
                                              audio_chunk_index=index)
         words = []
         for w in aligned["chunks"]:
