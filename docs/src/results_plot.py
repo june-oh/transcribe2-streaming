@@ -40,14 +40,15 @@ def main():
     for label, (name, col, lw, (lx, ly), ha) in SERIES.items():
         df = pd.DataFrame(data[label], columns=["delay", "cer"])
         ours = name.startswith("transcribe2")
-        sns.lineplot(data=df, x="delay", y="cer", color=col, lw=lw, sort=False, ax=ax,
+        sns.lineplot(data=df, x="delay", y="cer", color=col, lw=lw, sort=False, ax=ax, label=name,
                      marker="o", markersize=9 if ours else 6, markeredgecolor="white", markeredgewidth=1.5)
-        ax.text(lx, ly, name, color=col if ours else "#6c757d", fontsize=13, ha=ha, va="center",
-                weight="bold" if ours else "normal")
         if label == "Transcribe 2 2B":
             for d, c in df.itertuples(index=False):
                 ax.annotate(f"{c:.2f}", (d, c), xytext=(0, 11), textcoords="offset points", ha="center",
                             fontsize=11, color=col, weight="bold")
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(handles[::-1], labels[::-1], loc="upper right", frameon=False, fontsize=12.5,
+              handlelength=2.2, borderaxespad=0.2, labelcolor="#343a40")
     ax.set_xlim(0, 1.4)
     ax.set_ylim(0, 7.6)
     ax.set_yticks(range(1, 8))
