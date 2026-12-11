@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A step that stops between the byte tokens of one Hangul syllable no longer shows a broken character (U+FFFD) for that step. The shown text now only grows. Final text is unchanged.
+
 ## 0.1.0 (2026-12-10)
 
 First release.

@@ -1,0 +1,2695 @@
+{
+ "audit_skill": "paper-claim-audit",
+ "verdict": "WARN",
+ "reason_code": "scope_and_evidence_gaps",
+ "summary": "310 claims checked (ko and en template blocks counted separately). Every CER, delay, CI, count, chart point and example CER matches raw evidence after rounding; no number_mismatch. 22 non-matches are scope, wording or missing-evidence issues: ambiguous_mapping=6, config_mismatch=2, missing_evidence=9, scope_overclaim=2, unsupported_claim=3.",
+ "reviewer_model": "claude subagent (same family as executor; codex reviewer unavailable)",
+ "generated_at": "2026-12-11T05:58:34+00:00",
+ "details": {
+  "total_claims": 310,
+  "status_counts": {
+   "rounding_ok": 218,
+   "missing_evidence": 9,
+   "exact_match": 70,
+   "ambiguous_mapping": 6,
+   "scope_overclaim": 2,
+   "unsupported_claim": 3,
+   "config_mismatch": 2
+  },
+  "mismatches": [
+   {
+    "id": "C006",
+    "location": "README.md Install",
+    "claim": "Weights about 0.9 GB (Nano) / 4.1 GB (2B)",
+    "status": "missing_evidence",
+    "evidence": "none in raw evidence",
+    "fix": "Cite model card file sizes, or drop the sizes"
+   },
+   {
+    "id": "C028",
+    "location": "README.md Limits",
+    "claim": "Model covers 14 languages",
+    "status": "missing_evidence",
+    "evidence": "none in raw evidence (model card)",
+    "fix": "External fact; cite the model card"
+   },
+   {
+    "id": "C032",
+    "location": "README.md intro",
+    "claim": "Committed text is never rewritten",
+    "status": "ambiguous_mapping",
+    "evidence": "Runs: committed_text is a prefix of the next committed_text except where a byte-level token leaves U+FFFD. In 3 utterances (nano t0.64 pad, nano t1.28 pad, 2B waitk) a syllable already shown ('셰', '훌') turns into U+FFFD bytes for one step",
+    "fix": "True at token level, not at string level. Strip incomplete UTF-8 tails before committing or displaying, or say 'never rewritten at the token level'. The evidence comes from the simulator, not the package."
+   },
+   {
+    "id": "C037",
+    "location": "EXPERIMENTS.md Results",
+    "claim": "All AlignAtt runs use a 0.5 s step",
+    "status": "scope_overclaim",
+    "evidence": "Simulator AlignAtt runs are s0.5, but the SimulStreaming AlignAtt rows in the same section use min chunk 1.0 s (simulv3/simulturbo_alignatt_s1_vac)",
+    "fix": "Say 'All AlignAtt runs in our simulator use a 0.5 s step'"
+   },
+   {
+    "id": "C069",
+    "location": "EXPERIMENTS.md Before/after",
+    "claim": "seed 42",
+    "status": "missing_evidence",
+    "evidence": "not recorded in compare.txt",
+    "fix": "Write the seed into the compare.txt output"
+   },
+   {
+    "id": "C120",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "The same code measured RTF 0.11 in one session and 0.23 in another",
+    "status": "ambiguous_mapping",
+    "evidence": "test nano t0.64 no-pad rtf 0.109 vs test nano t0.64 pad0.32 rtf 0.229 (different configs); dev nano t0.64 no-pad and pad both 0.234",
+    "fix": "Name the two runs, e.g. nano t0.64 no-pad: 0.109 (test session) vs 0.234 (dev session). On test, 0.11 and 0.23 come from different configs"
+   },
+   {
+    "id": "C121",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "FLEURS utterances are under 26 s",
+    "status": "scope_overclaim",
+    "evidence": "test max dur 25.80 s; dev max dur 29.76 s",
+    "fix": "Say 'FLEURS-ko test utterances are under 26 s (dev max 29.8 s)'"
+   },
+   {
+    "id": "C122",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "Transcribe 2's 35 s window",
+    "status": "missing_evidence",
+    "evidence": "none in raw evidence",
+    "fix": "Cite the model card or config"
+   },
+   {
+    "id": "C123",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "Long-form audio needs a sliding window, and that is not covered here",
+    "status": "unsupported_claim",
+    "evidence": "Contradicted by the EXPERIMENTS 'Long audio' section and README Limits (30 s sliding window, long_window_nano.json)",
+    "fix": "Stale sentence. Replace with 'The package slides a 30 s window; see Long audio below'"
+   },
+   {
+    "id": "C125",
+    "location": "EXPERIMENTS.md Package check",
+    "claim": "Final text same for 382 of 382 utterances",
+    "status": "missing_evidence",
+    "evidence": "no saved check_library output in raw evidence",
+    "fix": "Save the check_library.py output under results/test/"
+   },
+   {
+    "id": "C158",
+    "location": "index.template.html [ko] Why silence",
+    "claim": "66% of differing characters were committed near the input end",
+    "status": "missing_evidence",
+    "evidence": "no stream_diag output in raw evidence",
+    "fix": "Save the stream_diag.py output (split, run pair, definition of 'near the end') under results/"
+   },
+   {
+    "id": "C207",
+    "location": "index.template.html [ko] Paired",
+    "claim": "2B balanced is 3.05 points below SimulStreaming large-v3 [2.19, 4.04]",
+    "status": "ambiguous_mapping",
+    "evidence": "compare.txt uses simulv3_alignatt_s1_vac; Table 2 shows two large-v3 rows (min chunk 0.5 s and 1.0 s)",
+    "fix": "Add 'min chunk 1.0 s' to the bullet"
+   },
+   {
+    "id": "C211",
+    "location": "index.template.html [ko] Paired",
+    "claim": "whisper_streaming often broke down because of faster-whisper's temperature fallback",
+    "status": "unsupported_claim",
+    "evidence": "wsturbo_la2_s1_vac_T0 (fallback off) is worse: 86.86% vs 23.17%; EXPERIMENTS reports the same",
+    "fix": "The ablation does not support the causal claim. Say 'often broke down (repo defaults: beam 5 + temperature fallback; turning fallback off made it worse, 86.9%)'"
+   },
+   {
+    "id": "C214",
+    "location": "index.template.html [ko] Settings",
+    "claim": "Shared: 0.5 s steps, output from the 2nd speech step, Silero VAD, bfloat16, greedy decoding",
+    "status": "config_mismatch",
+    "evidence": "True only for the simulator runs. Nemotron uses 80-1120 ms chunks, official SimulStreaming uses min chunk 0.5/1.0 s, and whisper_streaming uses beam 5 + temperature fallback (EXPERIMENTS caveat)",
+    "fix": "Label the bullet 'Our simulator (Transcribe 2 and Whisper AlignAtt)', or list the Nemotron and official settings separately"
+   },
+   {
+    "id": "C215",
+    "location": "index.template.html [ko] Limits",
+    "claim": "RTF 0.11 vs 0.23 for the same code",
+    "status": "ambiguous_mapping",
+    "evidence": "see the EXPERIMENTS caveat: on test, 0.109 and 0.229 are no-pad vs pad runs",
+    "fix": "Name the runs, as in EXPERIMENTS"
+   },
+   {
+    "id": "C216",
+    "location": "index.template.html [ko] Limits",
+    "claim": "14 languages",
+    "status": "missing_evidence",
+    "evidence": "none in raw evidence",
+    "fix": "Cite the model card"
+   },
+   {
+    "id": "C223",
+    "location": "index.template.html [en] Why silence",
+    "claim": "66% of differing characters were committed near the input end",
+    "status": "missing_evidence",
+    "evidence": "no stream_diag output in raw evidence",
+    "fix": "Save the stream_diag.py output (split, run pair, definition of 'near the end') under results/"
+   },
+   {
+    "id": "C272",
+    "location": "index.template.html [en] Paired",
+    "claim": "2B balanced is 3.05 points below SimulStreaming large-v3 [2.19, 4.04]",
+    "status": "ambiguous_mapping",
+    "evidence": "compare.txt uses simulv3_alignatt_s1_vac; Table 2 shows two large-v3 rows (min chunk 0.5 s and 1.0 s)",
+    "fix": "Add 'min chunk 1.0 s' to the bullet"
+   },
+   {
+    "id": "C276",
+    "location": "index.template.html [en] Paired",
+    "claim": "whisper_streaming often broke down because of faster-whisper's temperature fallback",
+    "status": "unsupported_claim",
+    "evidence": "wsturbo_la2_s1_vac_T0 (fallback off) is worse: 86.86% vs 23.17%; EXPERIMENTS reports the same",
+    "fix": "The ablation does not support the causal claim. Say 'often broke down (repo defaults: beam 5 + temperature fallback; turning fallback off made it worse, 86.9%)'"
+   },
+   {
+    "id": "C279",
+    "location": "index.template.html [en] Settings",
+    "claim": "Shared: 0.5 s steps, output from the 2nd speech step, Silero VAD, bfloat16, greedy decoding",
+    "status": "config_mismatch",
+    "evidence": "True only for the simulator runs. Nemotron uses 80-1120 ms chunks, official SimulStreaming uses min chunk 0.5/1.0 s, and whisper_streaming uses beam 5 + temperature fallback (EXPERIMENTS caveat)",
+    "fix": "Label the bullet 'Our simulator (Transcribe 2 and Whisper AlignAtt)', or list the Nemotron and official settings separately"
+   },
+   {
+    "id": "C280",
+    "location": "index.template.html [en] Limits",
+    "claim": "RTF 0.11 vs 0.23 for the same code",
+    "status": "ambiguous_mapping",
+    "evidence": "see the EXPERIMENTS caveat: on test, 0.109 and 0.229 are no-pad vs pad runs",
+    "fix": "Name the runs, as in EXPERIMENTS"
+   },
+   {
+    "id": "C281",
+    "location": "index.template.html [en] Limits",
+    "claim": "14 languages",
+    "status": "missing_evidence",
+    "evidence": "none in raw evidence",
+    "fix": "Cite the model card"
+   }
+  ],
+  "result_files": [
+   "results/test/kocer.csv",
+   "results/test/summary.csv",
+   "results/test/frozen_test_summary.csv",
+   "results/test/frozen_test_kocer.csv",
+   "results/test/compare.txt",
+   "results/test/long_window_nano.json",
+   "results/test/runs/*.jsonl.gz",
+   "results/dev/summary.csv",
+   "results/dev/kocer.csv",
+   "results/dev/heads_nano.json",
+   "results/dev/heads_cohere2b.json",
+   "results/dev/runs/*.jsonl.gz"
+  ],
+  "mapping_note": "Document 'delay' = summary.csv delay_ca0_mean (computation-unaware), not delay_mean (computation-aware). The EXPERIMENTS caveat states this. All delay claims were checked against delay_ca0_mean.",
+  "claims": [
+   {
+    "id": "C001",
+    "location": "README.md chart alt text",
+    "claim": "2B 2.14% at 0.26 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32: 0.021391, 0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C002",
+    "location": "README.md chart alt text",
+    "claim": "Nano 3.57% at 0.34 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32: 0.035710, 0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C003",
+    "location": "README.md chart alt text",
+    "claim": "Whisper turbo thr0.32 3.17% at 0.27 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.32_k2: 0.031710, 0.2652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C004",
+    "location": "README.md chart alt text",
+    "claim": "Nemotron 560 ms 4.53% at 0.25 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) nemotron_cache_L6_560ms: 0.045275, 0.2462",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C005",
+    "location": "README.md chart alt text",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s 4.78% at 0.64 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s1_vac: 0.047826, 0.6351",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C006",
+    "location": "README.md Install",
+    "claim": "Weights about 0.9 GB (Nano) / 4.1 GB (2B)",
+    "evidence": "none in raw evidence",
+    "status": "missing_evidence",
+    "note": "Cite model card file sizes, or drop the sizes"
+   },
+   {
+    "id": "C007",
+    "location": "README.md How it works",
+    "claim": "step 0.5 s, pad 0.32 s",
+    "evidence": "run names *_s0.5_*_pad0.32; src core.py defaults step=0.5, pad=0.32",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C008",
+    "location": "README.md How it works",
+    "claim": "Default L-2 heads on 2B point at the spoken word only 62% of the time",
+    "evidence": "results/dev/heads_cohere2b.json sets.default_L-2_all.hit=0.61998",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C009",
+    "location": "README.md Accuracy",
+    "claim": "FLEURS Korean test, 382 utterances",
+    "evidence": "kocer.csv utts=382 for every run; 382 lines per run file",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C010",
+    "location": "README.md Accuracy table",
+    "claim": "2B low: CER 2.14%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 kocer=0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C011",
+    "location": "README.md Accuracy table",
+    "claim": "2B low: delay 0.26 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 =0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C012",
+    "location": "README.md Accuracy table",
+    "claim": "2B balanced: CER 1.73%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 kocer=0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C013",
+    "location": "README.md Accuracy table",
+    "claim": "2B balanced: delay 0.58 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 =0.5786",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C014",
+    "location": "README.md Accuracy table",
+    "claim": "2B accurate: CER 1.52%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 kocer=0.015246",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C015",
+    "location": "README.md Accuracy table",
+    "claim": "2B accurate: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 =1.2205",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C016",
+    "location": "README.md Accuracy table",
+    "claim": "Nano low: CER 3.57%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2_pad0.32 kocer=0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C017",
+    "location": "README.md Accuracy table",
+    "claim": "Nano low: delay 0.34 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32 =0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C018",
+    "location": "README.md Accuracy table",
+    "claim": "Nano balanced: CER 3.12%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2_pad0.32 kocer=0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C019",
+    "location": "README.md Accuracy table",
+    "claim": "Nano balanced: delay 0.66 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2_pad0.32 =0.6573",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C020",
+    "location": "README.md Accuracy table",
+    "claim": "Nano accurate: CER 2.51%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t1.28_k2_pad0.32 kocer=0.025101",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C021",
+    "location": "README.md Accuracy table",
+    "claim": "Nano accurate: delay 1.30 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t1.28_k2_pad0.32 =1.2961",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C022",
+    "location": "README.md Accuracy table",
+    "claim": "Bold/underline CER: 1.52 best, 1.73 second",
+    "evidence": "column values 2.14,1.73,1.52,3.57,3.12,2.51",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C023",
+    "location": "README.md Accuracy table",
+    "claim": "Bold/underline delay: 0.26 best, 0.34 second",
+    "evidence": "column values 0.26,0.58,1.22,0.34,0.66,1.30",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C024",
+    "location": "README.md Accuracy table",
+    "claim": "latency presets 0.32/0.64/1.28 s",
+    "evidence": "run names t0.32/t0.64/t1.28; core.py LATENCY",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C025",
+    "location": "README.md Accuracy",
+    "claim": "Offline 2B 1.44%",
+    "evidence": "results/test/kocer.csv cohere2b_offline=0.014377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C026",
+    "location": "README.md Accuracy",
+    "claim": "Offline Nano 1.98%",
+    "evidence": "results/test/kocer.csv nano_offline=0.019768",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C027",
+    "location": "README.md Accuracy",
+    "claim": "Nemotron 0.6B 4.53% at 0.25 s",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) nemotron_cache_L6_560ms: 0.045275, 0.2462",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C028",
+    "location": "README.md Limits",
+    "claim": "Model covers 14 languages",
+    "evidence": "none in raw evidence (model card)",
+    "status": "missing_evidence",
+    "note": "External fact; cite the model card"
+   },
+   {
+    "id": "C029",
+    "location": "README.md Limits",
+    "claim": "51 test utterances joined into five ~2 min recordings",
+    "evidence": "long_window_nano.json: 11+10+9+11+10 utt_ids; dur 127.1-134.3 s",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C030",
+    "location": "README.md Limits",
+    "claim": "Sliding window CER equals per-utterance CER, 2.70% (Nano, balanced)",
+    "evidence": "scripts/score_long.py re-run on long_window_nano.json + nano_alignatt_s0.5_t0.64_k2_pad0.32: 2.70% / 2.70%",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C031",
+    "location": "README.md Limits",
+    "claim": "RTF about 0.3 on RTX 4090",
+    "evidence": "long_window_nano.json rtf 0.283-0.317",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C032",
+    "location": "README.md intro",
+    "claim": "Committed text is never rewritten",
+    "evidence": "Runs: committed_text is a prefix of the next committed_text except where a byte-level token leaves U+FFFD. In 3 utterances (nano t0.64 pad, nano t1.28 pad, 2B waitk) a syllable already shown ('셰', '훌') turns into U+FFFD bytes for one step",
+    "status": "ambiguous_mapping",
+    "note": "True at token level, not at string level. Strip incomplete UTF-8 tails before committing or displaying, or say 'never rewritten at the token level'. The evidence comes from the simulator, not the package."
+   },
+   {
+    "id": "C033",
+    "location": "EXPERIMENTS.md setup",
+    "claim": "2B default L-2 heads 62%",
+    "evidence": "heads_cohere2b.json default_L-2_all.hit=0.6200",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C034",
+    "location": "EXPERIMENTS.md setup",
+    "claim": "Six heads picked on dev hit about 97%",
+    "evidence": "heads_cohere2b.json top6.hit=0.9703 (same heads as core.py TUNED_HEADS)",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C035",
+    "location": "EXPERIMENTS.md setup",
+    "claim": "Nano default hits 95%",
+    "evidence": "heads_nano.json default_L-2_all.hit=0.9492",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C036",
+    "location": "EXPERIMENTS.md Results",
+    "claim": "382 utterances, kocer 0.5.3",
+    "evidence": "kocer.csv utts=382; compare.txt header 'kocer 0.5.3'",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C037",
+    "location": "EXPERIMENTS.md Results",
+    "claim": "All AlignAtt runs use a 0.5 s step",
+    "evidence": "Simulator AlignAtt runs are s0.5, but the SimulStreaming AlignAtt rows in the same section use min chunk 1.0 s (simulv3/simulturbo_alignatt_s1_vac)",
+    "status": "scope_overclaim",
+    "note": "Say 'All AlignAtt runs in our simulator use a 0.5 s step'"
+   },
+   {
+    "id": "C038",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 0.32: CER 4.63%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2 kocer=0.046319",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C039",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 0.32: delay 0.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2 =0.2173",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C040",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 0.32: CER 3.57%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2_pad0.32 kocer=0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C041",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 0.32: delay 0.34 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32 =0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C042",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "Nano 0.32 delta CER -1.06 [-1.85, -0.48]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C043",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 0.64: CER 3.75%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2 kocer=0.037507",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C044",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 0.64: delay 0.56 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2 =0.5608",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C045",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 0.64: CER 3.12%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2_pad0.32 kocer=0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C046",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 0.64: delay 0.66 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2_pad0.32 =0.6573",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C047",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "Nano 0.64 delta CER -0.63 [-1.38, -0.14]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C048",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 1.28: CER 2.79%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t1.28_k2 kocer=0.027884",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C049",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "Nano 1.28: delay 1.25 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t1.28_k2 =1.2546",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C050",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 1.28: CER 2.51%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t1.28_k2_pad0.32 kocer=0.025101",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C051",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "Nano 1.28: delay 1.30 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t1.28_k2_pad0.32 =1.2961",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C052",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "Nano 1.28 delta CER -0.28 [-0.93, +0.09]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C053",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 0.32: CER 2.70%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2 kocer=0.027014",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C054",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 0.32: delay 0.19 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2 =0.1913",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C055",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 0.32: CER 2.14%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 kocer=0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C056",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 0.32: delay 0.26 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 =0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C057",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "2B 0.32 delta CER -0.56 [-0.95, -0.24]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C058",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 0.64: CER 1.84%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2 kocer=0.018377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C059",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 0.64: delay 0.56 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2 =0.5646",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C060",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 0.64: CER 1.73%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 kocer=0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C061",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 0.64: delay 0.58 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 =0.5786",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C062",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "2B 0.64 delta CER -0.10 [-0.25, +0.03]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C063",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 1.28: CER 1.62%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t1.28_k2 kocer=0.016174",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C064",
+    "location": "EXPERIMENTS.md Before/after table (before)",
+    "claim": "2B 1.28: delay 1.24 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t1.28_k2 =1.2414",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C065",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 1.28: CER 1.52%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 kocer=0.015246",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C066",
+    "location": "EXPERIMENTS.md Before/after table (after)",
+    "claim": "2B 1.28: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 =1.2205",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C067",
+    "location": "EXPERIMENTS.md Before/after table",
+    "claim": "2B 1.28 delta CER -0.09 [-0.19, -0.01]",
+    "evidence": "results/test/compare.txt matching block",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C068",
+    "location": "EXPERIMENTS.md Before/after",
+    "claim": "Paired bootstrap 10,000 resamples",
+    "evidence": "compare.txt '10,000 bootstrap resamples'",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C069",
+    "location": "EXPERIMENTS.md Before/after",
+    "claim": "seed 42",
+    "evidence": "not recorded in compare.txt",
+    "status": "missing_evidence",
+    "note": "Write the seed into the compare.txt output"
+   },
+   {
+    "id": "C070",
+    "location": "EXPERIMENTS.md Before/after",
+    "claim": "Padding adds about 0.1 s of delay at the lowest threshold",
+    "evidence": "Nano 0.217->0.338 (+0.12), 2B 0.191->0.257 (+0.07)",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C071",
+    "location": "EXPERIMENTS.md Before/after",
+    "claim": "Nano pad thr0.32 (3.57%, 0.34 s) beats Nano no-pad thr0.64 (3.75%, 0.56 s)",
+    "evidence": "kocer 0.035710 vs 0.037507; ca0 0.3377 vs 0.5608 (point estimates, no paired CI)",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C072",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "2B low: CER 2.14%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 kocer=0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C073",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "2B low: delay 0.26 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 =0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C074",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "2B balanced: CER 1.73%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 kocer=0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C075",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "2B balanced: delay 0.58 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 =0.5786",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C076",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nano low: CER 3.57%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2_pad0.32 kocer=0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C077",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nano low: delay 0.34 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32 =0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C078",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nano balanced: CER 3.12%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2_pad0.32 kocer=0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C079",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nano balanced: delay 0.66 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2_pad0.32 =0.6573",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C080",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Whisper turbo thr0.32: CER 3.17%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.32_k2 kocer=0.031710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C081",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Whisper turbo thr0.32: delay 0.27 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.32_k2 =0.2652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C082",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Whisper turbo thr0.64: CER 2.77%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.64_k2 kocer=0.027652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C083",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Whisper turbo thr0.64: delay 0.59 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.64_k2 =0.5895",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C084",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 80 ms: CER 5.13%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L0_80ms kocer=0.051304",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C085",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 80 ms: delay 0.09 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L0_80ms =0.0871",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C086",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 320 ms: CER 4.71%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L3_320ms kocer=0.047130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C087",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 320 ms: delay 0.15 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L3_320ms =0.1494",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C088",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 560 ms: CER 4.53%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L6_560ms kocer=0.045275",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C089",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 560 ms: delay 0.25 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L6_560ms =0.2462",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C090",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 1120 ms: CER 4.47%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L13_1120ms kocer=0.044696",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C091",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Nemotron 1120 ms: delay 0.50 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L13_1120ms =0.5041",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C092",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: CER 4.78%",
+    "evidence": "results/test/kocer.csv simulv3_alignatt_s1_vac kocer=0.047826",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C093",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: delay 0.64 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s1_vac =0.6351",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C094",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: CER 7.91%",
+    "evidence": "results/test/kocer.csv simulturbo_alignatt_s1_vac kocer=0.079130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C095",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: delay 0.71 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulturbo_alignatt_s1_vac =0.7060",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C096",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: CER 23.17%",
+    "evidence": "results/test/kocer.csv wsturbo_la2_s1_vac kocer=0.231652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C097",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: delay 1.69 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) wsturbo_la2_s1_vac =1.6881",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C098",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Official rows: min chunk 1.0 s, VAC",
+    "evidence": "run names simulv3/simulturbo_alignatt_s1_vac, wsturbo_la2_s1_vac",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C099",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Bold/underline CER: 1.73 best, 2.14 second",
+    "evidence": "13 rows shown",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C100",
+    "location": "EXPERIMENTS.md Other systems table",
+    "claim": "Bold/underline delay: 0.09 best, 0.15 second",
+    "evidence": "13 rows shown",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C101",
+    "location": "EXPERIMENTS.md Offline references",
+    "claim": "Offline 2B 1.44%",
+    "evidence": "results/test/kocer.csv cohere2b_offline=0.014377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C102",
+    "location": "EXPERIMENTS.md Offline references",
+    "claim": "Offline Nano 1.98%",
+    "evidence": "results/test/kocer.csv nano_offline=0.019768",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C103",
+    "location": "EXPERIMENTS.md Offline references",
+    "claim": "Offline Whisper turbo 2.08%",
+    "evidence": "results/test/kocer.csv whisper_turbo_offline=0.020812",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C104",
+    "location": "EXPERIMENTS.md Offline references",
+    "claim": "Offline Nemotron 4.72%",
+    "evidence": "results/test/kocer.csv nemotron_offline=0.047188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C105",
+    "location": "EXPERIMENTS.md Paired",
+    "claim": "Nano thr0.32 vs Nemotron 560 ms: -0.96 [-1.64, -0.13]",
+    "evidence": "compare.txt",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C106",
+    "location": "EXPERIMENTS.md Paired",
+    "claim": "2B thr0.32 vs Whisper turbo thr0.32: -1.03 [-1.37, -0.71]",
+    "evidence": "compare.txt",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C107",
+    "location": "EXPERIMENTS.md Paired",
+    "claim": "2B thr0.64 vs SimulStreaming large-v3: -3.05 [-4.04, -2.19]",
+    "evidence": "compare.txt (simulv3_alignatt_s1_vac; only large-v3 row in this table)",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C108",
+    "location": "EXPERIMENTS.md Paired",
+    "claim": "Nano thr0.64 vs Whisper turbo thr0.64: no significant difference",
+    "evidence": "compare.txt -0.35 [-1.14, +0.25], no *",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C109",
+    "location": "EXPERIMENTS.md Paired",
+    "claim": "summary.csv has FTL, final lag, LAAL, RTF, erasure",
+    "evidence": "summary.csv columns ftl, final_lag, laal, rtf, erasure",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C110",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Baseline 3.42% / 0.56 s",
+    "evidence": "results/dev/kocer.csv + summary.csv: nano_alignatt_s0.5_t0.64_k2 kocer 0.034186, ca0 0.5550",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C111",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Pad 0.16: 3.00%",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._pad0.16 kocer 0.029986",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C112",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Pad 0.32: 2.86% (bold, best)",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._pad0.32 kocer 0.028619",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C113",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Pad 0.64: 3.04%",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._pad0.64 kocer 0.030384",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C114",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Pad 1.28: 3.16%",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._pad1.28 kocer 0.031647",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C115",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Hold last eojeol: 2.71% / 1.11 s",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._t0.64_k2_hold1 kocer 0.027060, ca0 1.1088",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C116",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "thr 0.16 + hold: 3.48% / 0.63 s, worse than padding",
+    "evidence": "results/dev/kocer.csv + summary.csv: nano_alignatt_s0.5_t0.16_k2_hold1 kocer 0.034770, ca0 0.6284 vs pad0.32 2.86% / 0.617",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C117",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "p(best)-p(EOS)<0.5: 3.30% / 0.88 s",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._em0.5 kocer 0.033010, ca0 0.8799",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C118",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Top-2 heads (Nano): 3.53% / 0.53 s",
+    "evidence": "results/dev/kocer.csv + summary.csv: ..._hdtop2 kocer 0.035260, ca0 0.5315",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C119",
+    "location": "EXPERIMENTS.md Dev table",
+    "claim": "Dev 226 utterances, no sentence shared with test",
+    "evidence": "dev runs have 226 lines; 0 shared refs and 0 shared utt_ids with test",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C120",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "The same code measured RTF 0.11 in one session and 0.23 in another",
+    "evidence": "test nano t0.64 no-pad rtf 0.109 vs test nano t0.64 pad0.32 rtf 0.229 (different configs); dev nano t0.64 no-pad and pad both 0.234",
+    "status": "ambiguous_mapping",
+    "note": "Name the two runs, e.g. nano t0.64 no-pad: 0.109 (test session) vs 0.234 (dev session). On test, 0.11 and 0.23 come from different configs"
+   },
+   {
+    "id": "C121",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "FLEURS utterances are under 26 s",
+    "evidence": "test max dur 25.80 s; dev max dur 29.76 s",
+    "status": "scope_overclaim",
+    "note": "Say 'FLEURS-ko test utterances are under 26 s (dev max 29.8 s)'"
+   },
+   {
+    "id": "C122",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "Transcribe 2's 35 s window",
+    "evidence": "none in raw evidence",
+    "status": "missing_evidence",
+    "note": "Cite the model card or config"
+   },
+   {
+    "id": "C123",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "Long-form audio needs a sliding window, and that is not covered here",
+    "evidence": "Contradicted by the EXPERIMENTS 'Long audio' section and README Limits (30 s sliding window, long_window_nano.json)",
+    "status": "unsupported_claim",
+    "note": "Stale sentence. Replace with 'The package slides a 30 s window; see Long audio below'"
+   },
+   {
+    "id": "C124",
+    "location": "EXPERIMENTS.md Caveats",
+    "claim": "whisper_streaming --no-fallback: 86.9%",
+    "evidence": "wsturbo_la2_s1_vac_T0 kocer 0.868638",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C125",
+    "location": "EXPERIMENTS.md Package check",
+    "claim": "Final text same for 382 of 382 utterances",
+    "evidence": "no saved check_library output in raw evidence",
+    "status": "missing_evidence",
+    "note": "Save the check_library.py output under results/test/"
+   },
+   {
+    "id": "C126",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 1 length 134.3 s",
+    "evidence": "long_window_nano.json dur=134.32",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C127",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 1 long-window CER 2.39%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C128",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 1 one-by-one CER 1.99%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C129",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 1 RTF 0.32",
+    "evidence": "long_window_nano.json rtf=0.3173",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C130",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 1 slowest step 0.57 s",
+    "evidence": "long_window_nano.json step_max=0.57",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C131",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 2 length 129.4 s",
+    "evidence": "long_window_nano.json dur=129.44",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C132",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 2 long-window CER 0.92%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C133",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 2 one-by-one CER 1.15%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C134",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 2 RTF 0.29",
+    "evidence": "long_window_nano.json rtf=0.2914",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C135",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 2 slowest step 0.26 s",
+    "evidence": "long_window_nano.json step_max=0.2616",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C136",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 3 length 131.3 s",
+    "evidence": "long_window_nano.json dur=131.28",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C137",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 3 long-window CER 3.50%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C138",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 3 one-by-one CER 3.50%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C139",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 3 RTF 0.29",
+    "evidence": "long_window_nano.json rtf=0.2851",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C140",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 3 slowest step 0.23 s",
+    "evidence": "long_window_nano.json step_max=0.2268",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C141",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 4 length 127.1 s",
+    "evidence": "long_window_nano.json dur=127.12",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C142",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 4 long-window CER 2.38%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C143",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 4 one-by-one CER 2.62%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C144",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 4 RTF 0.28",
+    "evidence": "long_window_nano.json rtf=0.2833",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C145",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 4 slowest step 0.21 s",
+    "evidence": "long_window_nano.json step_max=0.2091",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C146",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 5 length 128.7 s",
+    "evidence": "long_window_nano.json dur=128.72",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C147",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 5 long-window CER 4.25%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C148",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 5 one-by-one CER 4.25%",
+    "evidence": "score_long.py re-run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C149",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 5 RTF 0.30",
+    "evidence": "long_window_nano.json rtf=0.2983",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C150",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "Rec 5 slowest step 0.21 s",
+    "evidence": "long_window_nano.json step_max=0.2104",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C151",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "All: 51 utterances, 10.8 min",
+    "evidence": "51 utt_ids; sum dur 650.88 s = 10.85 min",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C152",
+    "location": "EXPERIMENTS.md Long audio table",
+    "claim": "All: 2.70% long / 2.70% one-by-one",
+    "evidence": "score_long.py re-run: 2.70 / 2.70",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C153",
+    "location": "index.template.html [ko] lede",
+    "claim": "382 FLEURS Korean sentences, RTX 4090",
+    "evidence": "kocer.csv utts=382",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C154",
+    "location": "index.template.html [ko] lede",
+    "claim": "2B: 0.26 s mean delay, 2.14% CER",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32: 0.021391, 0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C155",
+    "location": "index.template.html [ko] lede",
+    "claim": "More accurate than Nemotron 3.5 Streaming",
+    "evidence": "2.14% vs best Nemotron 4.47% (any chunk)",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C156",
+    "location": "index.template.html [ko] chart note",
+    "claim": "whisper_streaming 23.2%, 1.69 s",
+    "evidence": "wsturbo_la2_s1_vac 0.231652, 1.6881",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C157",
+    "location": "index.template.html [ko] Fixed cuts",
+    "claim": "3 s pieces: Nano CER 6.54%",
+    "evidence": "nano_cut_c3 kocer 0.065391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C158",
+    "location": "index.template.html [ko] Why silence",
+    "claim": "66% of differing characters were committed near the input end",
+    "evidence": "no stream_diag output in raw evidence",
+    "status": "missing_evidence",
+    "note": "Save the stream_diag.py output (split, run pair, definition of 'near the end') under results/"
+   },
+   {
+    "id": "C159",
+    "location": "index.template.html [ko] Why silence",
+    "claim": "Pad length chosen on dev among 0.16/0.32/0.64/1.28 s",
+    "evidence": "dev runs ..._pad0.16/0.32/0.64/1.28 exist; 0.32 has the lowest CER",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C160",
+    "location": "index.template.html [ko] heads",
+    "claim": "2B default heads right 62%",
+    "evidence": "heads_cohere2b.json 0.6200",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C161",
+    "location": "index.template.html [ko] heads",
+    "claim": "2B six heads 97%",
+    "evidence": "heads_cohere2b.json top6 0.9703",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C162",
+    "location": "index.template.html [ko] heads",
+    "claim": "Nano default 95%",
+    "evidence": "heads_nano.json 0.9492",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C163",
+    "location": "index.template.html [ko] results",
+    "claim": "Five systems, same 382 sentences",
+    "evidence": "5 system families in chart/table; utts=382",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C164",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B low: CER 2.14%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 kocer=0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C165",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B low: delay 0.26 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 =0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C166",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B balanced: CER 1.73%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 kocer=0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C167",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B balanced: delay 0.58 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 =0.5786",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C168",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B accurate: CER 1.52%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 kocer=0.015246",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C169",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "2B accurate: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 =1.2205",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C170",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano low: CER 3.57%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2_pad0.32 kocer=0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C171",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano low: delay 0.34 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32 =0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C172",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano balanced: CER 3.12%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2_pad0.32 kocer=0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C173",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano balanced: delay 0.66 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2_pad0.32 =0.6573",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C174",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano accurate: CER 2.51%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t1.28_k2_pad0.32 kocer=0.025101",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C175",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nano accurate: delay 1.30 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t1.28_k2_pad0.32 =1.2961",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C176",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr0.32: CER 3.17%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.32_k2 kocer=0.031710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C177",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr0.32: delay 0.27 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.32_k2 =0.2652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C178",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr0.64: CER 2.77%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.64_k2 kocer=0.027652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C179",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr0.64: delay 0.59 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.64_k2 =0.5895",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C180",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr1.28: CER 2.29%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t1.28_k2 kocer=0.022899",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C181",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Whisper turbo thr1.28: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t1.28_k2 =1.2234",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C182",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 80 ms: CER 5.13%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L0_80ms kocer=0.051304",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C183",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 80 ms: delay 0.09 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L0_80ms =0.0871",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C184",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 320 ms: CER 4.71%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L3_320ms kocer=0.047130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C185",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 320 ms: delay 0.15 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L3_320ms =0.1494",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C186",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 560 ms: CER 4.53%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L6_560ms kocer=0.045275",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C187",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 560 ms: delay 0.25 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L6_560ms =0.2462",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C188",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 1120 ms: CER 4.47%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L13_1120ms kocer=0.044696",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C189",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Nemotron 1120 ms: delay 0.50 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L13_1120ms =0.5041",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C190",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 0.5 s: CER 7.06%",
+    "evidence": "results/test/kocer.csv simulv3_alignatt_s0.5_vac kocer=0.070609",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C191",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 0.5 s: delay 0.39 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s0.5_vac =0.3892",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C192",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: CER 4.78%",
+    "evidence": "results/test/kocer.csv simulv3_alignatt_s1_vac kocer=0.047826",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C193",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: delay 0.64 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s1_vac =0.6351",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C194",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: CER 7.91%",
+    "evidence": "results/test/kocer.csv simulturbo_alignatt_s1_vac kocer=0.079130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C195",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: delay 0.71 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulturbo_alignatt_s1_vac =0.7060",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C196",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: CER 23.17%",
+    "evidence": "results/test/kocer.csv wsturbo_la2_s1_vac kocer=0.231652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C197",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: delay 1.69 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) wsturbo_la2_s1_vac =1.6881",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C198",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Offline 2B 1.44%",
+    "evidence": "results/test/kocer.csv cohere2b_offline=0.014377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C199",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Offline Nano 1.98%",
+    "evidence": "results/test/kocer.csv nano_offline=0.019768",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C200",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Offline Whisper turbo 2.08%",
+    "evidence": "results/test/kocer.csv whisper_turbo_offline=0.020812",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C201",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Offline Nemotron 4.72%",
+    "evidence": "results/test/kocer.csv nemotron_offline=0.047188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C202",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Bold/underline CER among streaming rows: 1.52 best, 1.73 second",
+    "evidence": "17 streaming rows",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C203",
+    "location": "index.template.html [ko] Table 2",
+    "claim": "Bold/underline delay among streaming rows: 0.09 best, 0.15 second",
+    "evidence": "17 streaming rows",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C204",
+    "location": "index.template.html [ko] Paired",
+    "claim": "2B low is 1.03 points below Whisper turbo [0.71, 1.37]",
+    "evidence": "compare.txt -1.03 [-1.37, -0.71] (sign flipped consistently)",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C205",
+    "location": "index.template.html [ko] Paired",
+    "claim": "Nano low is 0.96 points below Nemotron 560 ms [0.13, 1.64]",
+    "evidence": "compare.txt -0.96 [-1.64, -0.13]",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C206",
+    "location": "index.template.html [ko] Paired",
+    "claim": "Nemotron is 0.09 s faster",
+    "evidence": "0.3377-0.2462=0.0915",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C207",
+    "location": "index.template.html [ko] Paired",
+    "claim": "2B balanced is 3.05 points below SimulStreaming large-v3 [2.19, 4.04]",
+    "evidence": "compare.txt uses simulv3_alignatt_s1_vac; Table 2 shows two large-v3 rows (min chunk 0.5 s and 1.0 s)",
+    "status": "ambiguous_mapping",
+    "note": "Add 'min chunk 1.0 s' to the bullet"
+   },
+   {
+    "id": "C208",
+    "location": "index.template.html [ko] Paired",
+    "claim": "Nano balanced vs Whisper turbo 0.64: no significant difference",
+    "evidence": "compare.txt [-1.14, +0.25]",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C209",
+    "location": "index.template.html [ko] Paired",
+    "claim": "Nemotron shows text within 0.1 s; Transcribe 2 is more accurate at 0.25 s or more",
+    "evidence": "Nemotron 80 ms ca0 0.0871; 2B low 0.257 s at 2.14%, below every Nemotron CER",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C210",
+    "location": "index.template.html [ko] Paired",
+    "claim": "SimulStreaming sometimes repeated a whole sentence at the end",
+    "evidence": "simulturbo_alignatt_s1_vac final hyps repeat the full sentence (e.g. ref '그곳은 안전한 수영이...'); 2 utts over 1.5x ref length in each SimulStreaming s1 run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C211",
+    "location": "index.template.html [ko] Paired",
+    "claim": "whisper_streaming often broke down because of faster-whisper's temperature fallback",
+    "evidence": "wsturbo_la2_s1_vac_T0 (fallback off) is worse: 86.86% vs 23.17%; EXPERIMENTS reports the same",
+    "status": "unsupported_claim",
+    "note": "The ablation does not support the causal claim. Say 'often broke down (repo defaults: beam 5 + temperature fallback; turning fallback off made it worse, 86.9%)'"
+   },
+   {
+    "id": "C212",
+    "location": "index.template.html [ko] Settings",
+    "claim": "Test 382 sentences (80 min)",
+    "evidence": "sum of test durations = 80.08 min",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C213",
+    "location": "index.template.html [ko] Settings",
+    "claim": "Dev 226 sentences, no overlap with test",
+    "evidence": "226 lines; 0 shared refs/ids",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C214",
+    "location": "index.template.html [ko] Settings",
+    "claim": "Shared: 0.5 s steps, output from the 2nd speech step, Silero VAD, bfloat16, greedy decoding",
+    "evidence": "True only for the simulator runs. Nemotron uses 80-1120 ms chunks, official SimulStreaming uses min chunk 0.5/1.0 s, and whisper_streaming uses beam 5 + temperature fallback (EXPERIMENTS caveat)",
+    "status": "config_mismatch",
+    "note": "Label the bullet 'Our simulator (Transcribe 2 and Whisper AlignAtt)', or list the Nemotron and official settings separately"
+   },
+   {
+    "id": "C215",
+    "location": "index.template.html [ko] Limits",
+    "claim": "RTF 0.11 vs 0.23 for the same code",
+    "evidence": "see the EXPERIMENTS caveat: on test, 0.109 and 0.229 are no-pad vs pad runs",
+    "status": "ambiguous_mapping",
+    "note": "Name the runs, as in EXPERIMENTS"
+   },
+   {
+    "id": "C216",
+    "location": "index.template.html [ko] Limits",
+    "claim": "14 languages",
+    "evidence": "none in raw evidence",
+    "status": "missing_evidence",
+    "note": "Cite the model card"
+   },
+   {
+    "id": "C217",
+    "location": "index.template.html [ko] Limits",
+    "claim": "Sliding window past 30 s; 51 sentences in 5 recordings of ~2 min; CER equal at 2.70% (Nano, 0.64 s)",
+    "evidence": "core.py max_window=30.0; long_window_nano.json; score_long.py re-run 2.70/2.70",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C218",
+    "location": "index.template.html [en] lede",
+    "claim": "382 FLEURS Korean sentences, RTX 4090",
+    "evidence": "kocer.csv utts=382",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C219",
+    "location": "index.template.html [en] lede",
+    "claim": "2B: 0.26 s mean delay, 2.14% CER",
+    "evidence": "results/test/kocer.csv/results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32: 0.021391, 0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C220",
+    "location": "index.template.html [en] lede",
+    "claim": "More accurate than Nemotron 3.5 Streaming",
+    "evidence": "2.14% vs best Nemotron 4.47% (any chunk)",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C221",
+    "location": "index.template.html [en] chart note",
+    "claim": "whisper_streaming 23.2%, 1.69 s",
+    "evidence": "wsturbo_la2_s1_vac 0.231652, 1.6881",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C222",
+    "location": "index.template.html [en] Fixed cuts",
+    "claim": "3 s pieces: Nano CER 6.54%",
+    "evidence": "nano_cut_c3 kocer 0.065391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C223",
+    "location": "index.template.html [en] Why silence",
+    "claim": "66% of differing characters were committed near the input end",
+    "evidence": "no stream_diag output in raw evidence",
+    "status": "missing_evidence",
+    "note": "Save the stream_diag.py output (split, run pair, definition of 'near the end') under results/"
+   },
+   {
+    "id": "C224",
+    "location": "index.template.html [en] Why silence",
+    "claim": "Pad length chosen on dev among 0.16/0.32/0.64/1.28 s",
+    "evidence": "dev runs ..._pad0.16/0.32/0.64/1.28 exist; 0.32 has the lowest CER",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C225",
+    "location": "index.template.html [en] heads",
+    "claim": "2B default heads right 62%",
+    "evidence": "heads_cohere2b.json 0.6200",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C226",
+    "location": "index.template.html [en] heads",
+    "claim": "2B six heads 97%",
+    "evidence": "heads_cohere2b.json top6 0.9703",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C227",
+    "location": "index.template.html [en] heads",
+    "claim": "Nano default 95%",
+    "evidence": "heads_nano.json 0.9492",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C228",
+    "location": "index.template.html [en] results",
+    "claim": "Five systems, same 382 sentences",
+    "evidence": "5 system families in chart/table; utts=382",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C229",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B low: CER 2.14%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 kocer=0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C230",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B low: delay 0.26 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32 =0.2572",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C231",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B balanced: CER 1.73%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 kocer=0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C232",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B balanced: delay 0.58 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 =0.5786",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C233",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B accurate: CER 1.52%",
+    "evidence": "results/test/kocer.csv cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 kocer=0.015246",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C234",
+    "location": "index.template.html [en] Table 2",
+    "claim": "2B accurate: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32 =1.2205",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C235",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano low: CER 3.57%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.32_k2_pad0.32 kocer=0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C236",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano low: delay 0.34 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.32_k2_pad0.32 =0.3377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C237",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano balanced: CER 3.12%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t0.64_k2_pad0.32 kocer=0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C238",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano balanced: delay 0.66 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t0.64_k2_pad0.32 =0.6573",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C239",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano accurate: CER 2.51%",
+    "evidence": "results/test/kocer.csv nano_alignatt_s0.5_t1.28_k2_pad0.32 kocer=0.025101",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C240",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nano accurate: delay 1.30 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nano_alignatt_s0.5_t1.28_k2_pad0.32 =1.2961",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C241",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr0.32: CER 3.17%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.32_k2 kocer=0.031710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C242",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr0.32: delay 0.27 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.32_k2 =0.2652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C243",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr0.64: CER 2.77%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t0.64_k2 kocer=0.027652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C244",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr0.64: delay 0.59 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t0.64_k2 =0.5895",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C245",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr1.28: CER 2.29%",
+    "evidence": "results/test/kocer.csv whisper_turbo_alignatt_s0.5_t1.28_k2 kocer=0.022899",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C246",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Whisper turbo thr1.28: delay 1.22 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) whisper_turbo_alignatt_s0.5_t1.28_k2 =1.2234",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C247",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 80 ms: CER 5.13%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L0_80ms kocer=0.051304",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C248",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 80 ms: delay 0.09 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L0_80ms =0.0871",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C249",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 320 ms: CER 4.71%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L3_320ms kocer=0.047130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C250",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 320 ms: delay 0.15 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L3_320ms =0.1494",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C251",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 560 ms: CER 4.53%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L6_560ms kocer=0.045275",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C252",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 560 ms: delay 0.25 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L6_560ms =0.2462",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C253",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 1120 ms: CER 4.47%",
+    "evidence": "results/test/kocer.csv nemotron_cache_L13_1120ms kocer=0.044696",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C254",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Nemotron 1120 ms: delay 0.50 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) nemotron_cache_L13_1120ms =0.5041",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C255",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 0.5 s: CER 7.06%",
+    "evidence": "results/test/kocer.csv simulv3_alignatt_s0.5_vac kocer=0.070609",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C256",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 0.5 s: delay 0.39 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s0.5_vac =0.3892",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C257",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: CER 4.78%",
+    "evidence": "results/test/kocer.csv simulv3_alignatt_s1_vac kocer=0.047826",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C258",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3 min chunk 1.0 s: delay 0.64 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulv3_alignatt_s1_vac =0.6351",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C259",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: CER 7.91%",
+    "evidence": "results/test/kocer.csv simulturbo_alignatt_s1_vac kocer=0.079130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C260",
+    "location": "index.template.html [en] Table 2",
+    "claim": "SimulStreaming large-v3-turbo min chunk 1.0 s: delay 0.71 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) simulturbo_alignatt_s1_vac =0.7060",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C261",
+    "location": "index.template.html [en] Table 2",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: CER 23.17%",
+    "evidence": "results/test/kocer.csv wsturbo_la2_s1_vac kocer=0.231652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C262",
+    "location": "index.template.html [en] Table 2",
+    "claim": "whisper_streaming LA-2 min chunk 1.0 s: delay 1.69 s",
+    "evidence": "results/test/summary.csv (delay_ca0_mean) wsturbo_la2_s1_vac =1.6881",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C263",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Offline 2B 1.44%",
+    "evidence": "results/test/kocer.csv cohere2b_offline=0.014377",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C264",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Offline Nano 1.98%",
+    "evidence": "results/test/kocer.csv nano_offline=0.019768",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C265",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Offline Whisper turbo 2.08%",
+    "evidence": "results/test/kocer.csv whisper_turbo_offline=0.020812",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C266",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Offline Nemotron 4.72%",
+    "evidence": "results/test/kocer.csv nemotron_offline=0.047188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C267",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Bold/underline CER among streaming rows: 1.52 best, 1.73 second",
+    "evidence": "17 streaming rows",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C268",
+    "location": "index.template.html [en] Table 2",
+    "claim": "Bold/underline delay among streaming rows: 0.09 best, 0.15 second",
+    "evidence": "17 streaming rows",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C269",
+    "location": "index.template.html [en] Paired",
+    "claim": "2B low is 1.03 points below Whisper turbo [0.71, 1.37]",
+    "evidence": "compare.txt -1.03 [-1.37, -0.71] (sign flipped consistently)",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C270",
+    "location": "index.template.html [en] Paired",
+    "claim": "Nano low is 0.96 points below Nemotron 560 ms [0.13, 1.64]",
+    "evidence": "compare.txt -0.96 [-1.64, -0.13]",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C271",
+    "location": "index.template.html [en] Paired",
+    "claim": "Nemotron is 0.09 s faster",
+    "evidence": "0.3377-0.2462=0.0915",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C272",
+    "location": "index.template.html [en] Paired",
+    "claim": "2B balanced is 3.05 points below SimulStreaming large-v3 [2.19, 4.04]",
+    "evidence": "compare.txt uses simulv3_alignatt_s1_vac; Table 2 shows two large-v3 rows (min chunk 0.5 s and 1.0 s)",
+    "status": "ambiguous_mapping",
+    "note": "Add 'min chunk 1.0 s' to the bullet"
+   },
+   {
+    "id": "C273",
+    "location": "index.template.html [en] Paired",
+    "claim": "Nano balanced vs Whisper turbo 0.64: no significant difference",
+    "evidence": "compare.txt [-1.14, +0.25]",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C274",
+    "location": "index.template.html [en] Paired",
+    "claim": "Nemotron shows text within 0.1 s; Transcribe 2 is more accurate at 0.25 s or more",
+    "evidence": "Nemotron 80 ms ca0 0.0871; 2B low 0.257 s at 2.14%, below every Nemotron CER",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C275",
+    "location": "index.template.html [en] Paired",
+    "claim": "SimulStreaming sometimes repeated a whole sentence at the end",
+    "evidence": "simulturbo_alignatt_s1_vac final hyps repeat the full sentence (e.g. ref '그곳은 안전한 수영이...'); 2 utts over 1.5x ref length in each SimulStreaming s1 run",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C276",
+    "location": "index.template.html [en] Paired",
+    "claim": "whisper_streaming often broke down because of faster-whisper's temperature fallback",
+    "evidence": "wsturbo_la2_s1_vac_T0 (fallback off) is worse: 86.86% vs 23.17%; EXPERIMENTS reports the same",
+    "status": "unsupported_claim",
+    "note": "The ablation does not support the causal claim. Say 'often broke down (repo defaults: beam 5 + temperature fallback; turning fallback off made it worse, 86.9%)'"
+   },
+   {
+    "id": "C277",
+    "location": "index.template.html [en] Settings",
+    "claim": "Test 382 sentences (80 min)",
+    "evidence": "sum of test durations = 80.08 min",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C278",
+    "location": "index.template.html [en] Settings",
+    "claim": "Dev 226 sentences, no overlap with test",
+    "evidence": "226 lines; 0 shared refs/ids",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C279",
+    "location": "index.template.html [en] Settings",
+    "claim": "Shared: 0.5 s steps, output from the 2nd speech step, Silero VAD, bfloat16, greedy decoding",
+    "evidence": "True only for the simulator runs. Nemotron uses 80-1120 ms chunks, official SimulStreaming uses min chunk 0.5/1.0 s, and whisper_streaming uses beam 5 + temperature fallback (EXPERIMENTS caveat)",
+    "status": "config_mismatch",
+    "note": "Label the bullet 'Our simulator (Transcribe 2 and Whisper AlignAtt)', or list the Nemotron and official settings separately"
+   },
+   {
+    "id": "C280",
+    "location": "index.template.html [en] Limits",
+    "claim": "RTF 0.11 vs 0.23 for the same code",
+    "evidence": "see the EXPERIMENTS caveat: on test, 0.109 and 0.229 are no-pad vs pad runs",
+    "status": "ambiguous_mapping",
+    "note": "Name the runs, as in EXPERIMENTS"
+   },
+   {
+    "id": "C281",
+    "location": "index.template.html [en] Limits",
+    "claim": "14 languages",
+    "evidence": "none in raw evidence",
+    "status": "missing_evidence",
+    "note": "Cite the model card"
+   },
+   {
+    "id": "C282",
+    "location": "index.template.html [en] Limits",
+    "claim": "Sliding window past 30 s; 51 sentences in 5 recordings of ~2 min; CER equal at 2.70% (Nano, 0.64 s)",
+    "evidence": "core.py max_window=30.0; long_window_nano.json; score_long.py re-run 2.70/2.70",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C283",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "2B point [0.257, 2.14] labelled 'low'",
+    "evidence": "cohere2b_alignatt_s0.5_t0.32_k2_hdtop6_pad0.32: ca0 0.2572, kocer 0.021391",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C284",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "2B point [0.579, 1.73] labelled 'balanced'",
+    "evidence": "cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32: ca0 0.5786, kocer 0.017333",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C285",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "2B point [1.22, 1.52] labelled 'accurate'",
+    "evidence": "cohere2b_alignatt_s0.5_t1.28_k2_hdtop6_pad0.32: ca0 1.2205, kocer 0.015246",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C286",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nano point [0.338, 3.57] labelled 'low'",
+    "evidence": "nano_alignatt_s0.5_t0.32_k2_pad0.32: ca0 0.3377, kocer 0.035710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C287",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nano point [0.657, 3.12] labelled 'balanced'",
+    "evidence": "nano_alignatt_s0.5_t0.64_k2_pad0.32: ca0 0.6573, kocer 0.031188",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C288",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nano point [1.296, 2.51] labelled 'accurate'",
+    "evidence": "nano_alignatt_s0.5_t1.28_k2_pad0.32: ca0 1.2961, kocer 0.025101",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C289",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "whisper point [0.265, 3.17] labelled 'threshold 0.32 s' (ko label equivalent)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t0.32_k2: ca0 0.2652, kocer 0.031710",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C290",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "whisper point [0.589, 2.77] labelled 'threshold 0.64 s' (ko label equivalent)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t0.64_k2: ca0 0.5895, kocer 0.027652",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C291",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "whisper point [1.223, 2.29] labelled 'threshold 1.28 s' (ko label equivalent)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t1.28_k2: ca0 1.2234, kocer 0.022899",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C292",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nemotron point [0.087, 5.13] labelled 'chunk 80 ms' (ko label equivalent)",
+    "evidence": "nemotron_cache_L0_80ms: ca0 0.0871, kocer 0.051304",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C293",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nemotron point [0.149, 4.71] labelled 'chunk 320 ms' (ko label equivalent)",
+    "evidence": "nemotron_cache_L3_320ms: ca0 0.1494, kocer 0.047130",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C294",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nemotron point [0.246, 4.53] labelled 'chunk 560 ms' (ko label equivalent)",
+    "evidence": "nemotron_cache_L6_560ms: ca0 0.2462, kocer 0.045275",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C295",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "nemotron point [0.504, 4.47] labelled 'chunk 1120 ms' (ko label equivalent)",
+    "evidence": "nemotron_cache_L13_1120ms: ca0 0.5041, kocer 0.044696",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C296",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "simul point [0.389, 7.06] labelled 'min chunk 0.5 s' (ko label equivalent)",
+    "evidence": "simulv3_alignatt_s0.5_vac: ca0 0.3892, kocer 0.070609",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C297",
+    "location": "docs/chart-data.json + app.js SETTINGS",
+    "claim": "simul point [0.635, 4.78] labelled 'min chunk 1.0 s' (ko label equivalent)",
+    "evidence": "simulv3_alignatt_s1_vac: ca0 0.6351, kocer 0.047826",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C298",
+    "location": "docs/examples.json",
+    "claim": "rule: test, 5-10 s, random.Random(0).sample(sorted ids, 3)",
+    "evidence": "re-running the rule on test ids gives the same 3 ids",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C299",
+    "location": "docs/examples.json",
+    "claim": "utt 3532153482913705087 2b: CER 0.0% (and step texts)",
+    "evidence": "cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C300",
+    "location": "docs/examples.json",
+    "claim": "utt 3532153482913705087 nano: CER 0.0% (and step texts)",
+    "evidence": "nano_alignatt_s0.5_t0.64_k2_pad0.32 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C301",
+    "location": "docs/examples.json",
+    "claim": "utt 3532153482913705087 whisper: CER 0.0% (and step texts)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t0.64_k2 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C302",
+    "location": "docs/examples.json",
+    "claim": "utt 3532153482913705087 nemotron: CER 0.0% (and step texts)",
+    "evidence": "nemotron_cache_L6_560ms per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C303",
+    "location": "docs/examples.json",
+    "claim": "utt 3846981030131063538 2b: CER 2.7% (and step texts)",
+    "evidence": "cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 per-utt kocer 2.70%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C304",
+    "location": "docs/examples.json",
+    "claim": "utt 3846981030131063538 nano: CER 0.0% (and step texts)",
+    "evidence": "nano_alignatt_s0.5_t0.64_k2_pad0.32 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C305",
+    "location": "docs/examples.json",
+    "claim": "utt 3846981030131063538 whisper: CER 0.0% (and step texts)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t0.64_k2 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C306",
+    "location": "docs/examples.json",
+    "claim": "utt 3846981030131063538 nemotron: CER 2.7% (and step texts)",
+    "evidence": "nemotron_cache_L6_560ms per-utt kocer 2.70%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C307",
+    "location": "docs/examples.json",
+    "claim": "utt 10621726497080042953 2b: CER 0.0% (and step texts)",
+    "evidence": "cohere2b_alignatt_s0.5_t0.64_k2_hdtop6_pad0.32 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C308",
+    "location": "docs/examples.json",
+    "claim": "utt 10621726497080042953 nano: CER 0.0% (and step texts)",
+    "evidence": "nano_alignatt_s0.5_t0.64_k2_pad0.32 per-utt kocer 0.00%; final step == run's final committed text; every step text occurs in run events",
+    "status": "exact_match",
+    "note": ""
+   },
+   {
+    "id": "C309",
+    "location": "docs/examples.json",
+    "claim": "utt 10621726497080042953 whisper: CER 2.1% (and step texts)",
+    "evidence": "whisper_turbo_alignatt_s0.5_t0.64_k2 per-utt kocer 2.13%; final step == run's final committed text; every step text occurs in run events",
+    "status": "rounding_ok",
+    "note": ""
+   },
+   {
+    "id": "C310",
+    "location": "docs/examples.json",
+    "claim": "utt 10621726497080042953 nemotron: CER 2.1% (and step texts)",
+    "evidence": "nemotron_cache_L6_560ms per-utt kocer 2.13%; final step == run's final committed text; every step text occurs in run events",
+    "status": "rounding_ok",
+    "note": ""
+   }
+  ]
+ }
+}

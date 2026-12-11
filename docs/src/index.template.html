@@ -188,7 +188,7 @@
       <li><b>멈춤 판정.</b> 토큰마다 어텐션이 가장 강한 프레임을 봅니다. 그 프레임이 실제 오디오 끝(무음 이전)에서 0.64초 안쪽이면 멈춥니다. 그 토큰은 버리고 다음 단계에 다시 만듭니다.</li>
     </ol>
     <h3>왜 무음을 붙이나</h3>
-    <p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면 달라진 글자의 66%가 입력 끝 근처에서 확정된 글자였습니다. 오디오가 뚝 잘린 경계를 모델이 잘 다루지 못한다는 뜻입니다. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup>는 입력을 항상 30초로 맞추려 0을 채우기 때문에 이 문제가 덜한데, Transcribe&nbsp;2는 받은 길이 그대로 인코딩하므로 같은 조건을 직접 만들어 준 것입니다. 길이는 dev 세트에서 0.16, 0.32, 0.64, 1.28초를 비교해 골랐습니다.</p>
+    <p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면 달라진 글자의 66%가 입력 끝 근처에서 확정된 글자였습니다. 오디오가 뚝 잘린 경계를 모델이 잘 다루지 못한다는 뜻입니다. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup>는 입력을 항상 30초로 맞추려 0을 채우기 때문에 이 문제가 덜한데, Transcribe&nbsp;2는 받은 길이 그대로 인코딩하므로 같은 조건을 직접 만들어 준 것입니다. 길이는 dev 세트에서 0.16, 0.32, 0.64, 1.28초를 비교해 골랐습니다(진단 출력: <code>results/dev/diag_nano_t0.64.txt</code>).</p>
     <h3>어떤 어텐션 헤드를 보나</h3>
     <p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 헤드를 모두 평균합니다(<a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> 기본값). 정답 문장을 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니 2B에서는 이 기본값이 62%만 맞았습니다. 그래서 2B는 dev에서 잘 맞은 헤드 6개(97%)를 씁니다. Nano<sup class="cite"><a href="#ref-2">[2]</a></sup>는 기본값이 이미 95%라 그대로 둡니다.</p>
   </div>
@@ -200,7 +200,7 @@
       <li><b>Stop check.</b> For each token, take the frame its attention points at most. If that frame is within 0.64 s of the real end of the audio (before the silence), stop. That token is dropped and produced again at the next step.</li>
     </ol>
     <h3>Why silence</h3>
-    <p>Aligning streaming output with offline output character by character, 66% of the characters that differed were committed near the end of the input. The model handles the abrupt edge of cut audio badly. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup> suffers less because it always pads its input to 30 s with zeros. Transcribe&nbsp;2 encodes exactly what arrived, so the package creates the same condition. The length was chosen on the dev set among 0.16, 0.32, 0.64 and 1.28 s.</p>
+    <p>Aligning streaming output with offline output character by character, 66% of the characters that differed were committed near the end of the input. The model handles the abrupt edge of cut audio badly. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup> suffers less because it always pads its input to 30 s with zeros. Transcribe&nbsp;2 encodes exactly what arrived, so the package creates the same condition. The length was chosen on the dev set among 0.16, 0.32, 0.64 and 1.28 s (diagnosis output: <code>results/dev/diag_nano_t0.64.txt</code>).</p>
     <h3>Which attention heads</h3>
     <p>AlignAtt usually averages all heads of the second-to-last decoder layer (the <a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> default). Teacher-forcing the reference and checking whether each head points at the word being spoken, that default was right only 62% of the time on 2B. So 2B uses six heads that did well on dev (97%). Nano's<sup class="cite"><a href="#ref-2">[2]</a></sup> default already gets 95% and is kept.</p>
   </div>
@@ -295,10 +295,10 @@
     <ul>
       <li>2B(<code>low</code>)가 같은 지연대의 Whisper turbo보다 1.03%p 낮습니다 [0.71, 1.37].</li>
       <li>Nano(<code>low</code>, 0.34초)가 Nemotron 560 ms(0.25초)보다 0.96%p 낮습니다 [0.13, 1.64]. 지연은 Nemotron이 0.09초 짧습니다.</li>
-      <li>2B(<code>balanced</code>)가 SimulStreaming large-v3보다 3.05%p 낮습니다 [2.19, 4.04].</li>
+      <li>2B(<code>balanced</code>)가 SimulStreaming large-v3(최소 청크 1.0초)보다 3.05%p 낮습니다 [2.19, 4.04].</li>
       <li>Nano(<code>balanced</code>)와 Whisper turbo(임계값 0.64초)는 차이가 있다고 말할 수 없습니다.</li>
     </ul>
-    <p>Nemotron은 0.1초 안에 글자를 띄울 수 있어 지연에서는 앞섭니다. 매 단계 다시 인코딩하는 방식으로는 이만큼 짧게 만들기 어렵습니다. 대신 지연을 0.25초 넘게 허용할 수 있다면 Transcribe&nbsp;2 쪽이 정확합니다. SimulStreaming은 마지막에 같은 문장을 통째로 반복하는 경우가 있었고 whisper_streaming은 faster-whisper의 온도 폴백 때문에 결과가 자주 무너졌습니다.</p>
+    <p>Nemotron은 0.1초 안에 글자를 띄울 수 있어 지연에서는 앞섭니다. 매 단계 다시 인코딩하는 방식으로는 이만큼 짧게 만들기 어렵습니다. 대신 지연을 0.25초 넘게 허용할 수 있다면 Transcribe&nbsp;2 쪽이 정확합니다. SimulStreaming은 마지막에 같은 문장을 통째로 반복하는 경우가 있었습니다. whisper_streaming은 저장소 기본 설정에서 결과가 자주 무너졌고(23.17%), faster-whisper의 온도 폴백을 끄면 더 나빠졌습니다(86.86%).</p>
   </div>
   <div lang="en">
     <h3>Paired differences</h3>
@@ -306,10 +306,10 @@
     <ul>
       <li>2B (<code>low</code>) is 1.03 points below Whisper turbo at the same delay [0.71, 1.37].</li>
       <li>Nano (<code>low</code>, 0.34 s) is 0.96 points below Nemotron 560 ms (0.25 s) [0.13, 1.64]. Nemotron is 0.09 s faster.</li>
-      <li>2B (<code>balanced</code>) is 3.05 points below SimulStreaming large-v3 [2.19, 4.04].</li>
+      <li>2B (<code>balanced</code>) is 3.05 points below SimulStreaming large-v3 (min chunk 1.0 s) [2.19, 4.04].</li>
       <li>Nano (<code>balanced</code>) and Whisper turbo (threshold 0.64 s) show no significant difference.</li>
     </ul>
-    <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe&nbsp;2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end, and whisper_streaming often broke down because of faster-whisper's temperature fallback.</p>
+    <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe&nbsp;2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end. whisper_streaming often broke down with its default settings (23.17%), and turning off faster-whisper's temperature fallback made it worse (86.86%).</p>
   </div>
 </section>
 
@@ -359,11 +359,11 @@ final = asr.finish()</code></pre>
       <li>데이터: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> 한국어 test 382문장(80분). 설정은 모두 dev 226문장(test와 겹치는 문장 없음)에서 골랐고 test는 최종 설정으로 한 번만 돌렸습니다.</li>
       <li>CER: kocer 0.5.3. 숫자와 한글 수사를 같게 보고, 괄호 속 로마자 병기는 뺍니다. <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">오프라인 벤치마크</a><sup class="cite"><a href="#ref-14">[14]</a></sup>와 같은 방식입니다.</li>
       <li>지연: 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 끝난 시각을 뺀 값의 글자 평균. 단어 시각은 Transcribe&nbsp;2의 정렬 기능으로 구했습니다.</li>
-      <li>공통: 0.5초 단위, 말소리가 잡힌 첫 단계는 건너뛰고 두 번째 단계부터 출력, <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup>가 말소리를 잡기 전에는 디코딩하지 않음. RTX 4090, bfloat16, 탐욕 디코딩.</li>
+      <li>이 패키지와 Whisper 시뮬레이터 실행 공통: 0.5초 단위, 말소리가 잡힌 첫 단계는 건너뛰고 두 번째 단계부터 출력, <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup>가 말소리를 잡기 전에는 디코딩하지 않음. RTX 4090, bfloat16, 탐욕 디코딩.</li>
     </ul>
     <h3 id="limits">한계</h3>
     <ul>
-      <li>표의 지연에는 계산 시간이 빠져 있습니다. 같은 코드도 측정 시기에 따라 RTF가 0.11과 0.23으로 달라져 시스템끼리 공정하게 비교하려고 계산 시간을 뺀 값을 실었습니다.</li>
+      <li>표의 지연에는 계산 시간이 빠져 있습니다. 같은 Nano 설정(임계값 0.64초, 무음 없음)이 test 세션에서는 RTF 0.11, dev 세션에서는 0.23으로 재졌습니다. 시계가 흔들린 것인지 실제 비용 차이인지 가를 수 없어서, 시스템끼리 공정하게 비교하려고 계산 시간을 뺀 값을 실었습니다.</li>
       <li>한국어만 쟀습니다. 모델은 14개 언어를 지원하지만 패딩 길이와 2B 헤드는 한국어 dev에서 골랐습니다.</li>
       <li>매 단계 창 전체를 다시 인코딩하므로 문장이 길수록 계산이 늘어납니다. 30초가 넘으면 마지막 확정 단어 앞의 오디오를 버리는 슬라이딩 창으로 넘어가는데, test 문장 51개를 약 2분짜리 녹음 5개로 이어 붙여 돌려 보니 CER이 문장별로 따로 돌린 결과와 같은 2.70%였습니다(Nano, 0.64초). 표의 수치는 문장 단위 결과입니다.</li>
     </ul>
@@ -376,11 +376,11 @@ final = asr.finish()</code></pre>
       <li>Data: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> Korean test, 382 sentences (80 min). We chose every setting on the 226-sentence dev split (no sentence shared with test) and ran test once with the final settings.</li>
       <li>CER: kocer 0.5.3, digits and Hangul numerals read alike, Latin glosses in parentheses dropped, as in the <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">offline benchmark</a><sup class="cite"><a href="#ref-14">[14]</a></sup>.</li>
       <li>Delay: time a character appears minus the end of the reference word it belongs to, averaged over characters. Word times come from Transcribe&nbsp;2's aligner.</li>
-      <li>Shared: 0.5 s steps, output from the second step with speech, no decoding before <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup> hears speech. RTX 4090, bfloat16, greedy decoding.</li>
+      <li>Shared by this package and the Whisper simulator runs: 0.5 s steps, output from the second step with speech, no decoding before <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup> hears speech. RTX 4090, bfloat16, greedy decoding.</li>
     </ul>
     <h3 id="limits-en">Limits</h3>
     <ul>
-      <li>The delays leave out compute time. The same code measured RTF 0.11 in one session and 0.23 in another, so compute was left out to compare systems fairly.</li>
+      <li>The delays leave out compute time. The same Nano setting (threshold 0.64 s, no silence) measured RTF 0.11 in the test session and 0.23 in the dev session. We cannot tell clock drift from a real cost difference, so compute was left out to compare systems fairly.</li>
       <li>Korean only. The model supports 14 languages, but the padding length and the 2B heads were chosen on Korean dev.</li>
       <li>Every step re-encodes the window, so compute grows with sentence length. Past 30 s, a sliding window drops the audio before the last committed word. On 51 test sentences joined into five recordings of about 2 minutes, CER matched the sentence-by-sentence run at 2.70% (Nano, 0.64 s). The table reports sentence-level results.</li>
     </ul>

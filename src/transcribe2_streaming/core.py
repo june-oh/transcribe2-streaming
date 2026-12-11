@@ -31,6 +31,7 @@ TUNED_HEADS = {
 }
 
 LATENCY = {"low": 0.32, "balanced": 0.64, "accurate": 1.28}
+REPLACEMENT_CHAR = chr(0xFFFD)  # what decode() shows for an incomplete multi-byte character
 
 
 @dataclass
@@ -161,7 +162,8 @@ class StreamingTranscriber:
         return self.proc.tokenizer.convert_ids_to_tokens(tok).startswith("▁")
 
     def _join(self, tokens):
-        tail = self.proc.tokenizer.decode(tokens, skip_special_tokens=True).strip()
+        # a step can stop between the byte tokens of one syllable; hold the incomplete character back
+        tail = self.proc.tokenizer.decode(tokens, skip_special_tokens=True).rstrip(REPLACEMENT_CHAR).strip()
         return " ".join([t for t in self.done_text + [tail] if t])
 
     # ------------------------------------------------------------------ window

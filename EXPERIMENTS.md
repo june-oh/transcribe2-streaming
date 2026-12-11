@@ -11,7 +11,7 @@ Setup in one paragraph: audio arrives in 0.5 s steps. At each step the encoder r
 
 ## Results
 
-FLEURS Korean test, 382 utterances. [kocer](https://pypi.org/project/kocer/) 0.5.3 scores CER. It drops Latin glosses in parentheses and reads digits and Hangul numerals alike. Delay is the mean over characters of (time shown − end of the reference word), computation-unaware. All AlignAtt runs use a 0.5 s step.
+FLEURS Korean test, 382 utterances. [kocer](https://pypi.org/project/kocer/) 0.5.3 scores CER. It drops Latin glosses in parentheses and reads digits and Hangul numerals alike. Delay is the mean over characters of (time shown − end of the reference word), computation-unaware. All AlignAtt runs in our simulator use a 0.5 s step. The official SimulStreaming runs use their own minimum chunk (0.5 or 1.0 s).
 
 ### Before and after, same threshold
 
@@ -24,7 +24,7 @@ FLEURS Korean test, 382 utterances. [kocer](https://pypi.org/project/kocer/) 0.5
 | 2B | 0.64 s | 1.84% / 0.56 s | 1.73% / 0.58 s | −0.10 [−0.25, +0.03] |
 | 2B | 1.28 s | 1.62% / 1.24 s | 1.52% / 1.22 s | −0.09 [−0.19, −0.01] |
 
-Paired bootstrap with `kocer.compare`, 10,000 resamples, seed 42 ([results/test/compare.txt](results/test/compare.txt)). Padding adds about 0.1 s of delay at the lowest threshold, but it is worth more than that: Nano with padding at thr 0.32 (3.57%, 0.34 s) beats Nano without it at thr 0.64 (3.75%, 0.56 s).
+Paired bootstrap with `kocer.compare`, 10,000 resamples, seed 42 (set in `scripts/stream_compare.py`; output in [results/test/compare.txt](results/test/compare.txt)). Padding adds about 0.1 s of delay at the lowest threshold, but it is worth more than that: Nano with padding at thr 0.32 (3.57%, 0.34 s) beats Nano without it at thr 0.64 (3.75%, 0.56 s).
 
 ### Against other streaming systems
 
@@ -75,8 +75,8 @@ Dev is FLEURS-ko dev, 226 utterances, with no sentence shared with test. We chos
 
 ### Caveats
 
-- **Delay is computation-unaware.** The simulator also records a computation-aware clock (one worker: a step starts when its audio arrives and the previous step ends). That clock drifted between sessions on the same machine: the same code measured RTF 0.11 in one session and 0.23 in another. So the tables use the unaware delay. The aware columns (`delay_mean`, `laal`) are in `summary.csv`, but compare them only between runs from the same session.
-- Re-encoding the full prefix every step costs O(n²) over an utterance. FLEURS utterances are under 26 s, which fits Transcribe 2's 35 s window. Long-form audio needs a sliding window, and that is not covered here.
+- **Delay is computation-unaware.** The simulator also records a computation-aware clock (one worker: a step starts when its audio arrives and the previous step ends). That clock was not stable across sessions on the same machine: Nano at threshold 0.64 without padding measured RTF 0.11 in the test session (`nano_alignatt_s0.5_t0.64_k2`) and 0.23 in the dev session. We cannot separate drift from a real cost difference, so the tables use the unaware delay. The aware columns (`delay_mean`, `laal`) are in `summary.csv`, but compare them only between runs from the same session.
+- Re-encoding the full prefix every step costs O(n²) over an utterance. FLEURS test utterances are under 26 s (dev: under 30 s), which fits the 35 s that Transcribe 2 takes in one piece ([model card](https://huggingface.co/CohereLabs/cohere-transcribe-2.0)). For longer audio the package slides its window. See [Long audio](#long-audio).
 - whisper_streaming with faster-whisper uses beam 5 with temperature fallback, and on Korean it often produced garbage. With fallback off (`--no-fallback`) it got worse: 86.9%. We report the repo defaults.
 - SimulStreaming ran without a CIF end-of-word model, in its `always_fire` mode.
 
@@ -89,7 +89,7 @@ gunzip -k results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl.gz
 .venv/Scripts/python scripts/check_library.py nano 0.64 results/test/runs/nano_alignatt_s0.5_t0.64_k2_pad0.32.jsonl
 ```
 
-Result for Nano at `balanced` (0.64 s): the final text is the same for 382 of 382 utterances, so the package reproduces the benchmark numbers for that setting.
+Result for Nano at `balanced` (0.64 s): the final text is the same for 382 of 382 utterances, so the package reproduces the benchmark numbers for that setting. The check also confirms that every shown update extends the previous one ([results/test/check_library_nano_t0.64.txt](results/test/check_library_nano_t0.64.txt)).
 
 ### Long audio
 

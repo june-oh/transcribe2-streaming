@@ -1,0 +1,21 @@
+nano_alignatt_s0.5_t0.64_k2: errors 563 (5.41%)  offline 460 (4.42%)
+  final            0   offline   460
+  unheard         48   offline     0
+  edge           267   offline     0
+  heard          248   offline     0
+  mid_eojeol     171   offline     0
+  whole_eojeol   392   offline   460
+  replace        294   offline   202
+  insert         231   offline   234
+  delete          38   offline    24
+most degraded utterances: [(13, '5546759008698024326'), (6, '16956871552252940572'), (5, '4876765447368142560'), (5, '10659663714548774790'), (4, '4623500911663812220'), (4, '15029788401146217023'), (4, '11420270053695805029'), (3, '9256641612108213642')]
+streaming vs offline output: 185 differing chars
+  final            0
+  unheard         22
+  edge           100
+  heard           63
+  mid_eojeol      84
+  whole_eojeol   101
+  replace        164
+  insert           4
+  delete          17

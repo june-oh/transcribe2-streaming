@@ -13,6 +13,7 @@ and by whether the commit stopped inside an eojeol whose remainder came later (m
 
     ASR_SPLIT=dev python scripts/stream_diag.py nano_alignatt_s0.5_t0.64_k2 nano_offline
 """
+import gzip
 import json
 import sys
 from collections import Counter
@@ -24,7 +25,10 @@ from stream_metrics import norm
 
 
 def load(name):
-    return {json.loads(l)["utt_id"]: json.loads(l) for l in open(STREAM_DIR / "runs" / f"{name}.jsonl", encoding="utf-8")}
+    path = STREAM_DIR / "runs" / f"{name}.jsonl"
+    f = open(path, encoding="utf-8") if path.exists() else gzip.open(f"{path}.gz", "rt", encoding="utf-8")
+    with f:
+        return {r["utt_id"]: r for r in map(json.loads, f)}
 
 
 def commit_info(events):
