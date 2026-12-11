@@ -25,7 +25,7 @@
   <div class="topbar">
     <a class="brand" href="https://github.com/june-oh/transcribe2-streaming" aria-label="transcribe2-streaming GitHub">
       <svg viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(0 10)"><rect class="ink" x="44" y="184" width="168" height="24" rx="12"/><circle class="ink" cx="68" cy="58" r="20"/><circle class="ink" cx="128" cy="58" r="20"/><rect class="ink" x="62" y="70" width="12" height="110"/><rect class="ink" x="122" y="70" width="12" height="110"/><path class="acc" fill-rule="evenodd" d="M168 58a20 20 0 1 0 40 0a20 20 0 1 0-40 0zM178 58a10 10 0 1 0 20 0a10 10 0 1 0-20 0z"/></g></svg>
-      transcribe2-streaming
+      <span>transcribe2-streaming</span>
     </a>
     <div class="controls-top">
       <div class="switch lang" role="group" aria-label="Language">
@@ -35,35 +35,35 @@
       <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <span class="thumb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg></span>
+        <span class="thumb"></span>
       </button>
     </div>
   </div>
 
   <div lang="ko">
-    <h1>Transcribe 2를 스트리밍으로: 말하는 동안 글자가 뜨는 한국어 음성인식</h1>
-    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a><sup class="cite"><a href="#ref-1">[1]</a></sup>는 말이 끝나야 결과를 내는 오프라인 모델입니다. 파인튜닝 없이 추론 방식만 바꿔 실시간으로 돌리는 파이썬 패키지 <code>transcribe2-streaming</code>을 만들었습니다. FLEURS 한국어 382문장, RTX 4090에서 측정했습니다.</p>
+    <h1>Transcribe&nbsp;2를 스트리밍으로: 말하는 동안 글자가 뜨는 한국어 음성인식</h1>
+    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe&nbsp;2</a><sup class="cite"><a href="#ref-1">[1]</a></sup>는 말이 끝나야 결과를 내는 오프라인 모델입니다. 파인튜닝 없이 추론 방식만 바꿔 실시간으로 돌리는 파이썬 패키지 <code>transcribe2-streaming</code>을 만들었습니다. FLEURS 한국어 382문장, RTX 4090에서 측정했습니다.</p>
     <p class="lede">2B 모델은 단어가 끝나고 평균 0.26초 뒤에 글자를 띄우고 글자 오류율(CER)은 2.14%입니다. 스트리밍 전용으로 학습한 Nemotron 3.5 Streaming보다 정확합니다.</p>
   </div>
   <div lang="en">
-    <h1>Transcribe 2, streaming: Korean speech recognition that writes while you talk</h1>
-    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a><sup class="cite"><a href="#ref-1">[1]</a></sup> is an offline model: it answers after the speaker stops. <code>transcribe2-streaming</code> is a Python package that runs it live, with no fine-tuning, only a different way of running it. Measured on 382 FLEURS Korean sentences on an RTX 4090.</p>
+    <h1>Transcribe&nbsp;2, streaming: Korean speech recognition that writes while you talk</h1>
+    <p class="lede"><a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe&nbsp;2</a><sup class="cite"><a href="#ref-1">[1]</a></sup> is an offline model: it answers after the speaker stops. <code>transcribe2-streaming</code> is a Python package that runs it live, with no fine-tuning, only a different way of running it. Measured on 382 FLEURS Korean sentences on an RTX 4090.</p>
     <p class="lede">The 2B model shows a word's characters on average 0.26 s after the word ends, at 2.14% character error rate (CER). That is more accurate than Nemotron 3.5 Streaming, a model trained for streaming.</p>
   </div>
 
   <div class="board">
-    <p class="board-cap" lang="ko">CER(%)과 평균 지연(초). 왼쪽 아래일수록 빠르고 정확합니다. 점에 마우스를 올리면 설정이 보입니다.</p>
-    <p class="board-cap" lang="en">CER (%) against mean delay (s). Bottom left is faster and more accurate. Hover a point for its setting.</p>
+    <p class="board-cap" lang="ko">CER(%)과 평균 지연(초, 계산 시간 제외). 왼쪽 아래일수록 빠르고 정확합니다. 점을 가리키거나 누르면 설정이 보입니다.</p>
+    <p class="board-cap" lang="en">CER (%) against mean delay (s, compute time excluded). Bottom left is faster and more accurate. Hover or tap a point for its setting.</p>
     <ul class="legend" aria-hidden="true">
-      <li><i class="swatch ours"></i><span lang="ko">Transcribe 2 2B (이 패키지)</span><span lang="en">Transcribe 2 2B (this package)</span></li>
-      <li><i class="swatch dash"></i><span lang="ko">Transcribe 2 Nano (이 패키지)</span><span lang="en">Transcribe 2 Nano (this package)</span></li>
+      <li><i class="swatch ours"></i><span lang="ko">Transcribe&nbsp;2 2B (이 패키지)</span><span lang="en">Transcribe&nbsp;2 2B (this package)</span></li>
+      <li><i class="swatch dash"></i><span lang="ko">Transcribe&nbsp;2 Nano (이 패키지)</span><span lang="en">Transcribe&nbsp;2 Nano (this package)</span></li>
       <li><i class="swatch whisper"></i>Whisper turbo + AlignAtt</li>
       <li><i class="swatch nemotron"></i>Nemotron 3.5 Streaming</li>
       <li><i class="swatch simul"></i>SimulStreaming large-v3</li>
     </ul>
     <div id="trade-chart"></div>
-    <p class="note" lang="ko">whisper_streaming(23.2%, 1.69초)은 범위 밖이라 뺐습니다. 수치는 <a href="#t-compare">아래 표</a>에도 있습니다.</p>
-    <p class="note" lang="en">whisper_streaming (23.2%, 1.69 s) is off the chart. The numbers are also in <a href="#t-compare">the table below</a>.</p>
+    <p class="note" lang="ko">whisper_streaming(23.2%, 1.69초)은 범위 밖이라 뺐습니다. 모든 점의 수치는 <a href="#t-compare">표 2</a>에 있습니다.</p>
+    <p class="note" lang="en">whisper_streaming (23.2%, 1.69 s) is off the chart. Every point is listed in <a href="#t-compare">Table 2</a>.</p>
   </div>
   <noscript><p class="note">그래프는 자바스크립트로 그립니다. 같은 수치가 아래 표에 있습니다. The chart needs JavaScript. The table below has the same numbers.</p></noscript>
   <div lang="ko">
@@ -109,12 +109,14 @@
   <figure class="dgm">
     <div class="scroll" lang="ko"><!--svg:d1-ko--></div>
     <div class="scroll" lang="en"><!--svg:d1-en--></div>
+    <p class="swipe" lang="ko" aria-hidden="true">옆으로 밀어서 전체를 보세요 →</p>
     <figcaption lang="ko">막대는 각 단계에서 인코더가 받는 오디오이고, 진한 부분이 그 단계에 새로 들어온 오디오입니다. 삼각형은 그 단계에서 글자가 확정되는 위치입니다.</figcaption>
+    <p class="swipe" lang="en" aria-hidden="true">Swipe sideways to see it all →</p>
     <figcaption lang="en">Each bar is the audio the encoder gets at that step. The darker part is new at that step. The triangle marks how far text is committed after the step.</figcaption>
   </figure>
   <div lang="ko">
     <h3>고정 분할</h3>
-    <p>오디오를 일정 길이로 잘라 조각마다 따로 인식합니다. 가장 단순하지만 조각 경계에서 단어가 잘리고 앞 조각의 문맥을 쓰지 못합니다. Transcribe 2도 긴 파일은 이렇게 잘라 처리하는데, 3초 조각으로 줄여 스트리밍에 쓰면 Nano 기준 CER이 6.54%까지 올라갔습니다.</p>
+    <p>오디오를 일정 길이로 잘라 조각마다 따로 인식합니다. 가장 단순하지만 조각 경계에서 단어가 잘리고 앞 조각의 문맥을 쓰지 못합니다. Transcribe&nbsp;2도 긴 파일은 이렇게 잘라 처리하는데, 3초 조각으로 줄여 스트리밍에 쓰면 Nano 기준 CER이 6.54%까지 올라갔습니다.</p>
     <h3>LocalAgreement</h3>
     <p>매 단계 처음부터 다시 인식하고 연속한 두 번의 결과가 똑같이 낸 앞부분만 확정합니다. <a href="https://arxiv.org/abs/2005.11185">Liu 등(2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup>이 제안했고 <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup>이 Whisper에 적용했습니다. 두 결과가 맞아야 하므로 확정이 한 단계씩 늦습니다.</p>
     <h3>캐시 기반</h3>
@@ -124,7 +126,7 @@
   </div>
   <div lang="en">
     <h3>Fixed cuts</h3>
-    <p>Cut the audio into pieces of fixed length and recognize each on its own. This is the simplest method, but it cuts words at the boundaries, and no piece sees the one before. Transcribe 2 itself splits long files this way. With 3 s pieces for streaming, Nano's CER rose to 6.54%.</p>
+    <p>Cut the audio into pieces of fixed length and recognize each on its own. This is the simplest method, but it cuts words at the boundaries, and no piece sees the one before. Transcribe&nbsp;2 itself splits long files this way. With 3 s pieces for streaming, Nano's CER rose to 6.54%.</p>
     <h3>LocalAgreement</h3>
     <p>Re-run recognition from the start at every step, and commit only the prefix that two consecutive runs agree on. <a href="https://arxiv.org/abs/2005.11185">Liu et al. (2020)</a><sup class="cite"><a href="#ref-6">[6]</a></sup> proposed it, and <a href="https://github.com/ufal/whisper_streaming">whisper_streaming</a><sup class="cite"><a href="#ref-5">[5]</a></sup> applied it to Whisper. Because two runs must agree, commits trail by one step.</p>
     <h3>Cache-aware</h3>
@@ -140,7 +142,7 @@
         <tr><th class="left" scope="row">매 단계 인코더 입력</th><td class="left">새 조각</td><td class="left">처음부터 전부</td><td class="left">새 조각 + 캐시</td><td class="left">처음부터 전부 + 무음 0.32초</td></tr>
         <tr><th class="left" scope="row">확정 규칙</th><td class="left">조각 전체</td><td class="left">연속 두 결과의 공통 앞부분</td><td class="left">조각마다 즉시</td><td class="left">어텐션이 끝에서 임계값보다 먼 토큰</td></tr>
         <tr><th class="left" scope="row">모델 재학습</th><td class="left">불필요</td><td class="left">불필요</td><td class="left">필요</td><td class="left">불필요</td></tr>
-        <tr><th class="left" scope="row">아래 비교</th><td class="left">Transcribe 2, 3초 조각</td><td class="left">whisper_streaming</td><td class="left">Nemotron 3.5 Streaming</td><td class="left">이 패키지, SimulStreaming(무음 없음)</td></tr>
+        <tr><th class="left" scope="row">아래 비교</th><td class="left">Transcribe&nbsp;2, 3초 조각</td><td class="left">whisper_streaming</td><td class="left">Nemotron 3.5 Streaming</td><td class="left">이 패키지, SimulStreaming(무음 없음)</td></tr>
       </tbody>
     </table>
   </div>
@@ -152,7 +154,7 @@
         <tr><th class="left" scope="row">Encoder input per step</th><td class="left">new piece</td><td class="left">everything from the start</td><td class="left">new chunk + cache</td><td class="left">everything + 0.32 s silence</td></tr>
         <tr><th class="left" scope="row">Commit rule</th><td class="left">whole piece</td><td class="left">prefix shared by two runs</td><td class="left">every chunk at once</td><td class="left">tokens attending farther than the threshold from the end</td></tr>
         <tr><th class="left" scope="row">Retraining</th><td class="left">no</td><td class="left">no</td><td class="left">yes</td><td class="left">no</td></tr>
-        <tr><th class="left" scope="row">Compared below</th><td class="left">Transcribe 2, 3 s pieces</td><td class="left">whisper_streaming</td><td class="left">Nemotron 3.5 Streaming</td><td class="left">this package; SimulStreaming (no silence)</td></tr>
+        <tr><th class="left" scope="row">Compared below</th><td class="left">Transcribe&nbsp;2, 3 s pieces</td><td class="left">whisper_streaming</td><td class="left">Nemotron 3.5 Streaming</td><td class="left">this package; SimulStreaming (no silence)</td></tr>
       </tbody>
     </table>
   </div>
@@ -171,7 +173,9 @@
   <figure class="dgm">
     <div class="scroll" lang="ko"><!--svg:d2-ko--></div>
     <div class="scroll" lang="en"><!--svg:d2-en--></div>
+    <p class="swipe" lang="ko" aria-hidden="true">옆으로 밀어서 전체를 보세요 →</p>
     <figcaption lang="ko">토큰 위치는 그 토큰을 만들 때 어텐션이 가장 강했던 오디오 프레임입니다. 그림은 설명용으로 위치를 단순화했습니다.</figcaption>
+    <p class="swipe" lang="en" aria-hidden="true">Swipe sideways to see it all →</p>
     <figcaption lang="en">Each token sits over the audio frame its attention pointed at most. The figure simplifies the positions.</figcaption>
   </figure>
   <div lang="ko">
@@ -182,9 +186,9 @@
       <li><b>멈춤 판정.</b> 토큰마다 어텐션이 가장 강한 프레임을 봅니다. 그 프레임이 실제 오디오 끝(무음 이전)에서 0.64초 안쪽이면 멈춥니다. 그 토큰은 버리고 다음 단계에 다시 만듭니다.</li>
     </ol>
     <h3>왜 무음을 붙이나</h3>
-    <p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면, 달라진 글자의 66%가 입력 끝 근처에서 확정된 글자였습니다. 오디오가 뚝 잘린 경계를 모델이 잘 다루지 못한다는 뜻입니다. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup>는 입력을 항상 30초로 맞추려 0을 채우기 때문에 이 문제가 덜한데, Transcribe 2는 받은 길이 그대로 인코딩하므로 같은 조건을 직접 만들어 준 것입니다. 길이는 dev 세트에서 0.16, 0.32, 0.64, 1.28초를 비교해 골랐습니다.</p>
+    <p>스트리밍 결과를 오프라인 결과와 글자 단위로 맞춰 보면, 달라진 글자의 66%가 입력 끝 근처에서 확정된 글자였습니다. 오디오가 뚝 잘린 경계를 모델이 잘 다루지 못한다는 뜻입니다. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup>는 입력을 항상 30초로 맞추려 0을 채우기 때문에 이 문제가 덜한데, Transcribe&nbsp;2는 받은 길이 그대로 인코딩하므로 같은 조건을 직접 만들어 준 것입니다. 길이는 dev 세트에서 0.16, 0.32, 0.64, 1.28초를 비교해 골랐습니다.</p>
     <h3>어떤 어텐션 헤드를 보나</h3>
-    <p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 헤드를 모두 평균합니다(<a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> 기본값). 정답 문장을 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니, 2B에서는 이 기본값이 62%만 맞았습니다. 그래서 2B는 dev에서 잘 맞은 헤드 6개(97%)를 씁니다. Nano는 기본값이 이미 95%라 그대로 둡니다.</p>
+    <p>AlignAtt는 보통 디코더 끝에서 두 번째 층의 헤드를 모두 평균합니다(<a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> 기본값). 정답 문장을 넣고 각 헤드가 실제로 그 단어 구간을 보는지 재 보니, 2B에서는 이 기본값이 62%만 맞았습니다. 그래서 2B는 dev에서 잘 맞은 헤드 6개(97%)를 씁니다. Nano<sup class="cite"><a href="#ref-2">[2]</a></sup>는 기본값이 이미 95%라 그대로 둡니다.</p>
   </div>
   <div lang="en">
     <ol>
@@ -194,9 +198,9 @@
       <li><b>Stop check.</b> For each token, take the frame its attention points at most. If that frame is within 0.64 s of the real end of the audio (before the silence), stop. That token is dropped and produced again at the next step.</li>
     </ol>
     <h3>Why silence</h3>
-    <p>Aligning streaming output with offline output character by character, 66% of the characters that differed were committed near the end of the input. The model handles the abrupt edge of cut audio badly. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup> suffers less because it always pads its input to 30 s with zeros. Transcribe 2 encodes exactly what arrived, so the package creates the same condition. The length was chosen on the dev set among 0.16, 0.32, 0.64 and 1.28 s.</p>
+    <p>Aligning streaming output with offline output character by character, 66% of the characters that differed were committed near the end of the input. The model handles the abrupt edge of cut audio badly. <a href="https://arxiv.org/abs/2212.04356">Whisper</a><sup class="cite"><a href="#ref-10">[10]</a></sup> suffers less because it always pads its input to 30 s with zeros. Transcribe&nbsp;2 encodes exactly what arrived, so the package creates the same condition. The length was chosen on the dev set among 0.16, 0.32, 0.64 and 1.28 s.</p>
     <h3>Which attention heads</h3>
-    <p>AlignAtt usually averages all heads of the second-to-last decoder layer (the <a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> default). Teacher-forcing the reference and checking whether each head points at the word being spoken, that default was right only 62% of the time on 2B. So 2B uses six heads that did well on dev (97%). Nano's default already gets 95% and is kept.</p>
+    <p>AlignAtt usually averages all heads of the second-to-last decoder layer (the <a href="https://github.com/NVIDIA/NeMo">NeMo</a><sup class="cite"><a href="#ref-4">[4]</a></sup> default). Teacher-forcing the reference and checking whether each head points at the word being spoken, that default was right only 62% of the time on 2B. So 2B uses six heads that did well on dev (97%). Nano's<sup class="cite"><a href="#ref-2">[2]</a></sup> default already gets 95% and is kept.</p>
   </div>
 </section>
 
@@ -213,57 +217,75 @@
   <div class="tables" id="t-compare">
   <div class="scroll" lang="ko">
     <table class="paper summary">
-      <caption><b>표 2.</b> 전체 비교. FLEURS 한국어 test 382문장, 낮을수록 좋음. 열마다 가장 좋은 값은 <b>굵게</b>, 두 번째는 <u>밑줄</u>.</caption>
+      <caption><b>표 2.</b> 전체 비교. FLEURS 한국어 test 382문장, 낮을수록 좋음. 지연은 계산 시간을 뺀 값입니다(<a href="#limits">한계</a> 참고). 스트리밍 행에서 열마다 가장 좋은 값은 <strong>굵게</strong>, 두 번째는 <u>밑줄</u>.</caption>
       <thead><tr><th class="left" scope="col">시스템</th><th class="left" scope="col">설정</th><th class="num" scope="col">CER (%) ↓</th><th class="num" scope="col">지연 (초) ↓</th></tr></thead>
       <tbody>
-        <tr class="group"><th class="left" colspan="4" scope="rowgroup">이 패키지: Transcribe 2 + AlignAtt + 무음 패딩</th></tr>
-        <tr><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code> (0.32초)</td><td class="num"><u>2.14</u></td><td class="num">0.26</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64초)</td><td class="num"><b>1.73</b></td><td class="num">0.58</td></tr>
-        <tr><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code> (0.32초)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64초)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">이 패키지: Transcribe&nbsp;2 + AlignAtt + 무음 패딩 (<code>latency</code> 프리셋)</th></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left"><code>low</code> (0.32초)</td><td class="num">2.14</td><td class="num">0.26</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64초)</td><td class="num"><u>1.73</u></td><td class="num">0.58</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28초)</td><td class="num"><b>1.52</b></td><td class="num">1.22</td></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left"><code>low</code> (0.32초)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64초)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28초)</td><td class="num">2.51</td><td class="num">1.30</td></tr>
         <tr class="group"><th class="left" colspan="4" scope="rowgroup">같은 시뮬레이터: AlignAtt, 무음 패딩 없음</th></tr>
         <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">임계값 0.32초</td><td class="num">3.17</td><td class="num">0.27</td></tr>
         <tr><th class="left" scope="row"></th><td class="left">임계값 0.64초</td><td class="num">2.77</td><td class="num">0.59</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">임계값 1.28초</td><td class="num">2.29</td><td class="num">1.22</td></tr>
         <tr class="group"><th class="left" colspan="4" scope="rowgroup">스트리밍 전용 모델: 캐시 기반</th></tr>
         <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">청크 80 ms</td><td class="num">5.13</td><td class="num"><b>0.09</b></td></tr>
         <tr><th class="left" scope="row"></th><td class="left">청크 320 ms</td><td class="num">4.71</td><td class="num"><u>0.15</u></td></tr>
         <tr><th class="left" scope="row"></th><td class="left">청크 560 ms</td><td class="num">4.53</td><td class="num">0.25</td></tr>
         <tr><th class="left" scope="row"></th><td class="left">청크 1120 ms</td><td class="num">4.47</td><td class="num">0.50</td></tr>
-        <tr class="group"><th class="left" colspan="4" scope="rowgroup">공식 구현: 최소 청크 1.0초, VAD</th></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt</td><td class="num">4.78</td><td class="num">0.64</td></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt</td><td class="num">7.91</td><td class="num">0.71</td></tr>
-        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2</td><td class="num">23.17</td><td class="num">1.69</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">공식 구현: VAD 사용</th></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt, 최소 청크 0.5초</td><td class="num">7.06</td><td class="num">0.39</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">AlignAtt, 최소 청크 1.0초</td><td class="num">4.78</td><td class="num">0.64</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt, 최소 청크 1.0초</td><td class="num">7.91</td><td class="num">0.71</td></tr>
+        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2, 최소 청크 1.0초</td><td class="num">23.17</td><td class="num">1.69</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">참고: 오프라인 (발화 전체를 한 번에 인식)</th></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left">오프라인</td><td class="num">1.44</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left">오프라인</td><td class="num">1.98</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">오프라인</td><td class="num">2.08</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">오프라인</td><td class="num">4.72</td><td class="num">–</td></tr>
       </tbody>
     </table>
   </div>
   <div class="scroll" lang="en">
     <table class="paper summary">
-      <caption><b>Table 2.</b> Full comparison. FLEURS Korean test, 382 sentences. Lower is better. Best value per column in <b>bold</b>, second <u>underlined</u>.</caption>
+      <caption><b>Table 2.</b> Full comparison. FLEURS Korean test, 382 sentences. Lower is better. Delay excludes compute time (see <a href="#limits-en">Limits</a>). Among streaming rows, the best value per column is in <strong>bold</strong> and the second is <u>underlined</u>.</caption>
       <thead><tr><th class="left" scope="col">System</th><th class="left" scope="col">Setting</th><th class="num" scope="col">CER (%) ↓</th><th class="num" scope="col">Delay (s) ↓</th></tr></thead>
       <tbody>
-        <tr class="group"><th class="left" colspan="4" scope="rowgroup">This package: Transcribe 2 + AlignAtt + silence padding</th></tr>
-        <tr><th class="left" scope="row">Transcribe 2 2B</th><td class="left"><code>latency="low"</code> (0.32 s)</td><td class="num"><u>2.14</u></td><td class="num">0.26</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64 s)</td><td class="num"><b>1.73</b></td><td class="num">0.58</td></tr>
-        <tr><th class="left" scope="row">Transcribe 2 Nano</th><td class="left"><code>latency="low"</code> (0.32 s)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
-        <tr><th class="left" scope="row"></th><td class="left"><code>latency="balanced"</code> (0.64 s)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">This package: Transcribe&nbsp;2 + AlignAtt + silence padding (<code>latency</code> presets)</th></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left"><code>low</code> (0.32 s)</td><td class="num">2.14</td><td class="num">0.26</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64 s)</td><td class="num"><u>1.73</u></td><td class="num">0.58</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28 s)</td><td class="num"><b>1.52</b></td><td class="num">1.22</td></tr>
+        <tr><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left"><code>low</code> (0.32 s)</td><td class="num">3.57</td><td class="num">0.34</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>balanced</code> (0.64 s)</td><td class="num">3.12</td><td class="num">0.66</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left"><code>accurate</code> (1.28 s)</td><td class="num">2.51</td><td class="num">1.30</td></tr>
         <tr class="group"><th class="left" colspan="4" scope="rowgroup">Same simulator: AlignAtt, no silence padding</th></tr>
         <tr><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">threshold 0.32 s</td><td class="num">3.17</td><td class="num">0.27</td></tr>
         <tr><th class="left" scope="row"></th><td class="left">threshold 0.64 s</td><td class="num">2.77</td><td class="num">0.59</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">threshold 1.28 s</td><td class="num">2.29</td><td class="num">1.22</td></tr>
         <tr class="group"><th class="left" colspan="4" scope="rowgroup">Trained for streaming: cache-aware</th></tr>
         <tr><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">chunk 80 ms</td><td class="num">5.13</td><td class="num"><b>0.09</b></td></tr>
         <tr><th class="left" scope="row"></th><td class="left">chunk 320 ms</td><td class="num">4.71</td><td class="num"><u>0.15</u></td></tr>
         <tr><th class="left" scope="row"></th><td class="left">chunk 560 ms</td><td class="num">4.53</td><td class="num">0.25</td></tr>
         <tr><th class="left" scope="row"></th><td class="left">chunk 1120 ms</td><td class="num">4.47</td><td class="num">0.50</td></tr>
-        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Official implementations: min chunk 1.0 s, VAD</th></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt</td><td class="num">4.78</td><td class="num">0.64</td></tr>
-        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt</td><td class="num">7.91</td><td class="num">0.71</td></tr>
-        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2</td><td class="num">23.17</td><td class="num">1.69</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Official implementations, with VAD</th></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3</th><td class="left">AlignAtt, min chunk 0.5 s</td><td class="num">7.06</td><td class="num">0.39</td></tr>
+        <tr><th class="left" scope="row"></th><td class="left">AlignAtt, min chunk 1.0 s</td><td class="num">4.78</td><td class="num">0.64</td></tr>
+        <tr><th class="left" scope="row">SimulStreaming large-v3-turbo</th><td class="left">AlignAtt, min chunk 1.0 s</td><td class="num">7.91</td><td class="num">0.71</td></tr>
+        <tr><th class="left" scope="row">whisper_streaming large-v3-turbo</th><td class="left">LocalAgreement-2, min chunk 1.0 s</td><td class="num">23.17</td><td class="num">1.69</td></tr>
+        <tr class="group"><th class="left" colspan="4" scope="rowgroup">Reference: offline (whole utterance at once)</th></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 2B</th><td class="left">offline</td><td class="num">1.44</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Transcribe&nbsp;2 Nano</th><td class="left">offline</td><td class="num">1.98</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Whisper large-v3-turbo</th><td class="left">offline</td><td class="num">2.08</td><td class="num">–</td></tr>
+        <tr class="ref"><th class="left" scope="row">Nemotron 3.5 Streaming 0.6B</th><td class="left">offline</td><td class="num">4.72</td><td class="num">–</td></tr>
       </tbody>
     </table>
   </div>
   </div>
-  <p class="note" lang="ko">Whisper는 입력을 원래 30초로 채우므로 무음 패딩을 넣지 않았습니다. 오프라인 기준: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
-  <p class="note" lang="en">Whisper already pads its input to 30 s, so we added no silence. Offline, for reference: 2B 1.44%, Nano 1.98%, Whisper turbo 2.08%, Nemotron 4.72%.</p>
+  <p class="note" lang="ko">Whisper는 입력을 원래 30초로 채우므로 무음 패딩을 넣지 않았습니다.</p>
+  <p class="note" lang="en">Whisper already pads its input to 30 s, so we added no silence.</p>
 
   <div lang="ko">
     <h3>짝지어 본 차이</h3>
@@ -272,20 +294,20 @@
       <li>2B(<code>low</code>)가 같은 지연대의 Whisper turbo보다 1.03%p 낮습니다 [0.71, 1.37].</li>
       <li>Nano(<code>low</code>, 0.34초)가 Nemotron 560 ms(0.25초)보다 0.96%p 낮습니다 [0.13, 1.64]. 지연은 Nemotron이 0.09초 짧습니다.</li>
       <li>2B(<code>balanced</code>)가 SimulStreaming large-v3보다 3.05%p 낮습니다 [2.19, 4.04].</li>
-      <li>Nano(<code>balanced</code>)와 Whisper turbo(thr 0.64)는 차이가 있다고 말할 수 없습니다.</li>
+      <li>Nano(<code>balanced</code>)와 Whisper turbo(임계값 0.64초)는 차이가 있다고 말할 수 없습니다.</li>
     </ul>
-    <p>Nemotron은 0.1초 안에 글자를 띄울 수 있어 지연에서는 앞섭니다. 매 단계 다시 인코딩하는 방식으로는 이만큼 짧게 만들기 어렵습니다. 대신 지연을 0.25초 넘게 허용할 수 있다면 Transcribe 2 쪽이 정확합니다. SimulStreaming은 마지막에 같은 문장을 통째로 반복하는 경우가 있었고 whisper_streaming은 faster-whisper의 온도 폴백 때문에 결과가 자주 무너졌습니다.</p>
+    <p>Nemotron은 0.1초 안에 글자를 띄울 수 있어 지연에서는 앞섭니다. 매 단계 다시 인코딩하는 방식으로는 이만큼 짧게 만들기 어렵습니다. 대신 지연을 0.25초 넘게 허용할 수 있다면 Transcribe&nbsp;2 쪽이 정확합니다. SimulStreaming은 마지막에 같은 문장을 통째로 반복하는 경우가 있었고 whisper_streaming은 faster-whisper의 온도 폴백 때문에 결과가 자주 무너졌습니다.</p>
   </div>
   <div lang="en">
     <h3>Paired differences</h3>
     <p>95% intervals of the CER difference, pairing the same sentences (<a href="https://pypi.org/project/kocer/">kocer</a><sup class="cite"><a href="#ref-12">[12]</a></sup> paired bootstrap, 10,000 resamples):</p>
     <ul>
       <li>2B (<code>low</code>) is 1.03 points below Whisper turbo at the same delay [0.71, 1.37].</li>
-      <li>Nano (<code>low</code>, 0.34 s) is 0.96 points below Nemotron 560 ms (0.25 s) [0.13, 1.64]; Nemotron is 0.09 s faster.</li>
+      <li>Nano (<code>low</code>, 0.34 s) is 0.96 points below Nemotron 560 ms (0.25 s) [0.13, 1.64]. Nemotron is 0.09 s faster.</li>
       <li>2B (<code>balanced</code>) is 3.05 points below SimulStreaming large-v3 [2.19, 4.04].</li>
-      <li>Nano (<code>balanced</code>) and Whisper turbo (thr 0.64) show no significant difference.</li>
+      <li>Nano (<code>balanced</code>) and Whisper turbo (threshold 0.64 s) show no significant difference.</li>
     </ul>
-    <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe 2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end, and whisper_streaming often broke down because of faster-whisper's temperature fallback.</p>
+    <p>Nemotron can show text within 0.1 s, which re-encoding at every step cannot match. Where 0.25 s or more is acceptable, Transcribe&nbsp;2 is more accurate. SimulStreaming sometimes repeated a whole sentence at the end, and whisper_streaming often broke down because of faster-whisper's temperature fallback.</p>
   </div>
 </section>
 
@@ -323,7 +345,7 @@ final = asr.finish()</code></pre>
     <ul>
       <li>데이터: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> 한국어 test 382문장(80분). 설정은 모두 dev 226문장(test와 겹치는 문장 없음)에서 골랐고 test는 최종 설정으로 한 번만 돌렸습니다.</li>
       <li>CER: kocer 0.5.3. 숫자와 한글 수사를 같게 보고, 괄호 속 로마자 병기는 뺍니다. <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">오프라인 벤치마크</a><sup class="cite"><a href="#ref-14">[14]</a></sup>와 같은 방식입니다.</li>
-      <li>지연: 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 끝난 시각을 뺀 값의 글자 평균. 단어 시각은 Transcribe 2의 정렬 기능으로 구했습니다.</li>
+      <li>지연: 글자가 화면에 뜬 시각에서 그 글자가 속한 정답 단어가 끝난 시각을 뺀 값의 글자 평균. 단어 시각은 Transcribe&nbsp;2의 정렬 기능으로 구했습니다.</li>
       <li>공통: 0.5초 단위, 말소리가 잡힌 첫 단계는 건너뛰고 두 번째 단계부터 출력, <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup>가 말소리를 잡기 전에는 디코딩하지 않음. RTX 4090, bfloat16, 탐욕 디코딩.</li>
     </ul>
     <h3 id="limits">한계</h3>
@@ -340,10 +362,10 @@ final = asr.finish()</code></pre>
     <ul>
       <li>Data: <a href="https://arxiv.org/abs/2205.12446">FLEURS</a><sup class="cite"><a href="#ref-11">[11]</a></sup> Korean test, 382 sentences (80 min). We chose every setting on the 226-sentence dev split (no sentence shared with test) and ran test once with the final settings.</li>
       <li>CER: kocer 0.5.3, digits and Hangul numerals read alike, Latin glosses in parentheses dropped, as in the <a href="https://june-oh.github.io/transcribe2-korean-benchmark/">offline benchmark</a><sup class="cite"><a href="#ref-14">[14]</a></sup>.</li>
-      <li>Delay: time a character appears minus the end of the reference word it belongs to, averaged over characters. Word times come from Transcribe 2's aligner.</li>
+      <li>Delay: time a character appears minus the end of the reference word it belongs to, averaged over characters. Word times come from Transcribe&nbsp;2's aligner.</li>
       <li>Shared: 0.5 s steps, output from the second step with speech, no decoding before <a href="https://github.com/snakers4/silero-vad">Silero VAD</a><sup class="cite"><a href="#ref-13">[13]</a></sup> hears speech. RTX 4090, bfloat16, greedy decoding.</li>
     </ul>
-    <h3>Limits</h3>
+    <h3 id="limits-en">Limits</h3>
     <ul>
       <li>The delays leave out compute time. The same code measured RTF 0.11 in one session and 0.23 in another, so compute was left out to compare systems fairly.</li>
       <li>Korean only. The model supports 14 languages, but the padding length and the 2B heads were chosen on Korean dev.</li>
@@ -358,8 +380,8 @@ final = asr.finish()</code></pre>
   <h2 lang="ko">출처</h2>
   <h2 lang="en">Sources</h2>
   <ol class="refs">
-    <li id="ref-1">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe 2</a> (model card).</li>
-    <li id="ref-2">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a> (model card).</li>
+    <li id="ref-1">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0">Cohere Transcribe&nbsp;2</a> (model card).</li>
+    <li id="ref-2">Cohere Labs. <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe&nbsp;2 Nano</a> (model card).</li>
     <li id="ref-3">S. Papi, M. Turchi, M. Negri. <a href="https://arxiv.org/abs/2305.11408">AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation</a>. Interspeech 2023.</li>
     <li id="ref-4">NVIDIA. <a href="https://github.com/NVIDIA/NeMo">NeMo</a>: Canary streaming inference (AlignAtt and Wait-k policies).</li>
     <li id="ref-5">D. Macháček, R. Dabre, O. Bojar. <a href="https://arxiv.org/abs/2307.14743">Turning Whisper into Real-Time Transcription System</a>. IJCNLP-AACL 2023 demo. Code: <a href="https://github.com/ufal/whisper_streaming">ufal/whisper_streaming</a>.</li>
@@ -371,7 +393,7 @@ final = asr.finish()</code></pre>
     <li id="ref-11">A. Conneau, M. Ma, S. Khanuja et al. <a href="https://arxiv.org/abs/2205.12446">FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech</a>. SLT 2022.</li>
     <li id="ref-12"><a href="https://pypi.org/project/kocer/">kocer</a> 0.5.3, Korean CER with number normalization (PyPI).</li>
     <li id="ref-13">Silero Team. <a href="https://github.com/snakers4/silero-vad">Silero VAD</a>.</li>
-    <li id="ref-14"><a href="https://june-oh.github.io/transcribe2-korean-benchmark/">Korean ASR benchmark: Cohere Transcribe 2 and Whisper</a> (the offline benchmark this builds on).</li>
+    <li id="ref-14"><a href="https://june-oh.github.io/transcribe2-korean-benchmark/">Korean ASR benchmark: Cohere Transcribe&nbsp;2 and Whisper</a> (the offline benchmark this builds on).</li>
   </ol>
 </section>
 </main>

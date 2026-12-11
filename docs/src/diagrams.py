@@ -13,7 +13,7 @@ T = {
             ("고정 분할", ["조각마다 따로 인식,", "앞 조각 문맥 없음"]),
             ("LocalAgreement", ["매번 처음부터 다시 인식,", "두 번 연속 같은 부분만 확정"]),
             ("캐시 기반", ["새 조각만 인코딩,", "이전 상태는 캐시로 이어받음"]),
-            ("AlignAtt + 무음 패딩", ["매번 처음부터 + 무음 0.32초,", "끝에서 thr 안쪽은 미룸"]),
+            ("AlignAtt + 무음 패딩", ["매번 처음부터 + 무음 0.32초,", "끝에서 임계값 안쪽은 미룸"]),
         ],
         "axis": "받은 오디오 (초)",
         "step": "단계",
@@ -28,7 +28,7 @@ T = {
         "tokens": ["다리", "밑", "수직", "간격"],
         "audio": "받은 오디오",
         "pad": "무음 0.32초",
-        "thr": "thr 0.64초",
+        "thr": "임계값 0.64초",
         "end": "실제 끝",
         "committed": "확정",
         "stopped": "멈춤, 다음 단계에 다시",
@@ -42,7 +42,7 @@ T = {
             ("Fixed cuts", ["each piece on its own,", "no context from before"]),
             ("LocalAgreement", ["re-run from the start,", "commit what two runs agree on"]),
             ("Cache-aware", ["encode only the new chunk,", "carry state in a cache"]),
-            ("AlignAtt + padding", ["re-run from the start + 0.32 s,", "hold back the last thr"]),
+            ("AlignAtt + padding", ["re-run from the start + 0.32 s,", "hold back within threshold"]),
         ],
         "axis": "audio received (s)",
         "step": "step",
@@ -57,7 +57,7 @@ T = {
         "tokens": ["다리", "밑", "수직", "간격"],
         "audio": "audio received",
         "pad": "0.32 s silence",
-        "thr": "thr 0.64 s",
+        "thr": "threshold 0.64 s",
         "end": "real end",
         "committed": "committed",
         "stopped": "stop, retry next step",
@@ -72,7 +72,7 @@ STYLE = """
   .dg .sub { font-size: 12px; fill: var(--ink-2); }
   .dg .tick { font-size: 12px; fill: var(--ink-2); font-family: var(--font-code); }
   .dg .lab { font-size: 12px; fill: var(--ink-2); }
-  .dg .lab.acc { fill: var(--accent); font-weight: 600; }
+  .dg .lab.acc { fill: var(--accent-text); font-weight: 600; }
   .dg .tok { font-size: 14px; font-weight: 600; }
   .dg .rule { stroke: var(--rule); stroke-width: 1; fill: none; }
   .dg .base { stroke: var(--ink-2); stroke-width: 1; fill: none; }

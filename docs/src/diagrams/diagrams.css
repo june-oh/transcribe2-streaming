@@ -4,7 +4,7 @@
   .dg .sub { font-size: 12px; fill: var(--ink-2); }
   .dg .tick { font-size: 12px; fill: var(--ink-2); font-family: var(--font-code); }
   .dg .lab { font-size: 12px; fill: var(--ink-2); }
-  .dg .lab.acc { fill: var(--accent); font-weight: 600; }
+  .dg .lab.acc { fill: var(--accent-text); font-weight: 600; }
   .dg .tok { font-size: 14px; font-weight: 600; }
   .dg .rule { stroke: var(--rule); stroke-width: 1; fill: none; }
   .dg .base { stroke: var(--ink-2); stroke-width: 1; fill: none; }

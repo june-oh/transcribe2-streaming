@@ -38,7 +38,7 @@
   <text x="787" y="294" class="lab acc" text-anchor="middle">0.32 s silence</text>
   <line x1="736" y1="56" x2="736" y2="278" class="base"/>
   <text x="744" y="52" class="lab" text-anchor="start">real end</text>
-  <text x="633" y="60" class="lab acc" text-anchor="middle">thr 0.64 s</text>
+  <text x="633" y="60" class="lab acc" text-anchor="middle">threshold 0.64 s</text>
   <line x1="224" y1="128" x2="224" y2="230" class="link"/>
   <rect x="196" y="96" width="56" height="32" rx="6" class="box"/>
   <text x="224" y="117" class="tok" text-anchor="middle">다리</text>
