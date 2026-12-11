@@ -1,4 +1,4 @@
-"""CER versus delay plot for posts (seaborn), from docs/chart-data.json. English, no title.
+"""CER versus delay plot for posts (seaborn), from docs/chart-data.json. English.
 
     python docs/src/results_plot.py      # writes docs/assets/results-plot.png
 """
@@ -49,6 +49,8 @@ def main():
     handles, labels = ax.get_legend_handles_labels()
     ax.legend(handles[::-1], labels[::-1], loc="upper right", frameon=False, fontsize=12.5,
               handlelength=2.2, borderaxespad=0.2, labelcolor="#343a40")
+    ax.set_title("Streaming ASR on FLEURS Korean · test, 382 utterances", fontsize=15, color="#212529",
+                 loc="left", pad=16, weight="bold")
     ax.set_xlim(0, 1.4)
     ax.set_ylim(0, 7.6)
     ax.set_yticks(range(1, 8))
