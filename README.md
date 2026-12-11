@@ -72,12 +72,12 @@ Audio is processed in steps of 0.5 s. At each step:
 
 How this compares with the usual ways to stream an offline model:
 
-| Method | Encoder input per step | Commit rule | Retraining | Example |
+| | Fixed cuts | LocalAgreement | Cache-aware | **AlignAtt + silence** |
 |---|---|---|---|---|
-| Fixed cuts | the new piece only | all of it, once the piece ends | no | Transcribe 2 long-file chunking |
-| LocalAgreement | everything from the start | prefix shared by two consecutive runs | no | [whisper_streaming](https://github.com/ufal/whisper_streaming) |
-| Cache-aware | the new chunk + cached state | every chunk, right away | yes | [Nemotron 3.5 ASR Streaming](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) |
-| **AlignAtt + silence padding** | everything from the start + 0.32 s of silence | tokens whose attention is farther than the threshold from the end | no | **this package**; [SimulStreaming](https://github.com/ufal/SimulStreaming) is AlignAtt without the silence |
+| Encoder input per step | new piece | everything from the start | new chunk + cache | everything + 0.32 s silence |
+| Commit rule | whole piece | prefix shared by two runs | every chunk at once | tokens attending farther than the threshold from the end |
+| Retraining | no | no | yes | no |
+| Example | Transcribe 2 long-file chunking | [whisper_streaming](https://github.com/ufal/whisper_streaming) | [Nemotron 3.5 ASR Streaming](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | **this package**; [SimulStreaming](https://github.com/ufal/SimulStreaming) without silence |
 
 On Transcribe 2 2B the stop rule reads six cross-attention heads selected for alignment (the default heads of layer L−2 point at the spoken word only 62% of the time). The [write-up](https://june-oh.github.io/transcribe2-streaming/) explains this with diagrams and compares it with LocalAgreement, cache-aware and fixed-chunk streaming.
 
@@ -85,14 +85,14 @@ On Transcribe 2 2B the stop rule reads six cross-attention heads selected for al
 
 FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/kocer/). Delay is the mean time from the end of a spoken word to the moment its characters appear, compute time excluded.
 
-| Model | `latency` | CER | Delay |
-|---|---|---|---|
-| 2B | `low` (0.32 s) | 2.14% | 0.26 s |
-| 2B | `balanced` (0.64 s) | 1.73% | 0.58 s |
-| 2B | `accurate` (1.28 s) | 1.52% | 1.22 s |
-| Nano | `low` | 3.57% | 0.34 s |
-| Nano | `balanced` | 3.12% | 0.66 s |
-| Nano | `accurate` | 2.51% | 1.30 s |
+| Model | `latency` (threshold, s) | CER (%) | Delay (s) |
+|---|---|--:|--:|
+| 2B | `low` (0.32) | 2.14 | 0.26 |
+| | `balanced` (0.64) | 1.73 | 0.58 |
+| | `accurate` (1.28) | 1.52 | 1.22 |
+| Nano | `low` (0.32) | 3.57 | 0.34 |
+| | `balanced` (0.64) | 3.12 | 0.66 |
+| | `accurate` (1.28) | 2.51 | 1.30 |
 
 The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For reference, Nemotron 3.5 ASR Streaming 0.6B reaches 4.53% at 0.25 s on the same set. [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md) has the full comparison with confidence intervals, the settings that were tried and dropped, and the commands to rerun everything.
 

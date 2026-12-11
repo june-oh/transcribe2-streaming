@@ -304,9 +304,33 @@ tr.ours td, tr.ours th { font-weight: 700; }
 #trade-chart svg text { stroke: none; }
 .dg text { stroke: none; }
 
-.scroll.wrap th, .scroll.wrap td { white-space: normal; min-width: 7em; }
-.scroll.wrap th:first-child { min-width: 9em; }
-.scroll.wrap tr.ours > * { font-weight: 600; }
+/* paper tables (booktabs) */
+table.paper { width: auto; min-width: min(100%, 34rem); margin: 28px 0 28px; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+table.paper caption { caption-side: top; text-align: left; font-size: 14px; color: var(--ink-2); padding: 0 0 8px; white-space: normal; }
+table.paper caption b { color: var(--ink); font-weight: 700; margin-right: 4px; }
+table.paper th, table.paper td { border-bottom: 0; padding: 6px 16px 6px 0; background: none; font-weight: 400; }
+table.paper thead th { border-bottom: 1px solid var(--ink); color: var(--ink); font-weight: 600; }
+table.paper tbody tr:first-child > * { padding-top: 10px; }
+table.paper tbody tr:last-child > * { padding-bottom: 10px; }
+table.paper .num { text-align: right; }
+table.paper .left { text-align: left; }
+#t-methods table.paper th, #t-methods table.paper td { white-space: normal; min-width: 8em; }
+#t-methods table.paper tbody th { color: var(--ink-2); font-weight: 600; }
+table.paper code { background: none; padding: 0; font-size: 0.92em; }
+.tables table.paper td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 560px) {
+  table.paper { font-size: 13px; }
+  .tables table.paper th:nth-child(1) { width: 31%; }
+  .tables table.paper th:nth-child(2) { width: 33%; }
+  .tables table.paper th:nth-child(n+3) { width: 18%; }
+  table.paper th, table.paper td { padding-right: 8px; }
+}
+.tables { margin-top: 8px; }
+.tables table.paper { table-layout: fixed; width: min(100%, 44rem); }
+.tables table.paper th:nth-child(1) { width: 38%; }
+.tables table.paper th:nth-child(2) { width: 28%; }
+.tables table.paper th:nth-child(n+3) { width: 17%; }
+.tables table.paper th, .tables table.paper td { white-space: normal; }
 
 /* diagrams (generated) */
 .dg text { font-family: var(--font-body); fill: var(--ink); }
