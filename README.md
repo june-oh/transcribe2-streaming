@@ -10,23 +10,35 @@
 <p align="center">Live, word-by-word speech recognition from Cohere Transcribe 2.<br>No fine-tuning: an offline model, run as a streaming one.</p>
 
 <p align="center">
-  <a href="https://june-oh.github.io/transcribe2-streaming/">Write-up (한국어 / English)</a> ·
+  <a href="https://github.com/june-oh/transcribe2-streaming/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/june-oh/transcribe2-streaming/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
+  <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
+  <a href="https://june-oh.github.io/transcribe2-streaming/"><img alt="Write-up" src="https://img.shields.io/badge/write--up-한국어%20%7C%20English-informational"></a>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/README.ko.md">한국어</a> ·
+  <a href="https://june-oh.github.io/transcribe2-streaming/">Write-up</a> ·
   <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md">Experiments</a> ·
   <a href="#python-api">API</a>
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-dark.svg">
-  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s. Nano: 3.57% at 0.34 s. Whisper turbo in the same simulator: 3.17% at 0.27 s. Nemotron 3.5 Streaming: 4.53% at 0.25 s. SimulStreaming large-v3: 4.78% at 0.64 s.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/demo-dark.svg">
+  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/demo-light.svg" alt="Animated demo on a FLEURS Korean test sentence. Text from this package (Transcribe 2 2B, latency low) and from Nemotron 3.5 Streaming appears while the 9.6 s of audio arrive.">
 </picture>
+
+<sub>A FLEURS Korean test sentence, replayed from the benchmark logs at audio time. The sentence was drawn by a fixed rule, not picked: both systems make one error here. More sentences with audio are in the <a href="https://june-oh.github.io/transcribe2-streaming/#examples">write-up</a>.</sub>
 
 [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) is an offline encoder-decoder ASR model. Its encoder looks at the whole recording, so it normally answers only after the speaker stops. `transcribe2-streaming` turns it into a streaming recognizer that shows text while someone is still talking. Committed text is never rewritten.
 
 ## Install
 
 ```bash
-pip install transcribe2-streaming
+pip install git+https://github.com/june-oh/transcribe2-streaming
 ```
+
+The PyPI package (`pip install transcribe2-streaming`) is on its way. Until it appears, install from GitHub as above.
 
 Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We strongly recommend a CUDA GPU, because every step re-encodes all the audio received so far. The model weights (Apache-2.0) download from Hugging Face on first use: about 0.9 GB for Nano and 4.1 GB for 2B.
 
@@ -54,7 +66,39 @@ for chunk in microphone_chunks():             # your audio source
 final = asr.finish()                          # decodes the rest; resets the stream
 ```
 
-From the command line:
+### Output
+
+This is what `examples/file_simulation.py` prints for the sentence in the demo, with `--model 2b --latency low` on an RTX 4090. Each line is one 0.5 s step. Text only grows: committed text is never revised.
+
+```text
+[  2.0s] 일본의 핵
+[  2.5s] 일본의 핵 관련 정
+[  3.0s] 일본의 핵 관련 정보기관
+[  3.5s] 일본의 핵 관련 정보기관에 따르면
+[  4.0s] 일본의 핵 관련 정보기관에 따르면 방
+[  4.5s] 일본의 핵 관련 정보기관에 따르면 방사성 세
+[  5.0s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요
+[  5.5s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가
+[  6.0s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전
+[  6.5s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전소에서 검
+[  7.0s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전소에서 검출되었다고
+[  7.5s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전소에서 검출되었다고 한다
+[  8.0s] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전소에서 검출되었다고 한다.
+[final] 일본의 핵 관련 정보기관에 따르면 방사성 세슘과 요오드가 발전소에서 검출되었다고 한다.
+```
+
+The reference is "일본의 핵 관련 정부 기관에 따르면, ...". The model wrote 정보기관 for 정부 기관.
+
+### Microphone
+
+```bash
+pip install sounddevice
+python examples/mic.py --model nano --latency low
+```
+
+[`examples/`](https://github.com/june-oh/transcribe2-streaming/tree/main/examples) has the microphone loop and the file simulation above.
+
+### Command line
 
 ```bash
 transcribe2-stream speech.wav --model nano --latency balanced
@@ -82,6 +126,11 @@ How this compares with the usual ways to stream an offline model:
 On Transcribe 2 2B the stop rule reads six cross-attention heads selected for alignment (the default heads of layer L−2 point at the spoken word only 62% of the time). The [write-up](https://june-oh.github.io/transcribe2-streaming/) explains this with diagrams and compares it with LocalAgreement, cache-aware and fixed-chunk streaming.
 
 ## Accuracy
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-dark.svg">
+  <img src="https://raw.githubusercontent.com/june-oh/transcribe2-streaming/main/docs/assets/chart-light.svg" alt="CER against mean delay on FLEURS Korean. Transcribe 2 2B with this package reaches 2.14% CER at 0.26 s. Nano: 3.57% at 0.34 s. Whisper turbo in the same simulator: 3.17% at 0.27 s. Nemotron 3.5 Streaming: 4.53% at 0.25 s. SimulStreaming large-v3: 4.78% at 0.64 s.">
+</picture>
 
 FLEURS Korean test, 382 utterances, CER by [kocer](https://pypi.org/project/kocer/). Delay is the mean time from the end of a spoken word to the moment its characters appear, compute time excluded. Best per column in **bold**, second <ins>underlined</ins>.
 
@@ -133,12 +182,39 @@ The same models offline (whole utterance at once): 2B 1.44%, Nano 1.98%. For ref
 - **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the package drops the audio before the start of the last committed word, and that text becomes final. We joined 51 test utterances into five recordings of about 2 minutes. There, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`). The real-time factor was about 0.3 on an RTX 4090. The accuracy table above is per utterance.
 - **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
 
-## Citing the methods
+## Citation
+
+If you use this package, please cite it ([CITATION.cff](https://github.com/june-oh/transcribe2-streaming/blob/main/CITATION.cff)) and AlignAtt:
+
+```bibtex
+@software{transcribe2_streaming,
+  author  = {june-oh},
+  title   = {transcribe2-streaming: training-free streaming for Cohere Transcribe 2},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/june-oh/transcribe2-streaming}
+}
+
+@inproceedings{papi23_interspeech,
+  author    = {Sara Papi and Marco Turchi and Matteo Negri},
+  title     = {{AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation}},
+  booktitle = {Proc. Interspeech 2023},
+  pages     = {3974--3978},
+  year      = {2023},
+  doi       = {10.21437/Interspeech.2023-170}
+}
+```
+
+### Methods and data
 
 - AlignAtt: Papi, Turchi, Negri. [*AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation*](https://arxiv.org/abs/2305.11408). Interspeech 2023. Step and threshold defaults follow [NVIDIA NeMo](https://github.com/NVIDIA/NeMo)'s Canary streaming implementation.
 - Model: [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) and [Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano).
 - Evaluation data: Conneau et al. [*FLEURS*](https://arxiv.org/abs/2205.12446), 2022.
 
+## Contributing
+
+Bug reports and results on other languages are welcome. See [CONTRIBUTING.md](https://github.com/june-oh/transcribe2-streaming/blob/main/CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](https://github.com/june-oh/transcribe2-streaming/blob/main/CHANGELOG.md).
+
 ## License
 
-Code: [Apache-2.0](https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE). The Transcribe 2 weights are Apache-2.0 as well, and are not included in the package. FLEURS sentences in `results/` are © Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code: [Apache-2.0](https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE). The Transcribe 2 weights are Apache-2.0 as well, and are not included in the package. FLEURS sentences in `results/` and the audio clips in `docs/audio/` (MP3 copies) are © Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

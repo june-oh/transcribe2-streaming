@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got. Paste the full error.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Model and options
+      placeholder: 'StreamingTranscriber("nano", latency="balanced")'
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and GPU
+      placeholder: "transcribe2-streaming 0.1.0, transformers 5.27, torch 2.6, RTX 4090"
+    validations:
+      required: true

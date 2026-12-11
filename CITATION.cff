@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Please also cite AlignAtt (Papi et al., 2023), which the stop rule comes from."
+title: "transcribe2-streaming: training-free streaming for Cohere Transcribe 2"
+type: software
+authors:
+  - alias: june-oh
+version: 0.1.0
+date-released: 2026-12-10
+license: Apache-2.0
+repository-code: "https://github.com/june-oh/transcribe2-streaming"
+url: "https://june-oh.github.io/transcribe2-streaming/"
+keywords:
+  - speech recognition
+  - streaming ASR
+  - simultaneous speech recognition
+  - AlignAtt
+  - Korean
+references:
+  - type: conference-paper
+    title: "AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation"
+    authors:
+      - family-names: Papi
+        given-names: Sara
+      - family-names: Turchi
+        given-names: Marco
+      - family-names: Negri
+        given-names: Matteo
+    year: 2023
+    collection-title: "Proceedings of Interspeech 2023"
+    url: "https://arxiv.org/abs/2305.11408"

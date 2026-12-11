@@ -1,0 +1,17 @@
+name: Results on new data
+description: Share CER and delay on another language or data set
+labels: [results]
+body:
+  - type: input
+    id: data
+    attributes:
+      label: Data set, language and split
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Settings and results
+      description: Model, latency or threshold, pad, CER and mean delay. Say how you scored CER.
+    validations:
+      required: true

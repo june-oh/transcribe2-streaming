@@ -128,7 +128,10 @@ Nano, 0.64 s threshold, RTX 4090. The first recording's slowest step includes wa
 | `scripts/check_library.py` | The package against the simulator, utterance by utterance |
 | `scripts/check_long.py`, `score_long.py` | The package's sliding window on 2-minute recordings |
 | `scripts/run_test.sh`, `run_dev.sh`, `run_official.sh` | Every run, in order |
-| `docs/src/` | The write-up: `diagrams.py`, `chart.py`, `build.py` → `docs/index.html` |
+| `scripts/build_examples.py` | Draws three test sentences by a fixed rule and exports their timelines → `docs/examples.json`, `docs/audio/` |
+| `docs/src/` | The write-up: `diagrams.py`, `chart.py`, `demo.py`, `build.py` → `docs/index.html`, `docs/assets/demo-*.svg` |
+| `examples/` | `mic.py` (live microphone) and `file_simulation.py` (the README output) |
+| `results/SCHEMA.md` | Fields of every result file |
 | `results/{test,dev}/runs/*.jsonl.gz` | Every update of every utterance: arrival, shown time, compute, committed and displayed text |
 
 ## Reproduce
@@ -175,7 +178,14 @@ uv pip install --python cache/wstream-venv -r requirements-official.txt
 bash scripts/run_official.sh
 ```
 
-The scripts read uncompressed runs. To rescore the published ones without rerunning, unpack them first: `gunzip -k results/*/runs/*.gz`.
+`stream_kocer.py` reads the published `.jsonl.gz` runs directly, so `kocer.csv` can be rebuilt without rerunning (we checked that it comes out identical). The other scripts read uncompressed runs: unpack them first with `gunzip -k results/*/runs/*.gz`.
+
+The write-up examples and the README demo come from the same runs:
+
+```bash
+cache/kocer-venv/Scripts/python -X utf8 -I scripts/build_examples.py   # needs ffmpeg
+python docs/src/demo.py && python docs/src/build.py
+```
 
 Model revisions are pinned in `scripts/common.py` and `scripts/download_models.py`.
 

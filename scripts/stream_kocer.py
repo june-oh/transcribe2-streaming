@@ -5,6 +5,7 @@
 Writes results/<split>/kocer.csv.
 """
 import csv
+import gzip
 import json
 import re
 import unicodedata
@@ -26,14 +27,16 @@ def drop_gloss(text):
 
 def main():
     rows = []
-    for path in sorted(RUNS.glob("*.jsonl")):
+    paths = {p.name.removesuffix(".gz"): p for p in sorted(RUNS.glob("*.jsonl*"))}
+    for name, path in sorted(paths.items()):
         res = []
-        for line in open(path, encoding="utf-8"):
+        opener = gzip.open if path.suffix == ".gz" else open
+        for line in opener(path, "rt", encoding="utf-8"):
             u = json.loads(line)
             res.append(kocer.measure(drop_gloss(u["ref"]).lower(), drop_gloss(u["events"][-1][3]).lower()))
         errs, n = sum(x.errors for x in res), sum(x.ref_len for x in res)
         bad = sum(x.errors / max(1, x.ref_len) > 0.2 for x in res) / len(res)
-        rows.append({"run": path.stem, "utts": len(res), "kocer": errs / n, "bad_utt": bad})
+        rows.append({"run": name.removesuffix(".jsonl"), "utts": len(res), "kocer": errs / n, "bad_utt": bad})
     with open(STREAM_DIR / "kocer.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

@@ -14,6 +14,7 @@ def main():
     for name in ("d1-ko", "d1-en", "d2-ko", "d2-en"):
         html = html.replace(f"<!--svg:{name}-->", (SRC / "diagrams" / f"{name}.svg").read_text(encoding="utf-8"))
     html = html.replace("__CHART_DATA__", (DOCS / "chart-data.json").read_text(encoding="utf-8").replace("</", r"<\/"))
+    html = html.replace("__EXAMPLES_DATA__", (DOCS / "examples.json").read_text(encoding="utf-8").replace("</", r"<\/"))
     style = (SRC / "diagrams" / "diagrams.css").read_text(encoding="utf-8")
     css = (DOCS / "style.css").read_text(encoding="utf-8")
     marker = "/* diagrams (generated) */"

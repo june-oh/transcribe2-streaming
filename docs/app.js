@@ -132,6 +132,66 @@
     langButtons.forEach(function (lb) { lb.addEventListener("click", function () { b.textContent = label(); }); });
   });
 
+  // ── example sentences: committed text follows the audio clock ──
+  var exBox = document.getElementById("examples-list");
+  var exNode = document.getElementById("examples-data");
+  function textAt(steps, t) {
+    var out = "";
+    for (var i = 0; i < steps.length && steps[i][0] <= t + 1e-6; i++) out = steps[i][1];
+    return out;
+  }
+  function renderExamples() {
+    if (!exBox || !exNode) return;
+    var lang = root.dataset.lang || "ko";
+    var ex = JSON.parse(exNode.textContent).items;
+    exBox.textContent = "";
+    ex.forEach(function (item, n) {
+      var fig = document.createElement("figure");
+      fig.className = "ex";
+      var cap = document.createElement("figcaption");
+      cap.innerHTML = "<b>" + (lang === "en" ? "Sentence " : "문장 ") + (n + 1) + "</b> <span>" + item.dur.toFixed(1) + (lang === "en" ? " s" : "초") + "</span>";
+      fig.appendChild(cap);
+      var audio = document.createElement("audio");
+      audio.controls = true; audio.preload = "metadata"; audio.src = "audio/" + item.id + ".mp3";
+      audio.setAttribute("aria-label", (lang === "en" ? "Audio of sentence " : "문장 음성 ") + (n + 1));
+      fig.appendChild(audio);
+      var ref = document.createElement("p");
+      ref.className = "ex-ref";
+      ref.innerHTML = "<span>" + (lang === "en" ? "Reference" : "정답") + "</span>";
+      ref.appendChild(document.createTextNode(item.ref));
+      fig.appendChild(ref);
+      var rows = [];
+      var tbl = document.createElement("table");
+      tbl.className = "ex-rows";
+      item.systems.forEach(function (s) {
+        var tr = document.createElement("tr");
+        if (s.key === "2b" || s.key === "nano") tr.className = "pkg";
+        var th = document.createElement("th"); th.scope = "row"; th.textContent = s.label;
+        var td = document.createElement("td"); td.className = "ex-text"; td.textContent = s.steps.length ? s.steps[s.steps.length - 1][1] : "";
+        var c = document.createElement("td"); c.className = "num"; c.textContent = "CER " + s.cer.toFixed(1) + "%";
+        tr.appendChild(th); tr.appendChild(td); tr.appendChild(c); tbl.appendChild(tr);
+        rows.push([td, s.steps]);
+      });
+      fig.appendChild(tbl);
+      var raf = 0;
+      function paint() {
+        var t = audio.currentTime;
+        var done = audio.ended || (audio.paused && t === 0);
+        rows.forEach(function (r) { r[0].textContent = done ? (r[1].length ? r[1][r[1].length - 1][1] : "") : textAt(r[1], t); });
+      }
+      function loop() { paint(); if (!audio.paused) raf = requestAnimationFrame(loop); }
+      audio.addEventListener("play", function () {
+        exBox.querySelectorAll("audio").forEach(function (o) { if (o !== audio) o.pause(); });
+        cancelAnimationFrame(raf); loop();
+      });
+      audio.addEventListener("seeked", paint);
+      audio.addEventListener("ended", paint);
+      exBox.appendChild(fig);
+    });
+  }
+  langButtons.forEach(function (lb) { lb.addEventListener("click", renderExamples); });
+  renderExamples();
+
   syncToggle();
   setLang(root.dataset.lang || "ko");
 })();

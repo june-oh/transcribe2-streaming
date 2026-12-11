@@ -370,6 +370,30 @@ svg text.note-pt { font-size: 12px; font-weight: 700; fill: var(--accent-text); 
 }
 @media (max-width: 420px) { .brand span { display: none; } }
 
+/* example sentences */
+.examples { display: grid; gap: 28px; margin-top: 24px; max-width: 52rem; }
+.ex { margin: 0; padding-top: 16px; border-top: 1px solid var(--rule-strong); }
+.ex figcaption { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+.ex figcaption b { color: var(--ink); }
+.ex audio { width: 100%; max-width: 28rem; height: 36px; }
+.ex-ref { margin: 12px 0 6px; font-size: 15px; color: var(--ink-2); }
+.ex-ref span { display: inline-block; min-width: 3.5em; margin-right: 8px; font-size: 13px; font-weight: 600; }
+.ex-rows { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ex-rows th { width: 15rem; padding: 7px 12px 7px 0; text-align: left; font-weight: 400; font-size: 13px; color: var(--ink-2); vertical-align: top; position: static; background: none; }
+.ex-rows tr.pkg th { color: var(--accent-text); font-weight: 600; }
+.ex-rows td { padding: 6px 0; vertical-align: top; border-top: 1px solid var(--rule); }
+.ex-rows th { border-top: 1px solid var(--rule); }
+.ex-rows .ex-text { min-height: 1.5em; word-break: keep-all; text-align: left; font-weight: 400; color: var(--ink); white-space: normal; }
+.ex-rows th, .ex-rows td { font-variant-numeric: tabular-nums; border-bottom: 0; }
+.ex-rows { margin: 0; }
+.ex-rows td.num { width: 6.5rem; text-align: right; color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) {
+  .ex-rows tr { display: grid; grid-template-columns: 1fr auto; }
+  .ex-rows th { width: auto; padding-bottom: 0; }
+  .ex-rows td.ex-text { grid-column: 1 / -1; grid-row: 2; border-top: 0; padding-top: 2px; }
+  .ex-rows td.num { grid-row: 1; grid-column: 2; padding-top: 7px; }
+}
+
 /* diagrams (generated) */
 .dg text { font-family: var(--font-body); fill: var(--ink); }
   .dg .name { font-size: 15px; font-weight: 600; }
