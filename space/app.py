@@ -75,7 +75,7 @@ def all_updates(audio, model, language, latency):
 # ZeroGPU limits how many GPU calls a visitor may make, so a recording holds one GPU call for its whole
 # length. The browser's chunks reach that call through files in a per-recording folder: the call runs in
 # its own process, and the files are the one channel both processes share.
-LIVE_IDLE_S = 10  # end the GPU call if no audio arrives for this long
+LIVE_IDLE_S = 10  # once audio has arrived, end the GPU call if no more arrives for this long
 
 
 def live_session(folder, model, language, latency):
@@ -83,6 +83,7 @@ def live_session(folder, model, language, latency):
     folder = Path(folder)
     asr = prepare(model, language, latency)
     asr._vad = None  # the speech gate runs before audio is written here
+    yield []  # ready: the GPU is ours and the model is on it
     n, last = 0, time.monotonic()
     while True:
         chunk = folder / f"{n:05d}.npy"
@@ -91,7 +92,7 @@ def live_session(folder, model, language, latency):
             n, last = n + 1, time.monotonic()
             if updates:
                 yield updates
-        elif (folder / "end").exists() or time.monotonic() - last > LIVE_IDLE_S:
+        elif (folder / "end").exists() or time.monotonic() - last > (LIVE_IDLE_S if n else MAX_SECONDS):
             yield [asr.finish()]
             return
         else:
@@ -138,8 +139,15 @@ def stats_line(state, done=False):
     steps, compute = state["steps"], state["compute"]
     avg = f"{compute / steps * 1000:.0f} ms per step" if steps else "-"
     first = f"{state['first']:.1f} s" if state["first"] is not None else "-"
-    head = "Done." if done else ("Listening..." if state.get("live") else "Playing...")
-    gate = "" if state.get("open", True) else " · waiting for speech"
+    if done:
+        head = "Done."
+    elif not state.get("live"):
+        head = "Playing..."
+    elif not state.get("ready"):
+        head = "Starting the GPU... the first words wait until it is ready (often 5 to 20 s)."
+    else:
+        head = "Listening..."
+    gate = " · waiting for speech" if state.get("ready") and not state.get("open", True) else ""
     return (f"**{head}** Heard {state['heard'] / SR:.1f} s{state.get('note', '')}{gate} · "
             f"latency setting {LATENCY[state['latency']]} s · {avg} · first text at {first} · "
             f"{'GPU' if ON_GPU else 'CPU'}, {state['model']}")
@@ -184,19 +192,21 @@ LIVE = {}  # recording id -> {"folder", "updates", "thread"}
 def live_start(model, language_name, latency):
     from transcribe2_streaming.core import _Vad
     state = new_state(model, language_name, latency, live=True)
-    state.update(id=None, vad=_Vad(), pre=np.zeros(0, dtype=np.float32), open=False, written=0)
+    state.update(id=None, vad=_Vad(), pre=np.zeros(0, dtype=np.float32), open=False, ready=False, written=0)
+    live_open(state)  # get the GPU now, while the speaker starts talking
     return (state, *view(state))
 
 
 def live_open(state):
-    """First speech: start the GPU call for this recording."""
+    """Start the GPU call for this recording."""
     folder = tempfile.mkdtemp(prefix="live-")
-    rec = {"folder": folder, "updates": [], "error": None}
+    rec = {"folder": folder, "updates": [], "error": None, "ready": False}
 
     def consume():
         try:
             with MODEL_LOCK:
                 for updates in live_session(folder, state["model"], state["language"], state["latency"]):
+                    rec["ready"] = True
                     rec["updates"].extend(updates)
         except Exception as error:  # e.g. the visitor's ZeroGPU quota is used up
             rec["error"] = str(error) or type(error).__name__
@@ -219,6 +229,7 @@ def live_collect(state):
     rec = LIVE.get(state["id"])
     if rec is None:
         return
+    state["ready"] = rec["ready"]
     new, rec["updates"] = rec["updates"], []
     apply_updates(state, new)
     if rec["error"]:
@@ -236,9 +247,9 @@ def live_chunk(chunk, state):
     if not state["open"]:  # hold audio until the first speech, so silence does not reach the model
         state["pre"] = np.concatenate([state["pre"], audio])
         if not state["vad"].update(state["pre"], len(state["pre"])):
+            live_collect(state)
             return (*view(state), state)
         state["open"], audio, state["pre"] = True, state["pre"], None
-        live_open(state)
     live_write(state, audio)
     live_collect(state)
     return (*view(state), state)
@@ -247,7 +258,7 @@ def live_chunk(chunk, state):
 def live_stop(state):
     if state is None:
         return (*([gr.skip()] * 3), None)
-    rec = LIVE.get(state["id"]) if state["open"] else None
+    rec = LIVE.get(state["id"])
     if rec is not None:
         (Path(rec["folder"]) / "end").touch()
         rec["thread"].join(timeout=30)
