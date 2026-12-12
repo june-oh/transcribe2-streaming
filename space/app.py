@@ -302,7 +302,8 @@ DESCRIPTION = """
 
 Press **Record** and speak. The text appears while you talk, and text that has been shown is never revised.
 This is [Cohere Transcribe 2](https://huggingface.co/CohereLabs/cohere-transcribe-2.0), an offline model,
-streamed **with no fine-tuning**. On FLEURS Korean, the 2B model reaches 2.14% CER at 0.26 s latency.
+streamed **with no fine-tuning**. On FLEURS test with the 2B model: Korean 2.14% CER at 0.26 s delay,
+English 7.02% WER at 0.69 s (`balanced`). Settings were tuned on Korean only and used unchanged for English.
 [GitHub](https://github.com/june-oh/transcribe2-streaming) ·
 [results page](https://june-oh.github.io/transcribe2-streaming/) ·
 [Colab notebook](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb) ·

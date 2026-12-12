@@ -196,7 +196,7 @@ Offline: 2B 4.34%, Nano 5.54%. On the same set, Whisper large-v3-turbo with Alig
 
 ## Limits
 
-- **Measured on Korean only.** The model covers 14 languages, and the package passes `language` through. But we tuned the padding length and the 2B heads on Korean (FLEURS dev) only, and we evaluated no other language.
+- **Tuned on Korean, tested on Korean and English.** The model covers 14 languages, and the package passes `language` through. We chose the padding length and the 2B heads on Korean (FLEURS dev) only, and used them unchanged for English. No other language was evaluated.
 - **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the package drops the audio before the start of the last committed word, and that text becomes final. We joined 51 test utterances into five recordings of about 2 minutes. There, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`). The real-time factor was about 0.3 on an RTX 4090. The accuracy table above is per utterance.
 - **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
 
