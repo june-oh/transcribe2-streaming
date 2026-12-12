@@ -37,10 +37,17 @@ LANGUAGES = {
     "German": "de", "Spanish": "es", "Italian": "it", "Portuguese": "pt", "Dutch": "nl", "Polish": "pl",
     "Greek": "el", "Arabic": "ar",
 }
-EXAMPLES = sorted(str(p) for p in Path(__file__).parent.glob("ko_*.mp3"))
-EXAMPLE_LABELS = [  # opening words of each FLEURS sentence, in the order of EXAMPLES
-    "달의 표면은 돌과 먼지로…", "일본의 핵 관련 정부 기관에 따르면…", "보고서는 행정부의 현재 이라크 정책에…",
-]
+# FLEURS test sentences, two per language, labelled with their opening words. The English ones are the
+# first two 8 to 11 s test files in file-name order.
+EXAMPLE_CLIPS = {
+    "ko_1_moon.mp3": "Korean · 달의 표면은 돌과 먼지로…",
+    "ko_2_cesium.mp3": "Korean · 일본의 핵 관련 정부 기관에 따르면…",
+    "en_1_styles.mp3": "English · However, due to the slow communication channels…",
+    "en_2_nouns.mp3": "English · All nouns, alongside the word Sie…",
+}
+HERE = Path(__file__).parent
+EXAMPLES = [str(HERE / f) for f in EXAMPLE_CLIPS if (HERE / f).exists()]
+EXAMPLE_LABELS = [EXAMPLE_CLIPS[Path(p).name] for p in EXAMPLES]
 
 # load every offered model once at startup; requests reuse the weights
 LOADED = {m: StreamingTranscriber(m, device=DEVICE) for m in MODELS}
@@ -338,7 +345,7 @@ with gr.Blocks(title="Transcribe 2 Streaming") as demo:
         go = gr.Button("Play and transcribe")
         if EXAMPLES:
             gr.Examples([[p] for p in EXAMPLES], inputs=[file_in], example_labels=EXAMPLE_LABELS,
-                        label="Korean examples from FLEURS (Google, CC BY 4.0)")
+                        label="Examples from FLEURS (Google, CC BY 4.0)")
 
     outputs = [stats_out, log_out, text_out]
     live_state = gr.State(None)
