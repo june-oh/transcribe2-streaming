@@ -1,13 +1,15 @@
 """Hugging Face Space: Cohere Transcribe 2 as a streaming recognizer.
 
-Live microphone: the browser sends a chunk every 0.5 s. Each chunk is pushed into the shared model with
-that session's stream state, in one short GPU call on ZeroGPU, so the text appears while you speak.
+Live microphone: the browser sends a chunk every 0.5 s. One GPU call lasts the whole recording and reads
+the chunks from a folder as they arrive, so the text appears while you speak.
 
 File or recording: the audio is fed in 0.1 s chunks inside one GPU call, and the updates are then replayed
 at the audio clock, so the GPU is not held while the page plays them back.
 
 Committed text is never revised, so the transcript only grows.
 """
+import shutil
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -69,29 +71,38 @@ def all_updates(audio, model, language, latency):
     return list(stream_updates(audio, model, language, latency))
 
 
-# ---- live microphone: each browser chunk is pushed into the shared model with this session's stream state
-STREAM_FIELDS = ["audio", "offset", "next_step", "speech_steps", "committed", "frames", "done_text", "_shown"]
+# ---- live microphone
+# ZeroGPU limits how many GPU calls a visitor may make, so a recording holds one GPU call for its whole
+# length. The browser's chunks reach that call through files in a per-recording folder: the call runs in
+# its own process, and the files are the one channel both processes share.
+LIVE_IDLE_S = 10  # end the GPU call if no audio arrives for this long
 
 
-def live_step(fields, audio, model, language, latency, final):
-    """Restore one session's stream, push audio (or finish), and return the new state and updates."""
+def live_session(folder, model, language, latency):
+    """Push each chunk file as it appears; yield the updates. Ends at the `end` file or when idle."""
+    folder = Path(folder)
     asr = prepare(model, language, latency)
-    asr._vad = None  # the speech gate runs on the CPU side, before audio reaches this call
-    if fields:
-        for k in STREAM_FIELDS:
-            setattr(asr, k, fields[k])
-    updates = asr.push(audio) if len(audio) else []
-    if final:
-        updates.append(asr.finish())
-    fields = {k: getattr(asr, k) for k in STREAM_FIELDS}
-    return fields, updates
+    asr._vad = None  # the speech gate runs before audio is written here
+    n, last = 0, time.monotonic()
+    while True:
+        chunk = folder / f"{n:05d}.npy"
+        if chunk.exists():
+            updates = asr.push(np.load(chunk))
+            n, last = n + 1, time.monotonic()
+            if updates:
+                yield updates
+        elif (folder / "end").exists() or time.monotonic() - last > LIVE_IDLE_S:
+            yield [asr.finish()]
+            return
+        else:
+            time.sleep(0.03)
 
 
 if ZERO_GPU:
     all_updates = spaces.GPU(duration=60)(all_updates)
-    live_step = spaces.GPU(duration=15)(live_step)
+    live_session = spaces.GPU(duration=MAX_SECONDS + 2 * LIVE_IDLE_S)(live_session)
 
-# the loaded models are shared, so one request uses them at a time; live steps are short and interleave
+# the loaded models are shared, so one request uses them at a time
 MODEL_LOCK = threading.Lock()
 
 
@@ -102,7 +113,7 @@ def locked(fn):
     return call
 
 
-all_updates, live_step = locked(all_updates), locked(live_step)
+all_updates = locked(all_updates)
 
 
 def load_audio(audio_path):
@@ -167,11 +178,51 @@ def to_16k(chunk):
     return librosa.resample(data, orig_sr=rate, target_sr=SR) if rate != SR else data
 
 
+LIVE = {}  # recording id -> {"folder", "updates", "thread"}
+
+
 def live_start(model, language_name, latency):
     from transcribe2_streaming.core import _Vad
     state = new_state(model, language_name, latency, live=True)
-    state.update(vad=_Vad(), pre=np.zeros(0, dtype=np.float32), open=False)
+    state.update(id=None, vad=_Vad(), pre=np.zeros(0, dtype=np.float32), open=False, written=0)
     return (state, *view(state))
+
+
+def live_open(state):
+    """First speech: start the GPU call for this recording."""
+    folder = tempfile.mkdtemp(prefix="live-")
+    rec = {"folder": folder, "updates": [], "error": None}
+
+    def consume():
+        try:
+            with MODEL_LOCK:
+                for updates in live_session(folder, state["model"], state["language"], state["latency"]):
+                    rec["updates"].extend(updates)
+        except Exception as error:  # e.g. the visitor's ZeroGPU quota is used up
+            rec["error"] = str(error) or type(error).__name__
+
+    rec["thread"] = threading.Thread(target=consume, daemon=True)
+    rec["thread"].start()
+    state["id"] = folder
+    LIVE[folder] = rec
+
+
+def live_write(state, audio):
+    folder = Path(state["id"])
+    tmp = folder / "part.npy"
+    np.save(tmp, audio.astype(np.float32))
+    tmp.replace(folder / f"{state['written']:05d}.npy")  # appears whole, never half-written
+    state["written"] += 1
+
+
+def live_collect(state):
+    rec = LIVE.get(state["id"])
+    if rec is None:
+        return
+    new, rec["updates"] = rec["updates"], []
+    apply_updates(state, new)
+    if rec["error"]:
+        raise gr.Error(rec["error"])
 
 
 def live_chunk(chunk, state):
@@ -187,19 +238,24 @@ def live_chunk(chunk, state):
         if not state["vad"].update(state["pre"], len(state["pre"])):
             return (*view(state), state)
         state["open"], audio, state["pre"] = True, state["pre"], None
-    state["fields"], updates = live_step(state["fields"], audio, state["model"], state["language"],
-                                         state["latency"], False)
-    apply_updates(state, updates)
+        live_open(state)
+    live_write(state, audio)
+    live_collect(state)
     return (*view(state), state)
 
 
 def live_stop(state):
     if state is None:
         return (*([gr.skip()] * 3), None)
-    if state["open"]:
-        state["fields"], updates = live_step(state["fields"], np.zeros(0, dtype=np.float32), state["model"],
-                                             state["language"], state["latency"], True)
-        apply_updates(state, updates)
+    rec = LIVE.get(state["id"]) if state["open"] else None
+    if rec is not None:
+        (Path(rec["folder"]) / "end").touch()
+        rec["thread"].join(timeout=30)
+        try:
+            live_collect(state)
+        finally:
+            LIVE.pop(state["id"], None)
+            shutil.rmtree(rec["folder"], ignore_errors=True)
     return (*view(state, done=True), None)
 
 
