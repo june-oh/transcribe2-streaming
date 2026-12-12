@@ -42,6 +42,9 @@ Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We s
 
 - [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): upload a clip or use the microphone, and watch the text appear.
 - [Colab notebook](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): run the package on a free GPU and try your own audio.
+
+## Used in
+
 - [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation): a plugin for the Paseo coding-agent app. It puts dictated words into the prompt while you speak, using this package on your own computer.
 
 ## Quick start

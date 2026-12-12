@@ -31,6 +31,9 @@ Python 3.10 이상, PyTorch 2.4 이상, `transformers` 5.27 이상이 필요합�
 
 - [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): 녹음 파일을 올리거나 마이크로 말하면 글자가 뜨는 것을 볼 수 있습니다.
 - [Colab 노트북](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): 무료 GPU에서 패키지를 돌리고 내 오디오도 넣어 볼 수 있습니다.
+
+## 쓰이는 곳
+
 - [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation): 코딩 에이전트 앱 Paseo의 플러그인입니다. 이 패키지를 내 컴퓨터에서 돌려, 말하는 동안 프롬프트에 글자를 넣습니다.
 
 ## 빠르게 써 보기
