@@ -31,6 +31,7 @@ Python 3.10 이상, PyTorch 2.4 이상, `transformers` 5.27 이상이 필요합�
 
 - [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): 녹음 파일을 올리거나 마이크로 말하면 글자가 뜨는 것을 볼 수 있습니다.
 - [Colab 노트북](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): 무료 GPU에서 패키지를 돌리고 내 오디오도 넣어 볼 수 있습니다.
+- [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation): 코딩 에이전트 앱 Paseo의 플러그인입니다. 이 패키지를 내 컴퓨터에서 돌려, 말하는 동안 프롬프트에 글자를 넣습니다.
 
 ## 빠르게 써 보기
 
@@ -108,7 +109,7 @@ FLEURS 영어(en_us) test 647문장, WER은 Whisper 영어 정규화기(Open ASR
 
 - **한국어로 조정하고, 한국어와 영어로 평가했습니다.** 모델은 14개 언어를 지원하고 패키지도 `language`를 그대로 넘깁니다. 무음 길이와 2B 헤드는 한국어(FLEURS dev)로만 골랐고, 영어에는 그대로 썼습니다. 다른 언어는 평가하지 않았습니다.
 - **창이 길수록 계산이 늘어납니다.** 단계마다 창 전체를 다시 인코딩합니다. `max_window`초(기본 30초)를 넘으면 마지막으로 확정한 단어 앞의 오디오를 버리고 그 글자를 최종 결과로 넘깁니다. test 문장 51개를 이어 붙인 약 2분짜리 녹음 다섯 개에서 CER은 문장별로 돌렸을 때와 같았습니다(2.70%, Nano, `balanced`). RTX 4090에서 실시간 계수는 약 0.3이었습니다.
-- **GPU를 권합니다.** CPU에서는 한 단계 계산이 0.5초를 넘을 수 있습니다. 그러면 글자가 말을 따라가지 못합니다.
+- **CPU에서는 Nano를 `step=1.5`로 쓰세요.** 단계마다 창을 다시 인코딩하므로, CPU에서는 Nano 한 단계가 0.7~0.9초 걸립니다. 기본값 0.5초 간격으로는 글자가 말을 따라가지 못합니다. 20스레드 데스크톱 CPU에서 실시간 계수가 한국어 1.46, 영어 1.20이었습니다. `step=1.5`로는 0.47과 0.32였고, 정확도는 그대로였습니다. FLEURS test 한국어 20문장과 영어 20문장에서 Nano의 한국어 CER은 GPU와 CPU 모두 5.54%였고, 영어 WER은 GPU 7.66%, CPU 7.18%였습니다. 대신 글자가 구 단위로 GPU보다 1~1.5초쯤 늦게 뜹니다. 2B는 CPU에서 실시간으로 쓰기에 너무 느립니다. 이 패키지는 Apple GPU(MPS)를 쓰지 않습니다.
 
 ## 인용
 

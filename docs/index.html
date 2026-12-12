@@ -710,8 +710,8 @@ for update in asr.stream(audio):
     for update in asr.push(chunk):
         show(update.text)            # committed text, never rewritten
 final = asr.finish()</code></pre>
-  <p lang="ko">명령줄: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. 옵션 전체는 <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>에 있습니다. GPU가 있어야 실시간으로 따라갑니다.</p>
-  <p lang="en">Command line: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. All options are in the <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>. You need a GPU to keep up in real time.</p>
+  <p lang="ko">명령줄: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. 옵션 전체는 <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>에 있습니다. 2B는 GPU가 있어야 실시간으로 따라갑니다. CPU에서는 Nano를 <code>step=1.5</code>로 쓰면 따라가고, 정확도는 같습니다.</p>
+  <p lang="en">Command line: <code>transcribe2-stream speech.wav --model 2b --latency low --realtime</code>. All options are in the <a href="https://github.com/june-oh/transcribe2-streaming#python-api">README</a>. 2B needs a GPU to keep up in real time. On a CPU, Nano keeps up with <code>step=1.5</code>, at the same accuracy.</p>
 </section>
 
 <!-- ═══════════════ 5. method ═══════════════ -->

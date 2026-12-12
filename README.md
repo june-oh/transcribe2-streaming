@@ -42,6 +42,7 @@ Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We s
 
 - [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): upload a clip or use the microphone, and watch the text appear.
 - [Colab notebook](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): run the package on a free GPU and try your own audio.
+- [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation): a plugin for the Paseo coding-agent app. It puts dictated words into the prompt while you speak, using this package on your own computer.
 
 ## Quick start
 
@@ -198,7 +199,7 @@ Offline: 2B 4.34%, Nano 5.54%. On the same set, Whisper large-v3-turbo with Alig
 
 - **Tuned on Korean, tested on Korean and English.** The model covers 14 languages, and the package passes `language` through. We chose the padding length and the 2B heads on Korean (FLEURS dev) only, and used them unchanged for English. No other language was evaluated.
 - **Compute grows with the window.** Each step re-encodes the current window, so a step costs more as an utterance gets longer. After `max_window` seconds, the package drops the audio before the start of the last committed word, and that text becomes final. We joined 51 test utterances into five recordings of about 2 minutes. There, the sliding window gave the same CER as streaming each utterance on its own (2.70%, Nano, `balanced`). The real-time factor was about 0.3 on an RTX 4090. The accuracy table above is per utterance.
-- **GPU recommended.** On CPU a step can take longer than the step length, and the text falls behind the speaker.
+- **On a CPU, use Nano with `step=1.5`.** Each step re-encodes the window, and on a CPU one Nano step takes 0.7 to 0.9 s. At the default 0.5 s step, the text falls behind the speaker: the real-time factor was 1.46 in Korean and 1.20 in English on a 20-thread desktop CPU. With `step=1.5` it was 0.47 and 0.32, and accuracy did not change. On 20 Korean and 20 English FLEURS test sentences, Nano scored 5.54% CER on both devices, and 7.66% WER on the GPU against 7.18% on the CPU. Text then arrives a phrase at a time, about 1 to 1.5 s later than on a GPU. 2B is too slow for live use on a CPU. The package does not use Apple's GPU (MPS).
 
 ## Citation
 
