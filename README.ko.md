@@ -27,6 +27,11 @@ pip install transcribe2-streaming
 
 Python 3.10 이상, PyTorch 2.4 이상, `transformers` 5.27 이상이 필요합니다. 단계마다 받은 오디오 전체를 다시 인코딩하므로 CUDA GPU를 권합니다. 모델 가중치(Apache-2.0)는 처음 쓸 때 Hugging Face에서 내려받습니다. Nano는 약 0.9 GB, 2B는 약 4.3 GB입니다.
 
+## 설치 없이 써 보기
+
+- [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): 녹음 파일을 올리거나 마이크로 말하면 글자가 뜨는 것을 볼 수 있습니다.
+- [Colab 노트북](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): 무료 GPU에서 패키지를 돌리고 내 오디오도 넣어 볼 수 있습니다.
+
 ## 빠르게 써 보기
 
 ```python
