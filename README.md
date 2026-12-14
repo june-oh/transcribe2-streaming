@@ -10,6 +10,7 @@
   <a href="https://june-oh.github.io/transcribe2-streaming/"><img alt="Write-up" src="https://img.shields.io/badge/write--up-한국어%20%7C%20English-informational"></a>
   <a href="https://huggingface.co/spaces/june-oh/transcribe2-streaming"><img alt="Hugging Face Space" src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-demo-yellow"></a>
   <a href="https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://github.com/sponsors/june-oh"><img alt="Buy me a coffee on GitHub Sponsors" src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -45,7 +46,7 @@ Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We s
 
 ## Used in
 
-- [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation): a plugin for the Paseo coding-agent app. It puts dictated words into the prompt while you speak, using this package on your own computer.
+- [Live Dictation for Paseo](https://github.com/june-oh/paseo-live-dictation) ([plugin page](https://paseo.sh/plugins/june-oh/live-dictation)): a plugin for the Paseo coding-agent app. It puts dictated words into the prompt while you speak, using this package on your own computer.
 
 ## Quick start
 
