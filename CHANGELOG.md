@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-14)
 
-- Benchmark: FLEURS English test results (WER), run with the Korean-dev settings unchanged. No package changes.
+Documentation only. No code changes.
+
+- Benchmark: FLEURS English test results (WER), run with the Korean-dev settings unchanged.
+- The README now links the Hugging Face Space at june-oh/transcribe2-streaming, the Colab notebook, CPU numbers and the Paseo plugin.
 
 ## 0.1.0 (2026-12-11)
 
