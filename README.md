@@ -8,7 +8,7 @@
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
   <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
   <a href="https://june-oh.github.io/transcribe2-streaming/"><img alt="Write-up" src="https://img.shields.io/badge/write--up-한국어%20%7C%20English-informational"></a>
-  <a href="https://huggingface.co/spaces/JuneOh/transcribe2-streaming"><img alt="Hugging Face Space" src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-demo-yellow"></a>
+  <a href="https://huggingface.co/spaces/june-oh/transcribe2-streaming"><img alt="Hugging Face Space" src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-demo-yellow"></a>
   <a href="https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
 
@@ -40,7 +40,7 @@ Python 3.10+, PyTorch 2.4+ and `transformers` 5.27+ (Transcribe 2 support). We s
 
 ## Try it without installing
 
-- [Hugging Face Space](https://huggingface.co/spaces/JuneOh/transcribe2-streaming): upload a clip or use the microphone, and watch the text appear.
+- [Hugging Face Space](https://huggingface.co/spaces/june-oh/transcribe2-streaming): upload a clip or use the microphone, and watch the text appear.
 - [Colab notebook](https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb): run the package on a free GPU and try your own audio.
 
 ## Used in
