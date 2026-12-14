@@ -10,9 +10,8 @@
   <a href="https://june-oh.github.io/transcribe2-streaming/"><img alt="Write-up" src="https://img.shields.io/badge/write--up-한국어%20%7C%20English-informational"></a>
   <a href="https://huggingface.co/spaces/june-oh/transcribe2-streaming"><img alt="Hugging Face Space" src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-demo-yellow"></a>
   <a href="https://colab.research.google.com/github/june-oh/transcribe2-streaming/blob/main/notebooks/demo.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://github.com/sponsors/june-oh"><img alt="Sponsor" src="https://img.shields.io/badge/sponsor-%E2%99%A5-ea4aaa?logo=githubsponsors&logoColor=white"></a>
 </p>
-
-<p align="center"><a href="https://github.com/sponsors/june-oh"><img alt="Buy me a coffee (GitHub Sponsors)" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-30363D?style=for-the-badge&logo=githubsponsors&logoColor=EA4AAA"></a></p>
 
 <p align="center">
   <b>English</b> · <a href="https://github.com/june-oh/transcribe2-streaming/blob/main/README.ko.md">한국어</a> ·
