@@ -266,3 +266,45 @@ class StreamingTranscriber:
         for upd in self.stream(audio):
             pass
         return upd.text
+
+    def set_language(self, language):
+        """Change the language for the next stream; None lets the model detect it."""
+        self.language = language
+        probe = self.proc.apply_transcription_request([np.zeros(SR, dtype=np.float32)], language=[language])
+        self.prompt = probe["decoder_input_ids"][0].tolist()
+
+    def transcribe_offline(self, audio, language=...):
+        """Offline greedy decoding of a whole array, with no stop rule: the best text the model gives.
+
+        Audio longer than 28 s is cut at the quietest 100 ms in the last 8 s before each cut, and each
+        piece is decoded on its own. With VAD on, a piece without speech is skipped. `language` defaults
+        to the transcriber's own; pass None to let the model detect it. The stream state is reset.
+        """
+        audio = np.asarray(audio, dtype=np.float32).reshape(-1)
+        keep = (self.language, self.prompt)
+        if language is not ...:
+            self.set_language(language)
+        longest, look, hop = 28 * SR, 8 * SR, SR // 10
+        parts, start = [], 0
+        try:
+            while start < len(audio):
+                end = min(len(audio), start + longest)
+                if end < len(audio):
+                    frames = audio[end - look:end].reshape(-1, hop)
+                    end = end - look + int(np.argmin(np.square(frames).sum(1))) * hop + hop // 2
+                piece = audio[start:end]
+                start = end
+                if self._vad:
+                    self._vad.reset()
+                    if len(piece) < int(0.2 * SR) or not self._vad.update(piece, len(piece)):
+                        continue
+                self.committed = []
+                enc, n = self._encode(piece)
+                toks, _ = self._decode(enc, n, int(TOKENS_PER_S * len(piece) / SR) + 10, False)
+                text = self.proc.tokenizer.decode(toks, skip_special_tokens=True).rstrip(REPLACEMENT_CHAR).strip()
+                if text:
+                    parts.append(text)
+        finally:
+            self.language, self.prompt = keep
+            self.reset()
+        return " ".join(parts)

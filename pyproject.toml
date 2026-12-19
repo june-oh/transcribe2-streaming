@@ -33,6 +33,7 @@ test = ["pytest"]
 
 [project.scripts]
 transcribe2-stream = "transcribe2_streaming.cli:main"
+transcribe2-serve = "transcribe2_streaming.server:main"
 
 [project.urls]
 Homepage = "https://github.com/june-oh/transcribe2-streaming"

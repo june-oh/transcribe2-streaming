@@ -68,6 +68,26 @@ python examples/mic.py --model nano --latency low
 transcribe2-stream speech.wav --model 2b --latency low   # 명령줄
 ```
 
+## OpenAI 호환 서버
+
+`transcribe2-serve`는 OpenAI 전사 API와 같은 형식으로 `POST /v1/audio/transcriptions`를 제공합니다. OpenAI 클라이언트라면 base URL만 바꿔서 쓸 수 있습니다. 파일은 녹음 전체를 한 번에 오프라인으로 디코딩합니다. 그래서 스트리밍 결과보다 정확합니다.
+
+```bash
+transcribe2-serve --model 2b --language ko          # http://127.0.0.1:8791/v1
+transcribe2-serve --host 0.0.0.0 --api-key SECRET   # 다른 컴퓨터에서 접속
+```
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8791/v1", api_key="local")
+text = client.audio.transcriptions.create(file=open("speech.wav", "rb"), model="2b").text
+```
+
+- `model` 필드로 `nano`나 `2b`를 고릅니다. `whisper-1` 같은 다른 이름은 `--model`로 지정한 모델을 씁니다. 모델은 처음 쓸 때 올라오고 메모리에 남습니다.
+- WAV, FLAC, OGG는 바로 읽고 mp3, m4a 같은 형식은 librosa로 읽습니다. 28초가 넘는 파일은 조용한 지점에서 나눕니다.
+- `response_format`은 `json`(기본), `text`, `verbose_json`, `srt`, `vtt`를 지원합니다. 단어 시각이 없으므로 뒤의 세 형식에는 구간이 하나만 들어갑니다.
+- `--api-key`가 없으면 아무 키나 통과합니다. 웹 페이지에서 온 요청(`Origin` 헤더가 있는 요청)은 거부합니다.
+
 ## 동작 방식
 
 오디오를 0.5초 단위로 처리합니다. 단계마다 다음을 합니다.

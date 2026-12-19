@@ -168,6 +168,26 @@ FLEURS English (en_us) test, 647 utterances, WER after Whisper's English text no
 
 Offline: 2B 4.34%, Nano 5.54%. On the same set, Whisper large-v3-turbo with AlignAtt gets 8.58 to 6.84% at 0.84 to 1.62 s (offline 6.12%), Nemotron 3.5 ASR Streaming 0.6B 11.15 to 9.64% at 0.26 to 0.65 s (offline 9.96%), and SimulStreaming large-v3 9.13% at 0.64 s. Details in [EXPERIMENTS.md](https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERIMENTS.md#english).
 
+## OpenAI-compatible server
+
+`transcribe2-serve` serves `POST /v1/audio/transcriptions` in the format of the OpenAI transcription API. Any OpenAI client can use it after you change its base URL. Each file is decoded offline, the whole recording at once, which is more accurate than the streaming result.
+
+```bash
+transcribe2-serve --model 2b --language ko          # http://127.0.0.1:8791/v1
+transcribe2-serve --host 0.0.0.0 --api-key SECRET   # reachable from other computers
+```
+
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8791/v1", api_key="local")
+text = client.audio.transcriptions.create(file=open("speech.wav", "rb"), model="2b").text
+```
+
+- The `model` field picks `nano` or `2b`. Any other name, such as `whisper-1`, uses `--model`. Each model loads on first use and stays in memory.
+- It reads WAV, FLAC and OGG directly, and other formats (mp3, m4a) through librosa. Files over 28 s are cut at quiet points.
+- `response_format` can be `json` (default), `text`, `verbose_json`, `srt` or `vtt`. The last three hold one segment, because there are no word timings.
+- Without `--api-key`, any key works. Requests from web pages (with an `Origin` header) are refused.
+
 ## Python API
 
 ### `StreamingTranscriber(model="nano", **options)`
@@ -194,6 +214,8 @@ Offline: 2B 4.34%, Nano 5.54%. On the same set, Whisper large-v3-turbo with Alig
 | `finish()` | final `Update`: decodes the remaining audio without the stop rule, then resets |
 | `stream(audio, chunk=0.1)` | iterator of every `Update` for a whole array, as if it arrived live |
 | `transcribe(audio)` | the final text of `stream(audio)` |
+| `transcribe_offline(audio, language=...)` | offline text for a whole array: no stop rule, audio over 28 s cut at a quiet point. Pass `language=None` to detect it |
+| `set_language(language)` | change the language for the next stream; `None` detects it |
 | `reset()` | forget the current stream |
 | `text` | all committed text so far. For display, use `Update.text`: it holds back a syllable whose bytes are still incomplete |
 
