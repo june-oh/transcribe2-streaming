@@ -236,7 +236,7 @@ If you use this package, please cite it ([CITATION.cff](https://github.com/june-
   author  = {june-oh},
   title   = {transcribe2-streaming: training-free streaming for Cohere Transcribe 2},
   year    = {2026},
-  version = {0.1.1},
+  version = {0.2.0},
   url     = {https://github.com/june-oh/transcribe2-streaming}
 }
 

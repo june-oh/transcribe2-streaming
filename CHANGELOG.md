@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-20)
 
 - `transcribe2-serve`: an OpenAI-compatible `POST /v1/audio/transcriptions` server. Any OpenAI client can use Transcribe 2 by changing its base URL. Files are decoded offline. Formats other than WAV, FLAC and OGG go through librosa.
 - `StreamingTranscriber.transcribe_offline()`: offline decoding of a whole array, cut at quiet points every 28 s, with VAD skipping silent pieces.

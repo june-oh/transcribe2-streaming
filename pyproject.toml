@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "transcribe2-streaming"
-version = "0.1.1"
+version = "0.2.0"
 description = "Training-free streaming speech recognition with Cohere Transcribe 2 (AlignAtt with silence padding)"
 readme = "README.md"
 requires-python = ">=3.10"
