@@ -84,7 +84,7 @@ text = client.audio.transcriptions.create(file=open("speech.wav", "rb"), model="
 ```
 
 - `model` 필드로 `nano`나 `2b`를 고릅니다. `whisper-1` 같은 다른 이름은 `--model`로 지정한 모델을 씁니다. 모델은 처음 쓸 때 올라오고 메모리에 남습니다.
-- WAV, FLAC, OGG는 바로 읽고 mp3, m4a 같은 형식은 librosa로 읽습니다. 28초가 넘는 파일은 조용한 지점에서 나눕니다.
+- WAV, FLAC, Ogg 등은 SoundFile로 바로 읽습니다. M4A나 WebM처럼 SoundFile이 읽지 못하는 녹음은 서버에 FFmpeg를 설치하고 PATH에 추가하세요. 서버는 파일 내용으로 형식을 판단합니다. FFmpeg 변환은 처리 시간 30초, 변환한 PCM은 50MiB로 제한합니다. 28초가 넘는 녹음은 조용한 지점에서 나눕니다.
 - `response_format`은 `json`(기본), `text`, `verbose_json`, `srt`, `vtt`를 지원합니다. 단어 시각이 없으므로 뒤의 세 형식에는 구간이 하나만 들어갑니다.
 - `--api-key`가 없으면 아무 키나 통과합니다. 웹 페이지에서 온 요청(`Origin` 헤더가 있는 요청)은 거부합니다.
 

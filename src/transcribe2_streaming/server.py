@@ -11,6 +11,7 @@ import argparse
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -60,26 +61,52 @@ def parse_form(body, content_type):
     return form
 
 
+# Only local media demuxers. Do not follow playlists or derive paths from upload names.
+MEDIA_FORMATS = ("mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,ogg,mp3,aac,flac,amr,amrnb,"
+                 "amrwb,wav,caf,aiff,asf,qcp,ac3,eac3,wv,au,avi,flv,mpc,tta")
+_decode_slot = threading.BoundedSemaphore(1)
+
+
+def _decode_media(data):
+    """Use a seekable file for phone recordings whose MP4 index is at the end."""
+    import numpy as np
+    if not _decode_slot.acquire(blocking=False):
+        raise HttpError(503, "Another recording is being decoded. Try again shortly.")
+    try:
+        with tempfile.TemporaryDirectory(prefix="transcribe2-") as folder:
+            src = os.path.join(folder, "upload.bin")
+            dst = os.path.join(folder, "audio.pcm")
+            with open(src, "wb") as f:
+                f.write(data)
+            try:
+                subprocess.run([
+                    "ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file",
+                    "-format_whitelist", MEDIA_FORMATS, "-threads", "1", "-i", src,
+                    "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(SR),
+                    "-fs", str(MAX_BYTES), "-f", "s16le", "-n", dst,
+                ], check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except FileNotFoundError as exc:
+                raise HttpError(400, "Unsupported audio. Install FFmpeg on the server or send WAV.") from exc
+            except (subprocess.SubprocessError, OSError) as exc:
+                raise HttpError(400, "Could not decode the recording with FFmpeg.") from exc
+            if os.path.getsize(dst) >= MAX_BYTES:
+                raise HttpError(413, "Decoded audio exceeds the size limit.")
+            return np.fromfile(dst, dtype="<i2").astype(np.float32) / 32768.0
+    finally:
+        _decode_slot.release()
+
+
 def load_audio(data, filename):
-    """16 kHz mono float32 from WAV, FLAC or OGG bytes, or from any format librosa can read."""
+    """Read uploaded bytes as mono float32 at 16 kHz, independent of filename."""
     import numpy as np
     import soundfile as sf
     try:
         audio, rate = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
         audio = audio.mean(axis=1)
-    except Exception:
-        # mp3, m4a, webm: librosa needs a file with the right extension for its fallback decoder
-        import librosa
-        suffix = os.path.splitext(filename or "")[1] or ".bin"
-        fd, path = tempfile.mkstemp(suffix=suffix)
-        try:
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(data)
-            audio, rate = librosa.load(path, sr=None, mono=True)
-        except Exception as exc:
-            raise HttpError(400, f"Could not read the audio file: {exc}") from exc
-        finally:
-            os.unlink(path)
+    except (RuntimeError, ValueError):
+        audio, rate = _decode_media(data), SR
+    if not audio.size or not np.isfinite(audio).all():
+        raise HttpError(400, "Empty or invalid audio.")
     if rate != SR:
         import librosa
         audio = librosa.resample(audio, orig_sr=rate, target_sr=SR)

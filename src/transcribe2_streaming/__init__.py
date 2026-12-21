@@ -2,4 +2,4 @@
 from .core import LATENCY, MODELS, StreamingTranscriber, Update
 
 __all__ = ["StreamingTranscriber", "Update", "MODELS", "LATENCY"]
-__version__ = "0.2.0"
+__version__ = "0.2.1"

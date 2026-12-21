@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "transcribe2-streaming"
-version = "0.2.0"
+version = "0.2.1"
 description = "Training-free streaming speech recognition with Cohere Transcribe 2 (AlignAtt with silence padding)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -44,4 +44,4 @@ Experiments = "https://github.com/june-oh/transcribe2-streaming/blob/main/EXPERI
 packages = ["src/transcribe2_streaming"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
+include = ["/src", "/tests", "/README.md", "/README.ko.md", "/CHANGELOG.md", "/LICENSE", "/pyproject.toml"]

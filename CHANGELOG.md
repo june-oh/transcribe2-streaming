@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-21)
+
+- Fix M4A and WebM uploads to the OpenAI-compatible transcription server when librosa cannot decode them. The server now runs FFmpeg from PATH only if SoundFile cannot read the recording.
+- Detect the format from the upload contents. Limit fallback decoding to one conversion at a time, 30 seconds of processing and 50 MiB of PCM. Clean up temporary audio on success and failure.
+- No changes to streaming inference, model weights or Python dependencies.
+
 ## 0.2.0 (2026-12-20)
 
 - `transcribe2-serve`: an OpenAI-compatible `POST /v1/audio/transcriptions` server. Any OpenAI client can use Transcribe 2 by changing its base URL. Files are decoded offline. Formats other than WAV, FLAC and OGG go through librosa.

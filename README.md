@@ -184,7 +184,7 @@ text = client.audio.transcriptions.create(file=open("speech.wav", "rb"), model="
 ```
 
 - The `model` field picks `nano` or `2b`. Any other name, such as `whisper-1`, uses `--model`. Each model loads on first use and stays in memory.
-- It reads WAV, FLAC and OGG directly, and other formats (mp3, m4a) through librosa. Files over 28 s are cut at quiet points.
+- SoundFile reads WAV, FLAC, Ogg and other supported recordings directly. For M4A, WebM and other formats that SoundFile cannot read, install FFmpeg on the server and make it available on PATH. The server checks the file contents, ignores the filename and limits fallback decoding to 30 seconds of processing and 50 MiB of decoded PCM. It splits recordings longer than 28 seconds at quiet points.
 - `response_format` can be `json` (default), `text`, `verbose_json`, `srt` or `vtt`. The last three hold one segment, because there are no word timings.
 - Without `--api-key`, any key works. Requests from web pages (with an `Origin` header) are refused.
 
